@@ -1,0 +1,15 @@
+# python -m venv .venv
+# source .venv/bin/activate
+
+# pip install --upgrade pip
+# pip install -r requirements.txt
+# pip show serial
+
+# Cmd + Shift + P
+# Python: Select Interpreter
+# Select interpreter at .venv
+
+# python main.py --port /dev/cu.usbmodem2101 --baud 115200
+
+pyserial>=3.5,<4
+prompt-toolkit>=3.0,<4
