@@ -1,0 +1,23 @@
+{
+  "local": {
+    "host": "127.0.0.1",
+    "port": 1883,
+    "tls": false,
+    "username_env": "LOCAL_MQTT_USERNAME",
+    "password_env": "LOCAL_MQTT_PASSWORD"
+  },
+  "cloud": {
+    "host": "app.coreiot.io",
+    "port": 1883,
+    "tls": false,
+    "token_env": "COREIOT_GATEWAY_TOKEN"
+  },
+  "topic_prefix": "iot",
+  "devices": {
+    "env-01": "Room-Environment",
+    "fan-01": "Room-Fan"
+  },
+  "rpc_timeout_seconds": 10,
+  "outbox_path": "outbox.sqlite3",
+  "outbox_max_rows": 10000
+}
