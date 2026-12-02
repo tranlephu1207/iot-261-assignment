@@ -14,6 +14,7 @@ Each module is its own process and only talks to the others through the broker.
 | --- | --- |
 | `serial_bridge` | Parses the Master's `TELEMETRY` lines into bus messages; turns bus commands into Master lines. Reopens the port if the USB cable drops. |
 | `fan_adapter` | Serves `setFan` RPCs. The "fan" is the single LED of one node. Replies success only after that node reports the new LED state. |
+| `xiaomi_fan` | Serves the same `setFan` RPCs with a real Xiaomi Wi-Fi fan on the LAN. Run it instead of `fan_adapter`, never both. |
 | `tools/fake_master.py` | Stands in for the Master on a pseudo serial port, for work without the board. |
 
 ## Setup
@@ -55,6 +56,24 @@ SERIAL_PORT=$PWD/fake-master.tty .venv/bin/python -m serial_bridge
 ```
 
 Type a number in the fake Master's terminal to change node 1's temperature.
+
+### With a Xiaomi fan
+
+Written for the Mi Smart Standing Fan 2 Lite (`dmaker.fan.1c`). The gateway talks to the fan directly over the LAN (miIO, UDP 54321), so the Mac mini and the fan must be on the same network and the fan needs a fixed IP in the router.
+
+1. Pair the fan in Mi Home.
+2. Get its IP and 32-character token, for example with [Xiaomi-cloud-tokens-extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor). The token changes when the fan is reset and paired again.
+3. Put them in `.env` as `XIAOMI_FAN_IP` and `XIAOMI_FAN_TOKEN`. The token controls the fan, so keep it out of git.
+4. Check the link, then run the module in place of `fan_adapter`:
+
+```sh
+.venv/bin/miiocli device --ip FAN_IP --token FAN_TOKEN info
+.venv/bin/python -m xiaomi_fan
+```
+
+The module polls the fan every `XIAOMI_FAN_POLL_S` seconds, so switching it with the remote or Mi Home also updates `iot/fan-01/telemetry`. While the fan is unreachable it publishes no telemetry and answers RPCs with `fan_unreachable`.
+
+Another MIoT fan works if its on/off property is service 2, property 1; otherwise change `POWER_PROPERTY` in `xiaomi_fan/device.py`.
 
 ### With the cloud connector
 
@@ -98,6 +117,6 @@ A node reading of exactly 0.0 °C and 0.0 % is the firmware's marker for a faile
 ## Extending
 
 - **Another node:** add it to `NODE_MAP` (`3:env-03`) and to the connector's `devices`. The Master firmware must route that node first; the bridge refuses to send commands to nodes other than 1 and 2 because the current Master broadcasts unknown targets.
-- **A real fan:** write a new module that serves `iot/fan-01/rpc/request` and publishes `iot/fan-01/telemetry`, then stop running `fan_adapter`. Nothing else changes.
+- **Another real fan:** follow `xiaomi_fan`: serve `iot/fan-01/rpc/request`, publish `iot/fan-01/telemetry`, and stop running the other fan modules. Nothing else changes.
 - **A new module (logger, AI, web UI):** create `gateway/<name>/__main__.py`, call `bus.connect("<name>", settings, [topics], on_message)` from `common/bus.py`, and subscribe to the topics above. It needs no changes to existing modules.
 - **A new sensor value:** once the Master prints it, add it to `TELEMETRY_PATTERN` and `Reading.telemetry()` in `serial_bridge/protocol.py`. The connector forwards any flat scalar field.
