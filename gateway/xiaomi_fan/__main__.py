@@ -10,7 +10,9 @@ from common import bus, config
 from fan_adapter.adapter import FanAdapter
 from xiaomi_fan import settings as fan_config
 from xiaomi_fan.device import open_fan
+from xiaomi_fan.discovery import find_miio_hosts
 from xiaomi_fan.link import FanLink
+from xiaomi_fan.roaming import RoamingFan
 from xiaomi_fan.wiring import build_topics, route
 
 
@@ -19,6 +21,8 @@ LOG = logging.getLogger(MODULE)
 TICK_SECONDS = 0.2
 DEVICE_TIMEOUT_S = 2
 RETRY_S = 0.5
+SCAN_TIMEOUT_S = 3
+RESCAN_INTERVAL_S = 30
 LINK_JOIN_S = 1
 
 
@@ -52,7 +56,12 @@ def main() -> None:
     requests: queue.Queue = queue.Queue()
     states: queue.Queue[bool] = queue.Queue()
     link = FanLink(
-        open_fan(fan_settings.ip, fan_settings.token, DEVICE_TIMEOUT_S),
+        RoamingFan(
+            open_at=lambda host: open_fan(host, fan_settings.token, DEVICE_TIMEOUT_S),
+            scan=lambda: find_miio_hosts(SCAN_TIMEOUT_S),
+            ip=fan_settings.ip,
+            rescan_interval_s=RESCAN_INTERVAL_S,
+        ),
         states.put,
         stop,
         poll_s=fan_settings.poll_s,
@@ -75,7 +84,7 @@ def main() -> None:
     )
     worker = threading.Thread(target=link.run, name="fan-link", daemon=True)
     worker.start()
-    LOG.info("Fan %s is the Xiaomi fan at %s", fan, fan_settings.ip)
+    LOG.info("Fan %s is the Xiaomi fan at %s", fan, fan_settings.ip or "an address found by scanning")
     try:
         while not stop.is_set():
             try:

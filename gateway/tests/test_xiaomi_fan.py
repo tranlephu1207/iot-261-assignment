@@ -309,17 +309,37 @@ def test_reads_fan_settings_from_the_environment(monkeypatch):
     assert settings.fan_settings() == settings.FanSettings("192.168.1.50", TOKEN, 5.0)
 
 
+def test_address_may_be_left_empty_so_the_fan_is_found_by_scanning(monkeypatch):
+    monkeypatch.setenv("XIAOMI_FAN_IP", "")
+    monkeypatch.setenv("XIAOMI_FAN_TOKEN", TOKEN)
+
+    assert settings.fan_settings().ip is None
+
+
+def test_any_failure_inside_the_miio_library_means_the_fan_is_unreachable(monkeypatch):
+    class BrokenDevice:
+        def __init__(self, **_kwargs):
+            pass
+
+        def send(self, _command, _parameters, retry_count):
+            raise DeviceException("no reply")
+
+    monkeypatch.setattr(device, "Device", BrokenDevice)
+
+    with pytest.raises(device.FanUnreachable):
+        device.open_fan("192.168.1.50", TOKEN, 2).read_power()
+
+
 @pytest.mark.parametrize(
     ("ip", "token"),
     [
-        ("", TOKEN),
         ("fan.local", TOKEN),
         ("192.168.1.50", ""),
         ("192.168.1.50", "abc123"),
         ("192.168.1.50", "z" * 32),
     ],
 )
-def test_rejects_a_missing_or_malformed_address_and_token(monkeypatch, ip, token):
+def test_rejects_a_malformed_address_or_token(monkeypatch, ip, token):
     monkeypatch.setenv("XIAOMI_FAN_IP", ip)
     monkeypatch.setenv("XIAOMI_FAN_TOKEN", token)
 

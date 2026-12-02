@@ -15,7 +15,7 @@ MAX_POLL_S = 3600
 
 @dataclass(frozen=True)
 class FanSettings:
-    ip: str
+    ip: str | None
     token: str
     poll_s: float
 
@@ -23,7 +23,7 @@ class FanSettings:
 def fan_settings() -> FanSettings:
     raw_ip = os.getenv("XIAOMI_FAN_IP", "").strip()
     try:
-        ip = str(ipaddress.ip_address(raw_ip))
+        ip = str(ipaddress.ip_address(raw_ip)) if raw_ip else None
     except ValueError:
         raise ValueError(f"XIAOMI_FAN_IP must be the fan's LAN IP address, got {raw_ip!r}") from None
     token = os.getenv("XIAOMI_FAN_TOKEN", "").strip().lower()

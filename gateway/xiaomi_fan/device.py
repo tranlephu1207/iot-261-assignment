@@ -18,6 +18,10 @@ class FanError(Exception):
     """The fan did not answer or refused the request."""
 
 
+class FanUnreachable(FanError):
+    """Nothing at the fan's address answered with the fan's token."""
+
+
 class MiotFan:
     def __init__(self, send: Send) -> None:
         self._send = send
@@ -49,6 +53,6 @@ def open_fan(ip: str, token: str, timeout_s: int) -> MiotFan:
         # python-miio lets parser errors (construct, KeyError) escape when a stray
         # or truncated UDP packet arrives, so DeviceException alone is not enough.
         except Exception as error:
-            raise FanError(f"{type(error).__name__}: {error}") from error
+            raise FanUnreachable(f"{type(error).__name__}: {error}") from error
 
     return MiotFan(send)
