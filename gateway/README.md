@@ -15,6 +15,7 @@ Each module is its own process and only talks to the others through the broker.
 | `serial_bridge` | Parses the Master's `TELEMETRY` lines into bus messages; turns bus commands into Master lines. Reopens the port if the USB cable drops. |
 | `fan_adapter` | Serves `setFan` RPCs. The "fan" is the single LED of one node. Replies success only after that node reports the new LED state. |
 | `xiaomi_fan` | Serves the same `setFan` RPCs with a real Xiaomi Wi-Fi fan on the LAN. Run it instead of `fan_adapter`, never both. |
+| `web_ui` | Serves a local page that shows the readings, fan state and module status from the bus, and switches the fan with the same `setFan` RPC. |
 | `tools/fake_master.py` | Stands in for the Master on a pseudo serial port, for work without the board. |
 
 ## Setup
@@ -77,6 +78,30 @@ If the fan stops answering at its address, the module broadcasts a miIO hello on
 
 Another MIoT fan works if its on/off property is service 2, property 1; otherwise change `POWER_PROPERTY` in `xiaomi_fan/device.py`.
 
+### Local web page
+
+```sh
+.venv/bin/python -m web_ui
+```
+
+Open http://127.0.0.1:8770/. The page reads only the local bus, so it works without CoreIOT and alongside the cloud connector. It shows:
+
+- each node in `NODE_MAP`: temperature, humidity, LED state, and how old the last reading is (offline after 10 seconds without one);
+- the fan: on or off, and when it last reported (offline after 75 seconds);
+- which gateway modules are online, from `sys/<module>/status`;
+- a log of fan commands, their source (this page or CoreIOT), the adapter's answer, and module status changes.
+
+**Bật quạt** / **Tắt quạt** publish a `setFan` request on `iot/fan-01/rpc/request` and wait for the fan module's answer, so the page reports success only when the fan confirmed it. With no fan module running the answer is `adapter_timeout`.
+
+A manual command does not pause the automation: while the temperature is above 30 °C or below 29 °C, the CoreIOT rule chain sets the fan again on the next reading.
+
+`WEB_UI_HOST` and `WEB_UI_PORT` choose where it listens. On the default `127.0.0.1` only this machine can open it. Setting `WEB_UI_HOST=0.0.0.0` lets anyone on the LAN open the page and switch the fan; there is no login.
+
+| Route | Does |
+| --- | --- |
+| `GET /api/state` | `{"success":true,"data":{"nodes":[...],"fan":{...},"modules":[...],"events":[...]},"error":null}` |
+| `POST /api/fan` | JSON body `{"on":true}`. Answers `{"success":true,"data":{"fan_on":true},"error":null}`, or an error: `adapter_timeout` (504), an adapter error such as `fan_unreachable` (502), `body_requires_boolean_on` (400). |
+
 ### With the cloud connector
 
 In `CoreIOT-Integrate/config.json`, point `local` at this broker and add the second node:
@@ -110,6 +135,7 @@ Start in this order, one terminal each. Every process reconnects on its own, so 
 | 2 | `gateway/` | `.venv/bin/python -m serial_bridge` (needs the Master on USB; skip to test the fan alone) | telemetry lines appear |
 | 3 | `gateway/` | `.venv/bin/python -m xiaomi_fan`, or `-m fan_adapter` for the LED stand-in | `xiaomi-fan connected to broker` |
 | 4 | `CoreIOT-Integrate/` | the connector commands above | `CoreIOT connected` |
+| 5 | `gateway/` | `.venv/bin/python -m web_ui` (optional) | `Gateway page at http://127.0.0.1:8770/` |
 
 Then check it end to end:
 
@@ -143,7 +169,7 @@ Topics are `<TOPIC_PREFIX>/<device>/<kind>`, QoS 1, not retained. The first four
 | --- | --- | --- |
 | `iot/env-01/telemetry`, `iot/env-02/telemetry` | serial_bridge | `{"temperature":26.5,"humidity":65.1}` |
 | `iot/fan-01/telemetry` | fan_adapter | `{"fan_on":true}` on change and every `FAN_REPORT_INTERVAL_S` |
-| `iot/fan-01/rpc/request` | cloud_connector | `{"request_id":"abc","method":"setFan","params":{"on":true},"expires_at":1900000000000}` |
+| `iot/fan-01/rpc/request` | cloud_connector, web_ui | `{"request_id":"abc","method":"setFan","params":{"on":true},"expires_at":1900000000000}` |
 | `iot/fan-01/rpc/response` | fan_adapter | `{"request_id":"abc","data":{"success":true,"fan_on":true}}` |
 | `iot/env-01/state` | serial_bridge | `{"led_on":true,"neo_on":false,"rgb":[0,0,255]}` |
 | `iot/env-01/cmd` | fan_adapter, anyone | `{"command":"LED_ON"}`; also `LED_OFF`, `NEO_ON`, `NEO_OFF`, `PING`, `{"command":"RGB","rgb":[255,0,0]}` |
@@ -164,5 +190,5 @@ A node reading of exactly 0.0 °C and 0.0 % is the firmware's marker for a faile
 
 - **Another node:** add it to `NODE_MAP` (`3:env-03`) and to the connector's `devices`. The Master firmware must route that node first; the bridge refuses to send commands to nodes other than 1 and 2 because the current Master broadcasts unknown targets.
 - **Another real fan:** follow `xiaomi_fan`: serve `iot/fan-01/rpc/request`, publish `iot/fan-01/telemetry`, and stop running the other fan modules. Nothing else changes.
-- **A new module (logger, AI, web UI):** create `gateway/<name>/__main__.py`, call `bus.connect("<name>", settings, [topics], on_message)` from `common/bus.py`, and subscribe to the topics above. It needs no changes to existing modules.
+- **A new module (logger, AI):** create `gateway/<name>/__main__.py`, call `bus.connect("<name>", settings, [topics], on_message)` from `common/bus.py`, and subscribe to the topics above. It needs no changes to existing modules.
 - **A new sensor value:** once the Master prints it, add it to `TELEMETRY_PATTERN` and `Reading.telemetry()` in `serial_bridge/protocol.py`. The connector forwards any flat scalar field.
