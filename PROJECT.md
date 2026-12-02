@@ -153,12 +153,16 @@ Mosquitto chạy trên Mac mini (`gateway/docker-compose.yml`), cổng 1883, ch�
 - Topic kết quả và tên thiết bị trên CoreIOT sẽ thêm vào mục 6 và 7 khi làm.
 - Công nghệ: Python, `scikit-learn`. Dữ liệu huấn luyện lấy từ `logger`.
 
-### 5.7 `web-ui` (T10) [LÀM MỘT PHẦN]
+### 5.7 `web-ui` (T10, `gateway/web_ui/`)
 
-- Mục tiêu: giao diện giám sát và điều khiển chạy trên gateway: số đo trực tiếp, trạng thái quạt, kết quả AI, nút bật/tắt quạt.
-- Đã có: `CoreIOT-Integrate/gateway_ui.py` cùng `gateway_web/` (HTML, CSS, JS thuần), phục vụ tại `http://127.0.0.1:8765`. Có hai chế độ: mô phỏng tại máy và kết nối thẳng CoreIOT bằng token Gateway; hiển thị nhật ký bản tin gửi/nhận (200 dòng), lọc theo chiều.
-- Còn thiếu: trang này dựa trên `demo_gateway.py`, chưa đọc bus nội bộ nên không hiện số đo thật từ node hay trạng thái quạt thật, và chưa có nút điều khiển quạt qua bus. Nó cũng chiếm kết nối Gateway, nên không chạy cùng lúc với `cloud-connector`.
-- Cách gửi lệnh tay qua bus và cách ưu tiên so với luật tự động: **[CẦN XÁC NHẬN]** (xem mục 8).
+- Trang giám sát và điều khiển chạy trên gateway tại `http://127.0.0.1:8770/` (`WEB_UI_HOST`, `WEB_UI_PORT`). Chỉ đọc bus nội bộ, nên chạy được khi mất CoreIOT và chạy song song với `cloud-connector`.
+- Hiển thị: số đo và trạng thái trực tuyến của từng node trong `NODE_MAP`, trạng thái quạt, module nào đang online (`sys/<module>/status`), nhật ký lệnh quạt kèm nguồn (giao diện hay CoreIOT) và kết quả từ adapter.
+- Điều khiển: nút bật/tắt quạt đăng `setFan` lên `iot/fan-01/rpc/request` với `request_id` riêng và chờ `rpc/response`; chỉ báo thành công khi module quạt xác nhận. `cloud-connector` bỏ qua phản hồi có `request_id` không phải của nó.
+- Lệnh tay không khóa luật tự động: khi nhiệt độ ngoài vùng 29–30 °C, RuleChain đặt lại quạt ở số đo kế tiếp. Chế độ Auto/Manual vẫn **[CẦN XÁC NHẬN]** (xem mục 8).
+- Mặc định chỉ nghe trên loopback, không có đăng nhập. `POST /api/fan` chỉ nhận JSON và kiểm tra tiêu đề Host để trang web khác không điều khiển được quạt.
+- Chưa có: kết quả AI (chờ `ai-engine`).
+- Công nghệ: Python thuần (`http.server`), HTML/CSS/JS thuần. Có test trong `gateway/tests/test_web_ui_*.py`.
+- `CoreIOT-Integrate/gateway_ui.py` (cổng 8765) là trang demo cũ nối thẳng CoreIOT, không đọc bus; không dùng làm minh chứng T10.
 
 ### 5.8 `logger` [CHƯA LÀM]
 
@@ -184,7 +188,7 @@ ID thiết bị trên bus: `env-01` (Node 1), `env-02` (Node 2), `fan-01` (quạ
 |---|---|---|---|
 | `iot/env-01/telemetry`, `iot/env-02/telemetry` | serial-bridge | cloud-connector | Có |
 | `iot/fan-01/telemetry` | xiaomi-fan hoặc fan-adapter | cloud-connector | Có |
-| `iot/fan-01/rpc/request` | cloud-connector | xiaomi-fan hoặc fan-adapter | — |
+| `iot/fan-01/rpc/request` | cloud-connector, web-ui | xiaomi-fan hoặc fan-adapter | — |
 | `iot/fan-01/rpc/response` | xiaomi-fan hoặc fan-adapter | cloud-connector | Qua trả lời RPC |
 | `iot/env-01/state`, `iot/env-02/state` | serial-bridge | fan-adapter (xiaomi-fan không dùng) | Không |
 | `iot/env-01/cmd`, `iot/env-02/cmd` | fan-adapter (xiaomi-fan không dùng) | serial-bridge | Không |
@@ -279,7 +283,7 @@ Ghi chú thiết kế:
 
 Trạng thái tính đến 02/12/2026. Chưa mã nào có minh chứng trong repo (chưa có `docs/evidence/`), nên theo tiêu chí chấm thì chưa mã nào được tính điểm.
 
-### Đã có mã hoặc cấu hình: 5,5 điểm chắc, tối đa 9,0 nếu hoàn thiện (tính tối đa 8)
+### Đã có mã hoặc cấu hình: 7,0 điểm, tối đa 9,0 nếu T15 được tính (tính tối đa 8)
 
 | Mã | Tính năng | Module | Điểm | Trạng thái | Minh chứng cần lưu |
 |---|---|---|---|---|---|
@@ -289,7 +293,7 @@ Trạng thái tính đến 02/12/2026. Chưa mã nào có minh chứng trong rep
 | T12 | RuleChain | hai file rule chain | 1,0 | Có file xuất | Ảnh RuleChain, video quạt tự bật/tắt |
 | T13 | Cảnh báo vượt ngưỡng | CoreIOT | 0,5 | Chạy trên CoreIOT từ 02/12/2026: chain có node tạo/xóa alarm `ROOM_OVERHEAT`, notification rule `Room overheat` gửi Web notification cho tenant admin; đã thử bằng số đo giả 32 °C và 28 °C. Rule mặc định `New alarm` còn bật nên mỗi alarm cho hai thông báo | Ảnh alarm `ROOM_OVERHEAT`, ảnh thông báo web, ảnh cấu hình notification rule |
 | T07 | Webserver trên thiết bị | `Things/Master` (`task_webserver`) | 1,0 | Có mã, đã biên dịch; chưa thử trên mạch thật | Ảnh chụp trang web, video bật/tắt LED từ trang, mã nguồn |
-| T10 | Giao diện trên gateway | `gateway_ui.py`, `gateway_web/` | 1,0 | Một phần: chưa đọc bus nội bộ (mục 5.7) | Ảnh chụp, video điều khiển quạt từ giao diện |
+| T10 | Giao diện trên gateway | `gateway/web_ui/` | 1,0 | Có mã, có test; đã chạy với bus và quạt Xiaomi thật, chưa thử với số đo từ node thật | Ảnh chụp, video điều khiển quạt từ giao diện |
 | T15 | Đồng bộ gateway local với IoT Gateway trên CoreIOT | cloud-connector | 2,0 | Một phần: đã dùng Gateway API (`v1/gateway/connect`, `v1/gateway/telemetry`, `v1/gateway/rpc`). **[CẦN XÁC NHẬN]** tiêu chí chấm "đồng bộ" với giảng viên | Ảnh thiết bị con trên CoreIOT, log kết nối lại và gửi bù từ hàng đợi |
 
 ### Chưa làm
@@ -305,7 +309,7 @@ Trạng thái tính đến 02/12/2026. Chưa mã nào có minh chứng trong rep
 | N07 | Tự triển khai ThingsBoard trên máy local | 1,0 (nâng cao) | Docker |
 | N05 | Ứng dụng mobile riêng | 1,0 (nâng cao) | React Native |
 
-**Rủi ro:** T06, T08, T11, T12, T07 cho 5,5 điểm; cộng T13 (0,5), T10 (1,0), T15 (2,0) là 9,0, tức dự phòng 1,0 điểm. T07 còn phải chạy được trên mạch thật và giảng viên phải chấp nhận webserver đặt trên Master. T15 phụ thuộc tiêu chí của giảng viên. Phương án dự phòng ít rủi ro nhất là T09 (+1,0); T14 (+2,0) rủi ro kỹ thuật cao nhất.
+**Rủi ro:** T06, T08, T11, T12, T07, T13, T10 cho 7,0 điểm; cộng T15 (2,0) là 9,0, tức dự phòng 1,0 điểm. Không có T15 thì thiếu 1,0 điểm so với mức tối đa 8. T07 còn phải chạy được trên mạch thật và giảng viên phải chấp nhận webserver đặt trên Master. T15 phụ thuộc tiêu chí của giảng viên. Phương án dự phòng ít rủi ro nhất là T09 (+1,0); T14 (+2,0) rủi ro kỹ thuật cao nhất.
 
 Lưu ý cho OTA: thiết bị kết nối trực tiếp để nhận OTA (`YoloUNO-OTA-Lab`) không được trùng tên với thiết bị con của gateway (`Room-Environment`).
 
@@ -329,6 +333,7 @@ Lưu ý cho OTA: thiết bị kết nối trực tiếp để nhận OTA (`YoloU
 │   ├── serial_bridge/
 │   ├── fan_adapter/            # "quạt" là LED của Node 1
 │   ├── xiaomi_fan/             # quạt Xiaomi thật qua miIO
+│   ├── web_ui/                 # trang giám sát và điều khiển trên gateway
 │   ├── tools/fake_master.py
 │   └── tests/
 └── CoreIOT-Integrate/
@@ -355,7 +360,7 @@ Mỗi module gateway là một package chạy bằng `python -m <tên_module>` t
 | M3 | Ghép phần cứng thật, webserver trên Master | Số đo thật lên dashboard; trang web của Master chạy (T07) | Webserver có mã, chưa thử trên mạch |
 | M4 | Quạt thật thay cho LED | Bật/tắt quạt từ dashboard | Có mã (`xiaomi_fan`) |
 | M5 | RuleChain và cảnh báo | Quạt tự bật/tắt theo nhiệt độ; nhận thông báo quá nóng (T12, T13) | Có file RuleChain; cảnh báo mới có hướng dẫn |
-| M6 | `logger`, `web-ui`, `ai-engine` | Giao diện local chạy; dự báo hiện trên CoreIOT (T09, T10) | `web-ui` một phần; còn lại chưa làm |
+| M6 | `logger`, `web-ui`, `ai-engine` | Giao diện local chạy; dự báo hiện trên CoreIOT (T09, T10) | `web-ui` có mã và test; `logger`, `ai-engine` chưa làm |
 | M7 | Module mở rộng (ưu tiên T15), đo đạc, báo cáo, video | Đủ minh chứng cho mọi mã đã đăng ký | Chưa làm; mẫu báo cáo còn trống |
 
 M2 từng đặt sớm vì OTA trên node đang dùng ESP-NOW là rủi ro lớn nhất và chiếm 2 điểm, nhưng đã bị bỏ qua. Thời hạn nộp: tuần 16. Tuần hiện tại: **[CẦN XÁC NHẬN]**.
