@@ -12,6 +12,10 @@ Trên tài khoản bài lớn, `BTL Room Gateway` đã có cờ **Is gateway** v
 
 Để nghiệm thu tích hợp, kiểm tra đủ ba số đo trong Latest telemetry của `Room-Environment`, rồi gửi 32 °C và 28 °C. Fan-adapter phải nhận lần lượt `setFan` với `on=true` và `on=false`, phản hồi với đúng `request_id`, và báo `fan_on` từ trạng thái quạt. Các bước đó cần chạy lại khi ghép broker và fan-adapter của nhóm.
 
+## Chạy cùng gateway của nhóm
+
+Khi đã có broker và các module trong `gateway/` (cảm biến thật và quạt Xiaomi), làm theo mục **Run everything** trong [gateway/README.md](../gateway/README.md). Mục đó có thứ tự khởi động, lệnh chạy `cloud_connector.py` với mật khẩu broker lấy từ `gateway/.env`, và cách kiểm tra từ CoreIOT xuống quạt.
+
 ## Theo dõi Gateway trên trình duyệt
 
 Sau khi cài thư viện theo phần dưới, chạy trong thư mục này.

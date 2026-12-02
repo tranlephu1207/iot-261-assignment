@@ -59,7 +59,7 @@ Type a number in the fake Master's terminal to change node 1's temperature.
 
 ### With a Xiaomi fan
 
-Written for the Mi Smart Standing Fan 2 Lite (`dmaker.fan.1c`). The gateway talks to the fan directly over the LAN (miIO, UDP 54321), so the Mac mini and the fan must be on the same network and the fan needs a fixed IP in the router.
+Written for the Mi Smart Standing Fan 2 Lite (`dmaker.fan.1c`). The gateway talks to the fan directly over the LAN (miIO, UDP 54321), so the Mac mini and the fan must be on the same network.
 
 1. Pair the fan in Mi Home.
 2. Get its IP and 32-character token, for example with [Xiaomi-cloud-tokens-extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor). The token changes when the fan is reset and paired again.
@@ -72,6 +72,8 @@ Written for the Mi Smart Standing Fan 2 Lite (`dmaker.fan.1c`). The gateway talk
 ```
 
 The module polls the fan every `XIAOMI_FAN_POLL_S` seconds, so switching it with the remote or Mi Home also updates `iot/fan-01/telemetry`. While the fan is unreachable it publishes no telemetry and answers RPCs with `fan_unreachable`.
+
+If the fan stops answering at its address, the module broadcasts a miIO hello on the LAN (at most every 30 seconds), tries the token on each device that answers, and carries on with the address where it works. The new address is logged and kept in memory only, so a fixed IP in the router is still the reliable setup. `XIAOMI_FAN_IP` may be left empty to find the fan by scanning at startup. Scanning does not cross guest networks, VLANs or client isolation, and a fan that was reset and paired again needs its new token in `.env`.
 
 Another MIoT fan works if its on/off property is service 2, property 1; otherwise change `POWER_PROPERTY` in `xiaomi_fan/device.py`.
 
@@ -87,7 +89,51 @@ In `CoreIOT-Integrate/config.json`, point `local` at this broker and add the sec
 }
 ```
 
-Export the same `LOCAL_MQTT_USERNAME` and `LOCAL_MQTT_PASSWORD` before starting `cloud_connector.py`.
+The connector reads the broker login from `LOCAL_MQTT_USERNAME` / `LOCAL_MQTT_PASSWORD` and the Gateway access token from `COREIOT_GATEWAY_TOKEN`. Keep the token in `CoreIOT-Integrate/.env` as `export COREIOT_GATEWAY_TOKEN=...` (ignored by git), or leave it unset to be asked for it. The connector only needs `paho-mqtt`, so this venv can run it:
+
+```sh
+cd CoreIOT-Integrate
+set -a; . ../gateway/.env; . ./.env; set +a
+../gateway/.venv/bin/python cloud_connector.py --check-config
+../gateway/.venv/bin/python cloud_connector.py
+```
+
+Wait for `Local broker connected` and `CoreIOT connected`. Run one Gateway client per token: close Gateway Monitor, `gateway_ui.py` and `demo_gateway.py` first, or they take the RPCs.
+
+## Run everything
+
+Start in this order, one terminal each. Every process reconnects on its own, so a later restart of any of them is fine.
+
+| # | Where | Command | Ready when |
+| --- | --- | --- | --- |
+| 1 | `gateway/` | `docker compose up -d` (Docker Desktop must be running) | `docker compose ps` shows `running` |
+| 2 | `gateway/` | `.venv/bin/python -m serial_bridge` (needs the Master on USB; skip to test the fan alone) | telemetry lines appear |
+| 3 | `gateway/` | `.venv/bin/python -m xiaomi_fan`, or `-m fan_adapter` for the LED stand-in | `xiaomi-fan connected to broker` |
+| 4 | `CoreIOT-Integrate/` | the connector commands above | `CoreIOT connected` |
+
+Then check it end to end:
+
+1. On [CoreIOT](https://app.coreiot.io), `Room-Fan → Latest telemetry` shows a fresh `fan_on`.
+2. Send the two-way RPC `setFan` with params `{"on": false}` to `Room-Fan`, or use the dashboard switch. The fan turns off and `fan_on` becomes `false`.
+3. Switch the fan with its remote or Mi Home. `fan_on` follows within `XIAOMI_FAN_POLL_S` seconds.
+4. With `serial_bridge` running, `Room-Environment` shows temperature and humidity, and the rule chain in `CoreIOT-Integrate/RULECHAIN.md` switches the fan from them.
+
+To watch the bus while testing (the broker login is in `.env`):
+
+```sh
+set -a; . ./.env; set +a
+docker compose exec mosquitto mosquitto_sub -u "$LOCAL_MQTT_USERNAME" -P "$LOCAL_MQTT_PASSWORD" -t 'iot/#' -t 'sys/#' -v
+```
+
+### When it does not work
+
+| Symptom | Likely cause |
+| --- | --- |
+| `Broker rejected ... check LOCAL_MQTT_USERNAME/PASSWORD` | `.env` and `mosquitto/config/passwd` disagree. Run the `mosquitto_passwd` command from Setup again with the password in `.env`, then `docker compose restart`. |
+| `Fan is unreachable` and `Scan found 0 miIO device(s)` | The fan is off the LAN, on a guest network, or the router isolates clients. |
+| `Fan is unreachable` and the scan finds devices, none the fan | Wrong `XIAOMI_FAN_TOKEN`; it changes when the fan is reset and paired again. |
+| RPC answers `adapter_timeout` on CoreIOT | No fan module is running, or two are (`fan_adapter` and `xiaomi_fan`). |
+| Connector logs `Local broker connected` only | Wrong Gateway token, or the device lacks the **Is gateway** flag. |
 
 ## Bus contract
 
