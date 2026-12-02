@@ -39,6 +39,10 @@ void onDataReceived(const uint8_t *macAddr, const uint8_t *incomingData, int len
         state.neoRed = msg.neoRed;
         state.neoGreen = msg.neoGreen;
         state.neoBlue = msg.neoBlue;
+        state.temperature = msg.temperature;
+        state.humidity = msg.humidity;
+        state.lastSeenMs = millis();
+        state.hasTelemetry = true;
 
         Serial.printf("TELEMETRY node: %u, Single LED: %u, Neo LED: %u, rgb: (%u,%u,%u), temperature: %.1f °C, humidity: %.1f %%\n",
             msg.deviceID, msg.singleLedOn, msg.neoLedOn, msg.neoRed, msg.neoGreen, msg.neoBlue, msg.temperature, msg.humidity);
@@ -65,7 +69,8 @@ bool addPeer(const uint8_t *macAddress)
 
 bool initESPNow()
 {
-    WiFi.mode(WIFI_STA);
+    // The web access point lives on the AP interface; WIFI_STA here would shut it down.
+    WiFi.mode(WIFI_AP_STA);
 
     esp_now_deinit();
     if (esp_now_init() != ESP_OK)

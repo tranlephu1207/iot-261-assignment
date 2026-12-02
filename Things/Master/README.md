@@ -21,6 +21,28 @@ Independent PlatformIO firmware project for the YoloUNO ESP-NOW coordinator.
 - Supports individual and broadcast PING/LED/NeoPixel commands.
 - Gateway receive loop processes messages asynchronously.
 
+## Local web page (T07)
+
+The Master runs its own Wi-Fi access point and a small web server, so the room can be watched and the node LEDs switched without the gateway or the internet.
+
+1. Copy `include/web_config.example.h` to `include/web_config.h` and set the network name and a password of at least 8 characters. `web_config.h` is ignored by git.
+2. Build and upload.
+3. Join that Wi-Fi network from a phone or laptop and open `http://192.168.4.1/`. The Master prints the URL on Serial at boot (`WEB AP = ..., URL = ...`).
+
+The page shows each node's temperature, humidity, LED state and the age of its last packet, and has LED and NeoPixel buttons per node. It polls every 2 seconds.
+
+| Route | Does |
+| --- | --- |
+| `GET /` | The page (`include/web_page.h`, everything inline because the access point has no internet). |
+| `GET /api/state` | `{"uptimeMs":1234,"nodes":[{"id":1,"online":true,"hasReading":true,"temperature":26.5,"humidity":65.1,"ledOn":false,"neoOn":false,"rgb":[0,0,255],"ageMs":800}, ...]}` |
+| `POST /api/led` | Form fields `node` (`1` or `2`) and `action` (`LED_ON`, `LED_OFF`, `NEO_ON`, `NEO_OFF`). Answers `{"success":true}` once the command is queued for ESP-NOW, or `{"success":false,"error":"..."}`. |
+
+A node counts as online while its last telemetry is under 10 seconds old. `hasReading` is false when the node sent 0.0 °C and 0.0 %, its marker for a failed sensor read.
+
+The access point is fixed to Wi-Fi channel 1. The nodes never join a network, so their radios stay on channel 1 and ESP-NOW keeps working; changing `WEB_AP_CHANNEL` would cut the Master off from them. If the access point cannot start (for example a password that is too short), the Master logs it and carries on without the web page.
+
+A command sent from the page takes the same path as one from the gateway, so it also prints an `ACK ...` line on Serial. Anyone who knows the Wi-Fi password can switch the LEDs; there is no further login.
+
 ## Next implementation
 
 - Add heartbeat and online/offline detection.
