@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" font-family="Helvetica, Arial, sans-serif" font-size="15">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .box { fill: #fff; stroke: #333; stroke-width: 1.5; }
+      .cloud { fill: #e8f1fb; stroke: #1f5fa8; stroke-width: 1.5; }
+      .gw { fill: #f4f6f8; stroke: #333; stroke-width: 1.5; }
+      .dev { fill: #eaf6ec; stroke: #2e7d32; stroke-width: 1.5; }
+      .user { fill: #fff7e6; stroke: #b26a00; stroke-width: 1.5; }
+      .bus { fill: #333; }
+      .t { text-anchor: middle; fill: #111; }
+      .b { font-weight: bold; }
+      .s { font-size: 13px; fill: #444; }
+      .lbl { font-size: 13px; fill: #111; }
+      .ln { stroke: #333; stroke-width: 1.5; fill: none; }
+      .dash { stroke-dasharray: 6 4; }
+    </style>
+  </defs>
+  <rect width="1200" height="900" fill="#fff"/>
+
+  <rect class="user" x="40" y="30" width="230" height="70" rx="6"/>
+  <text class="t b" x="155" y="60">Người dùng từ xa</text>
+  <text class="t s" x="155" y="82">trình duyệt</text>
+  <line class="ln" x1="270" y1="65" x2="388" y2="65" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="lbl" x="298" y="56">HTTPS</text>
+
+  <rect class="cloud" x="390" y="20" width="520" height="100" rx="8"/>
+  <text class="t b" x="650" y="52" font-size="17">CoreIOT (app.coreiot.io)</text>
+  <text class="t" x="650" y="78">Dashboard · RuleChain · Alarm · Notification</text>
+  <text class="t s" x="650" y="100">Thiết bị: Room-Environment, Room-Environment-2, Room-Fan, Room-AI</text>
+
+  <line class="ln" x1="560" y1="212" x2="560" y2="124" marker-end="url(#arrow)"/>
+  <text class="lbl" x="352" y="160">Telemetry (MQTT 1883)</text>
+  <text class="lbl s" x="398" y="180">v1/gateway/telemetry</text>
+  <line class="ln" x1="740" y1="122" x2="740" y2="210" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="lbl" x="752" y="160">RPC setFan (MQTT 1883)</text>
+  <text class="lbl s" x="752" y="180">v1/gateway/rpc</text>
+
+  <rect class="gw" x="150" y="212" width="900" height="330" rx="8"/>
+  <text class="b" x="170" y="238" font-size="17">IoT Gateway trên Mac mini (Python, mỗi module một tiến trình)</text>
+
+  <rect class="box" x="480" y="255" width="340" height="56" rx="6"/>
+  <text class="t b" x="650" y="280">cloud_connector</text>
+  <text class="t s" x="650" y="299">Gateway MQTT API · hàng đợi gửi bù SQLite</text>
+
+  <rect class="box" x="180" y="255" width="250" height="56" rx="6"/>
+  <text class="t b" x="305" y="280">web_ui (T10)</text>
+  <text class="t s" x="305" y="299">http://127.0.0.1:8770</text>
+
+  <rect class="box" x="860" y="255" width="170" height="56" rx="6"/>
+  <text class="t b" x="945" y="280">ai_engine (T09)</text>
+  <text class="t s" x="945" y="299">One-Class SVM</text>
+
+  <rect class="bus" x="180" y="360" width="850" height="34" rx="4"/>
+  <text class="t b" x="605" y="382" fill="#fff" style="fill:#fff">MQTT broker nội bộ (Mosquitto) · topic iot/&lt;thiết bị&gt;/&lt;loại&gt; · QoS 1</text>
+
+  <line class="ln" x1="305" y1="311" x2="305" y2="358" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line class="ln" x1="650" y1="311" x2="650" y2="358" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line class="ln" x1="945" y1="311" x2="945" y2="358" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="180" y="445" width="250" height="56" rx="6"/>
+  <text class="t b" x="305" y="470">serial_bridge</text>
+  <text class="t s" x="305" y="489">dòng Serial ⇄ bản tin JSON</text>
+
+  <rect class="box" x="480" y="445" width="170" height="56" rx="6"/>
+  <text class="t b" x="565" y="470">logger</text>
+  <text class="t s" x="565" y="489">ghi bus vào SQLite</text>
+
+  <rect class="box" x="700" y="445" width="330" height="56" rx="6"/>
+  <text class="t b" x="865" y="470">xiaomi_fan</text>
+  <text class="t s" x="865" y="489">(hoặc fan_adapter: LED Node 1 thay quạt)</text>
+
+  <line class="ln" x1="305" y1="396" x2="305" y2="443" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line class="ln" x1="565" y1="396" x2="565" y2="443" marker-end="url(#arrow)"/>
+  <line class="ln" x1="865" y1="396" x2="865" y2="443" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <rect class="user" x="20" y="250" width="110" height="66" rx="6"/>
+  <text class="t b" x="75" y="278">Người dùng</text>
+  <text class="t s" x="75" y="298">tại gateway</text>
+  <line class="ln" x1="130" y1="283" x2="178" y2="283" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="lbl s" x="134" y="274">HTTP</text>
+
+  <line class="ln" x1="305" y1="501" x2="305" y2="608" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="lbl" x="317" y="570">USB Serial 115200 baud</text>
+  <line class="ln" x1="865" y1="501" x2="865" y2="608" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="lbl" x="877" y="570">miIO, UDP 54321 (LAN)</text>
+
+  <rect class="dev" x="170" y="610" width="290" height="80" rx="6"/>
+  <text class="t b" x="315" y="640">Master (YoloUNO ESP32-S3)</text>
+  <text class="t s" x="315" y="660">ESP-NOW ⇄ Serial</text>
+  <text class="t s" x="315" y="678">Wi-Fi AP kênh 1 + webserver (T07)</text>
+
+  <rect class="dev" x="740" y="610" width="250" height="80" rx="6"/>
+  <text class="t b" x="865" y="642">Quạt Xiaomi</text>
+  <text class="t s" x="865" y="664">Mi Smart Standing Fan 2 Lite</text>
+
+  <rect class="user" x="520" y="616" width="170" height="68" rx="6"/>
+  <text class="t b" x="605" y="644">Điện thoại</text>
+  <text class="t s" x="605" y="664">http://192.168.4.1</text>
+  <line class="ln dash" x1="462" y1="650" x2="518" y2="650" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="lbl s" x="466" y="640">Wi-Fi</text>
+
+  <line class="ln" x1="240" y1="690" x2="170" y2="778" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="lbl" x="92" y="738">ESP-NOW</text>
+  <line class="ln" x1="390" y1="690" x2="460" y2="778" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="lbl" x="440" y="738">ESP-NOW</text>
+
+  <rect class="dev" x="40" y="780" width="250" height="80" rx="6"/>
+  <text class="t b" x="165" y="812">Node 1 (YoloUNO)</text>
+  <text class="t s" x="165" y="834">DHT20 qua I2C · LED · NeoPixel</text>
+
+  <rect class="dev" x="340" y="780" width="250" height="80" rx="6"/>
+  <text class="t b" x="465" y="812">Node 2 (YoloUNO)</text>
+  <text class="t s" x="465" y="834">dữ liệu giả có 3 điểm bất thường</text>
+
+  <rect x="700" y="770" width="470" height="100" rx="6" fill="#fff" stroke="#999"/>
+  <text class="b" x="716" y="794">Chú thích</text>
+  <rect class="cloud" x="716" y="806" width="22" height="14"/><text class="lbl" x="746" y="818">Nền tảng đám mây</text>
+  <rect class="gw" x="930" y="806" width="22" height="14"/><text class="lbl" x="960" y="818">Gateway và module</text>
+  <rect class="dev" x="716" y="834" width="22" height="14"/><text class="lbl" x="746" y="846">Thiết bị vật lý</text>
+  <rect class="user" x="930" y="834" width="22" height="14"/><text class="lbl" x="960" y="846">Người dùng</text>
+</svg>

@@ -153,7 +153,7 @@ Mosquitto chạy trên Mac mini (`gateway/docker-compose.yml`), cổng 1883, ch�
 - Mô hình: One-Class SVM (`scikit-learn`). Phải huấn luyện trên số đo bình thường; bất thường lẫn trong dữ liệu huấn luyện sẽ bị học thành bình thường. `--known-anomalies` loại các số đo đã biết là bất thường ra khỏi tập huấn luyện và dùng chúng làm mẫu kiểm tra.
 - Đã thử Isolation Forest và bỏ: huấn luyện trên dữ liệu sạch thì nó bỏ sót cả ba loại bất thường của `Node_2`, để mức nhiễm tự động thì báo sai khoảng 20 % số đo bình thường.
 - Kết quả đăng lên `iot/ai-01/telemetry` cho mỗi số đo: `<node>_anomaly` (0/1) và `<node>_score` (0 là sát biên bình thường, -1 là hoàn toàn lạ, dưới -0,5 là bất thường). `cloud-connector` chuyển lên thiết bị `Room-AI`.
-- Kết quả với dữ liệu mô phỏng vòng lặp của `Node_2` (qua `fake_master`, ngày 03/12/2026): trên mẫu kiểm tra, 77/77 bất thường được bắt, 0/93 số đo bình thường bị báo sai. Chưa có kết quả với dữ liệu từ node thật.
+- Kết quả với dữ liệu từ hai node thật (15 phút, khoảng 450 số đo mỗi node, ngày 03/12/2026, `docs/evidence/T09/train-report.log`): `env-02` bắt 89/89 bất thường, báo sai 0/107 số đo bình thường; `env-01` (DHT20) báo sai 0/133 số đo bình thường, chưa có bất thường nào để kiểm tra.
 - Không làm dự báo nhiệt độ 30 phút như kế hoạch ban đầu: chưa có dữ liệu thật qua nhiều đêm.
 - Hạn chế: bất thường của `Node_2` rất lộ nên kết quả cao là dễ; với Node 1 (cảm biến thật) cần tự tạo bất thường để có minh chứng.
 
@@ -164,7 +164,7 @@ Mosquitto chạy trên Mac mini (`gateway/docker-compose.yml`), cổng 1883, ch�
 - Điều khiển: nút bật/tắt quạt đăng `setFan` lên `iot/fan-01/rpc/request` với `request_id` riêng và chờ `rpc/response`; chỉ báo thành công khi module quạt xác nhận. `cloud-connector` bỏ qua phản hồi có `request_id` không phải của nó.
 - Lệnh tay không khóa luật tự động: khi nhiệt độ ngoài vùng 29–30 °C, RuleChain đặt lại quạt ở số đo kế tiếp. Chế độ Auto/Manual vẫn **[CẦN XÁC NHẬN]** (xem mục 8).
 - Mặc định chỉ nghe trên loopback, không có đăng nhập. `POST /api/fan` chỉ nhận JSON và kiểm tra tiêu đề Host để trang web khác không điều khiển được quạt.
-- Kết quả AI: mỗi thẻ node hiện "bình thường" hoặc "BẤT THƯỜNG" kèm điểm số; nhật ký ghi mỗi lần bắt đầu có bất thường.
+- Kết quả AI: mỗi thẻ node hiện "normal" hoặc "ANOMALY" kèm điểm số (giao diện dùng tiếng Anh); nhật ký ghi mỗi lần bắt đầu có bất thường.
 - Công nghệ: Python thuần (`http.server`), HTML/CSS/JS thuần. Có test trong `gateway/tests/test_web_ui_*.py`.
 - `CoreIOT-Integrate/gateway_ui.py` (cổng 8765) là trang demo cũ nối thẳng CoreIOT, không đọc bus; không dùng làm minh chứng T10.
 

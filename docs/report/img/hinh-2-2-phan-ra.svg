@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 620" width="1400" height="620" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <style>
+      .root { fill: #1f3a5f; }
+      .grp { fill: #e8f1fb; stroke: #1f5fa8; stroke-width: 1.5; }
+      .leaf { fill: #fff; stroke: #555; stroke-width: 1.2; }
+      .t { text-anchor: middle; fill: #111; }
+      .b { font-weight: bold; font-size: 15px; }
+      .f { fill: #1f5fa8; font-weight: bold; }
+      .ln { stroke: #555; stroke-width: 1.2; fill: none; }
+    </style>
+  </defs>
+  <rect width="1400" height="620" fill="#fff"/>
+
+  <rect class="root" x="500" y="20" width="400" height="46" rx="6"/>
+  <text class="t b" x="700" y="49" style="fill:#fff">Hệ thống phòng ngủ thông minh</text>
+
+  <path class="ln" d="M700,66 V90 M105,90 H1295 M105,90 V110 M303,90 V110 M501,90 V110 M699,90 V110 M897,90 V110 M1095,90 V110 M1295,90 V110"/>
+
+  <g>
+    <rect class="grp" x="20" y="110" width="170" height="40" rx="5"/><text class="t b" x="105" y="136">Thu thập</text>
+    <path class="ln" d="M105,150 V170 M105,240 V260"/>
+    <rect class="leaf" x="20" y="170" width="170" height="70" rx="4"/>
+    <text class="t" x="105" y="195">Đọc DHT20</text><text class="t" x="105" y="212">qua I2C</text><text class="t f" x="105" y="230">F01</text>
+    <rect class="leaf" x="20" y="260" width="170" height="70" rx="4"/>
+    <text class="t" x="105" y="285">Phát dữ liệu giả</text><text class="t" x="105" y="302">có bất thường</text><text class="t f" x="105" y="320">F02</text>
+  </g>
+
+  <g>
+    <rect class="grp" x="218" y="110" width="170" height="40" rx="5"/><text class="t b" x="303" y="136">Truyền</text>
+    <path class="ln" d="M303,150 V170 M303,240 V260 M303,330 V350 M303,420 V440"/>
+    <rect class="leaf" x="218" y="170" width="170" height="70" rx="4"/>
+    <text class="t" x="303" y="195">Node → Master</text><text class="t" x="303" y="212">bằng ESP-NOW</text><text class="t f" x="303" y="230">F01, F02, F03</text>
+    <rect class="leaf" x="218" y="260" width="170" height="70" rx="4"/>
+    <text class="t" x="303" y="285">Master → gateway</text><text class="t" x="303" y="302">bằng USB Serial</text><text class="t f" x="303" y="320">F03</text>
+    <rect class="leaf" x="218" y="350" width="170" height="70" rx="4"/>
+    <text class="t" x="303" y="375">Giữa các module</text><text class="t" x="303" y="392">qua MQTT nội bộ</text><text class="t f" x="303" y="410">F05</text>
+    <rect class="leaf" x="218" y="440" width="170" height="70" rx="4"/>
+    <text class="t" x="303" y="465">Gateway ⇄ CoreIOT</text><text class="t" x="303" y="482">Gateway MQTT API</text><text class="t f" x="303" y="500">F05, F06</text>
+  </g>
+
+  <g>
+    <rect class="grp" x="416" y="110" width="170" height="40" rx="5"/><text class="t b" x="501" y="136">Xử lý</text>
+    <path class="ln" d="M501,150 V170 M501,240 V260 M501,330 V350"/>
+    <rect class="leaf" x="416" y="170" width="170" height="70" rx="4"/>
+    <text class="t" x="501" y="195">Dòng Serial thành</text><text class="t" x="501" y="212">bản tin JSON</text><text class="t f" x="501" y="230">F05</text>
+    <rect class="leaf" x="416" y="260" width="170" height="70" rx="4"/>
+    <text class="t" x="501" y="285">Phát hiện</text><text class="t" x="501" y="302">bất thường</text><text class="t f" x="501" y="320">F08</text>
+    <rect class="leaf" x="416" y="350" width="170" height="70" rx="4"/>
+    <text class="t" x="501" y="375">Luật bật/tắt quạt,</text><text class="t" x="501" y="392">vùng trễ 29–30 °C</text><text class="t f" x="501" y="410">F10</text>
+  </g>
+
+  <g>
+    <rect class="grp" x="614" y="110" width="170" height="40" rx="5"/><text class="t b" x="699" y="136">Lưu trữ</text>
+    <path class="ln" d="M699,150 V170 M699,240 V260 M699,330 V350"/>
+    <rect class="leaf" x="614" y="170" width="170" height="70" rx="4"/>
+    <text class="t" x="699" y="195">Hàng đợi gửi bù</text><text class="t" x="699" y="212">SQLite</text><text class="t f" x="699" y="230">F05</text>
+    <rect class="leaf" x="614" y="260" width="170" height="70" rx="4"/>
+    <text class="t" x="699" y="285">Nhật ký bus</text><text class="t" x="699" y="302">SQLite</text><text class="t f" x="699" y="320">F08</text>
+    <rect class="leaf" x="614" y="350" width="170" height="70" rx="4"/>
+    <text class="t" x="699" y="375">Timeseries</text><text class="t" x="699" y="392">trên CoreIOT</text><text class="t f" x="699" y="410">F09</text>
+  </g>
+
+  <g>
+    <rect class="grp" x="812" y="110" width="170" height="40" rx="5"/><text class="t b" x="897" y="136">Hiển thị</text>
+    <path class="ln" d="M897,150 V170 M897,240 V260 M897,330 V350"/>
+    <rect class="leaf" x="812" y="170" width="170" height="70" rx="4"/>
+    <text class="t" x="897" y="195">Trang web</text><text class="t" x="897" y="212">trên Master</text><text class="t f" x="897" y="230">F04</text>
+    <rect class="leaf" x="812" y="260" width="170" height="70" rx="4"/>
+    <text class="t" x="897" y="285">Trang web</text><text class="t" x="897" y="302">trên gateway</text><text class="t f" x="897" y="320">F07</text>
+    <rect class="leaf" x="812" y="350" width="170" height="70" rx="4"/>
+    <text class="t" x="897" y="375">Dashboard</text><text class="t" x="897" y="392">CoreIOT</text><text class="t f" x="897" y="410">F09</text>
+  </g>
+
+  <g>
+    <rect class="grp" x="1010" y="110" width="170" height="40" rx="5"/><text class="t b" x="1095" y="136">Điều khiển</text>
+    <path class="ln" d="M1095,150 V170 M1095,240 V260 M1095,330 V350 M1095,420 V440"/>
+    <rect class="leaf" x="1010" y="170" width="170" height="70" rx="4"/>
+    <text class="t" x="1095" y="195">LED của node</text><text class="t" x="1095" y="212">từ trang Master</text><text class="t f" x="1095" y="230">F04</text>
+    <rect class="leaf" x="1010" y="260" width="170" height="70" rx="4"/>
+    <text class="t" x="1095" y="285">Quạt từ</text><text class="t" x="1095" y="302">trang gateway</text><text class="t f" x="1095" y="320">F07</text>
+    <rect class="leaf" x="1010" y="350" width="170" height="70" rx="4"/>
+    <text class="t" x="1095" y="375">Quạt từ</text><text class="t" x="1095" y="392">dashboard</text><text class="t f" x="1095" y="410">F06, F09</text>
+    <rect class="leaf" x="1010" y="440" width="170" height="70" rx="4"/>
+    <text class="t" x="1095" y="465">Quạt tự động</text><text class="t" x="1095" y="482">theo nhiệt độ</text><text class="t f" x="1095" y="500">F10</text>
+  </g>
+
+  <g>
+    <rect class="grp" x="1210" y="110" width="170" height="40" rx="5"/><text class="t b" x="1295" y="136">Cảnh báo</text>
+    <path class="ln" d="M1295,150 V170"/>
+    <rect class="leaf" x="1210" y="170" width="170" height="70" rx="4"/>
+    <text class="t" x="1295" y="195">Alarm ROOM_OVERHEAT</text><text class="t" x="1295" y="212">và thông báo web</text><text class="t f" x="1295" y="230">F11</text>
+  </g>
+
+  <text x="20" y="580" fill="#444">F12 (cập nhật firmware OTA) chưa thực hiện nên không có trong sơ đồ.</text>
+</svg>
