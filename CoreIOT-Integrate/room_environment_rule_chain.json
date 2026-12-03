@@ -217,9 +217,9 @@
         "type": "True"
       },
       {
-        "fromIndex": 2,
+        "fromIndex": 9,
         "toIndex": 4,
-        "type": "True"
+        "type": "Created"
       },
       {
         "fromIndex": 2,
@@ -227,9 +227,9 @@
         "type": "False"
       },
       {
-        "fromIndex": 3,
+        "fromIndex": 10,
         "toIndex": 5,
-        "type": "True"
+        "type": "Cleared"
       },
       {
         "fromIndex": 4,

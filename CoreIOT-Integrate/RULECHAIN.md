@@ -29,7 +29,7 @@ Tùy phiên bản, Change Originator có thể chọn entity theo tên Room-Fan.
 
 Nhánh Success của RPC có thể vẫn chứa `success=false` do adapter trả về lỗi nghiệp vụ. Thêm Script Filter `msg.success === true` để tách thành công và thất bại thật. Theo dõi cả nhánh Failure của node RPC cho lỗi timeout/routing.
 
-Các lệnh bật/tắt trong bài thử được gửi lại theo mỗi mẫu vượt ngưỡng. `setFan` là phép đặt trạng thái, adapter phải xử lý idempotent. Để thử điều khiển bằng tay, tạm ngắt nhánh automation. Trước demo hệ thống hoàn chỉnh, nhóm bổ sung chế độ Auto/Manual vào hợp đồng dữ liệu và rule để lệnh tay cùng lệnh tự động hoạt động nhất quán.
+Trong chain `BTL Room Environment`, hai node Transformation không nối thẳng từ hai bộ lọc ngưỡng mà nối sau hai node alarm ở mục 3: `Raise ROOM_OVERHEAT` → `Created` → `Build fan ON command`, và `Clear ROOM_OVERHEAT` → `Cleared` → `Build fan OFF command`. Lệnh vì vậy chỉ phát một lần khi nhiệt độ vượt qua ngưỡng, không lặp ở mỗi mẫu, và lệnh tay giữ nguyên cho tới lần vượt ngưỡng kế tiếp. Hệ quả: nếu lệnh ở lần vượt ngưỡng bị lỗi, chain không gửi lại. Trước demo hệ thống hoàn chỉnh, nhóm bổ sung chế độ Auto/Manual vào hợp đồng dữ liệu và rule để lệnh tay cùng lệnh tự động hoạt động nhất quán.
 
 ## 3 Tạo cảnh báo và notification
 
