@@ -37,6 +37,7 @@ def test_snapshot_lists_configured_nodes_before_any_message(state):
     assert node(snapshot, "env-01") == {
         "id": "env-01", "online": False, "temperature": None, "humidity": None,
         "led_on": None, "age_ms": None, "anomaly": None, "score": None,
+        "edge_anomaly": None, "edge_score": None,
     }
     assert snapshot["fan"] == {"id": "fan-01", "online": False, "fan_on": None, "age_ms": None}
 
@@ -220,3 +221,57 @@ def test_wait_gives_up_when_no_adapter_answers():
     commands.resolve({"request_id": "someone-else", "data": {"success": True, "fan_on": True}})
 
     assert commands.wait(request["request_id"], timeout_s=0.05) is None
+
+
+def test_on_device_verdict_is_shown_with_the_reading(state):
+    state.on_message(
+        "iot/env-01/telemetry",
+        {"temperature": 28.6, "humidity": 43.2, "tinyml_anomaly": 0, "tinyml_score": 0.015},
+        NOW,
+    )
+
+    entry = node(state.snapshot(NOW), "env-01")
+
+    assert (entry["edge_anomaly"], entry["edge_score"]) == (False, 0.015)
+
+
+def test_node_without_its_own_model_has_no_on_device_verdict(state):
+    state.on_message("iot/env-02/telemetry", {"temperature": 27.0, "humidity": 64.0}, NOW)
+
+    entry = node(state.snapshot(NOW), "env-02")
+
+    assert (entry["edge_anomaly"], entry["edge_score"]) == (None, None)
+
+
+def test_on_device_verdict_expires_with_the_reading(state):
+    state.on_message(
+        "iot/env-01/telemetry",
+        {"temperature": 28.6, "humidity": 43.2, "tinyml_anomaly": 1, "tinyml_score": 7.3},
+        NOW,
+    )
+
+    entry = node(state.snapshot(NOW + NODE_TIMEOUT_MS + 1), "env-01")
+
+    assert (entry["edge_anomaly"], entry["edge_score"]) == (None, None)
+
+
+def test_on_device_anomaly_is_logged_once_when_it_starts(state):
+    for offset, flag in enumerate([0, 1, 1, 0, 1]):
+        state.on_message(
+            "iot/env-01/telemetry",
+            {"temperature": 28.6, "humidity": 43.2, "tinyml_anomaly": flag, "tinyml_score": float(flag)},
+            NOW + offset,
+        )
+
+    events = state.snapshot(NOW + 5)["events"]
+
+    assert [(event["kind"], event["device"]) for event in events] == [("edge_anomaly", "env-01")] * 2
+
+
+def test_on_device_verdict_with_a_wrong_type_is_rejected(state):
+    with pytest.raises(ValueError, match="tinyml_anomaly"):
+        state.on_message(
+            "iot/env-01/telemetry",
+            {"temperature": 28.6, "humidity": 43.2, "tinyml_anomaly": "yes", "tinyml_score": 1.0},
+            NOW,
+        )

@@ -87,6 +87,13 @@
     card.querySelector(".led").textContent = node.led_on === null ? "—" : onOff(node.led_on);
     card.dataset.anomaly = node.anomaly === null ? "unknown" : String(node.anomaly);
     card.querySelector(".ai").textContent = aiText(node);
+    card.dataset.edge = node.edge_anomaly === null ? "unknown" : String(node.edge_anomaly);
+    card.querySelector(".edge").textContent = edgeText(node);
+  }
+
+  function edgeText(node) {
+    if (node.edge_anomaly === null) { return "—"; }
+    return (node.edge_anomaly ? "ANOMALY" : "normal") + " (" + node.edge_score.toFixed(2) + ")";
   }
 
   function aiText(node) {
@@ -131,6 +138,9 @@
     }
     if (event.kind === "anomaly") {
       return { text: "AI flagged an anomalous reading on " + event.device, tone: "bad" };
+    }
+    if (event.kind === "edge_anomaly") {
+      return { text: "On-device model flagged an anomalous reading on " + event.device, tone: "bad" };
     }
     if (event.kind === "fan") {
       return { text: "Fan switched " + onOff(event.fan_on) };

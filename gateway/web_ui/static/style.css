@@ -94,6 +94,9 @@ button:disabled { opacity: 0.45; cursor: progress; }
 .nodes article[data-anomaly="true"] { outline: 3px solid var(--hot); outline-offset: -3px; }
 .nodes article[data-anomaly="true"] .ai { color: var(--hot); font-weight: 700; }
 .nodes article[data-anomaly="false"] .ai { color: var(--on); }
+.nodes article[data-edge="true"] { outline: 3px solid var(--hot); outline-offset: -3px; }
+.nodes article[data-edge="true"] .edge { color: var(--hot); font-weight: 700; }
+.nodes article[data-edge="false"] .edge { color: var(--on); }
 .nodes article[data-online="true"] .status { color: var(--on); }
 .temp { margin: 0.9rem 0 0; font: 700 clamp(2.6rem, 1.8rem + 4vw, 4.4rem)/0.95 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.05em; }
 article[data-band="cool"] .temp { color: var(--cool); }

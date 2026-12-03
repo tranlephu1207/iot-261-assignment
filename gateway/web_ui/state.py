@@ -15,6 +15,8 @@ MAX_EVENTS = 100
 MAX_REMEMBERED_REQUESTS = 50
 SOURCE_LOCAL = "local"
 SOURCE_REMOTE = "remote"
+EDGE_ANOMALY_KEY = "tinyml_anomaly"
+EDGE_SCORE_KEY = "tinyml_score"
 
 
 @dataclass(frozen=True)
@@ -59,6 +61,16 @@ def _boolean(payload: dict, key: str) -> bool:
     return value
 
 
+def _edge_verdict(payload: dict) -> dict | None:
+    """The verdict of the model on the node itself, when its telemetry carries one."""
+    if EDGE_ANOMALY_KEY not in payload:
+        return None
+    flag = payload[EDGE_ANOMALY_KEY]
+    if isinstance(flag, bool) or flag not in (0, 1):
+        raise ValueError(f"{EDGE_ANOMALY_KEY} must be 0 or 1")
+    return {"anomaly": bool(flag), "score": _number(payload, EDGE_SCORE_KEY)}
+
+
 def _age(now_ms: int, seen_ms: int | None) -> int | None:
     return None if seen_ms is None else max(0, now_ms - seen_ms)
 
@@ -96,9 +108,14 @@ class RoomState:
         elif device_id == self._layout.ai and kind == "telemetry":
             self._on_ai(payload, now_ms)
         elif device_id in self._layout.nodes and kind == "telemetry":
+            previous = self._readings.get(device_id)
+            edge = _edge_verdict(payload)
+            if edge and edge["anomaly"] and not (previous and previous["edge"] and previous["edge"]["anomaly"]):
+                self._log(now_ms, "edge_anomaly", device=device_id)
             self._readings = {**self._readings, device_id: {
                 "temperature": _number(payload, "temperature"),
                 "humidity": _number(payload, "humidity"),
+                "edge": edge,
                 "ts": now_ms,
             }}
         elif device_id in self._layout.nodes and kind == "state":
@@ -172,6 +189,7 @@ class RoomState:
         verdict = self._verdicts.get(device_id)
         if verdict and not _is_fresh(_age(now_ms, verdict["ts"]), NODE_TIMEOUT_MS):
             verdict = None
+        edge = reading["edge"] if reading and _is_fresh(age, NODE_TIMEOUT_MS) else None
         return {
             "id": device_id,
             "online": _is_fresh(age, NODE_TIMEOUT_MS),
@@ -181,6 +199,8 @@ class RoomState:
             "age_ms": age,
             "anomaly": verdict["anomaly"] if verdict else None,
             "score": verdict["score"] if verdict else None,
+            "edge_anomaly": edge["anomaly"] if edge else None,
+            "edge_score": edge["score"] if edge else None,
         }
 
 
