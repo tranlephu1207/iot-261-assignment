@@ -1282,6 +1282,148 @@
         "row": 0,
         "col": 0,
         "id": "06187179-bf0d-4269-b9f8-d19121d1fbdd"
+      },
+      "a1b2c3d4-0002-4a00-8a00-00000000a102": {
+        "typeFullFqn": "system.time_series_chart",
+        "type": "timeseries",
+        "sizeX": 12,
+        "sizeY": 6,
+        "config": {
+          "showTitle": true,
+          "backgroundColor": "#FFFFFF",
+          "color": "#0F172A",
+          "padding": "12px",
+          "title": "AI anomaly score · Node 1 and Node 2",
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "titleStyle": {
+            "fontSize": "16px",
+            "fontWeight": 400
+          },
+          "units": "",
+          "decimals": 2,
+          "showLegend": false,
+          "widgetStyle": {},
+          "actions": {},
+          "configMode": "advanced",
+          "margin": "0px",
+          "borderRadius": "14px",
+          "widgetCss": ".tb-widget-container > .tb-widget { box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06); }",
+          "pageSize": 1024,
+          "noDataDisplayMessage": "",
+          "enableDataExport": false,
+          "showTitleIcon": false,
+          "titleTooltip": "",
+          "titleFont": {
+            "family": "Roboto",
+            "size": 15,
+            "sizeUnit": "px",
+            "style": "normal",
+            "weight": "600",
+            "lineHeight": "1.6"
+          },
+          "titleIcon": "",
+          "iconColor": "rgba(0, 0, 0, 0.87)",
+          "iconSize": "14px",
+          "timewindowStyle": {
+            "showIcon": true,
+            "iconSize": "14px",
+            "icon": "query_builder",
+            "iconPosition": "left",
+            "font": {
+              "size": 12,
+              "sizeUnit": "px",
+              "family": null,
+              "weight": null,
+              "style": null,
+              "lineHeight": "1"
+            },
+            "color": null
+          },
+          "titleColor": "#0F172A",
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "",
+              "entityAliasId": "a1b2c3d4-0001-4a00-8a00-00000000a101",
+              "dataKeys": [
+                {
+                  "name": "env_01_score",
+                  "type": "timeseries",
+                  "label": "Node 1 score",
+                  "color": "#0F766E",
+                  "settings": {
+                    "yAxisId": "default",
+                    "type": "line"
+                  },
+                  "units": "",
+                  "decimals": 2
+                },
+                {
+                  "name": "env_02_score",
+                  "type": "timeseries",
+                  "label": "Node 2 score",
+                  "color": "#DC2626",
+                  "settings": {
+                    "yAxisId": "default",
+                    "type": "line"
+                  },
+                  "units": "",
+                  "decimals": 2
+                }
+              ],
+              "alarmFilterConfig": {
+                "statusList": [
+                  "ACTIVE"
+                ]
+              }
+            }
+          ],
+          "useDashboardTimewindow": true,
+          "displayTimewindow": true,
+          "timewindow": {
+            "selectedTab": 0,
+            "realtime": {
+              "realtimeType": 0,
+              "interval": 1000,
+              "timewindowMs": 900000
+            },
+            "aggregation": {
+              "type": "NONE",
+              "limit": 2000
+            }
+          },
+          "settings": {
+            "thresholds": [],
+            "dataZoom": true,
+            "stack": false,
+            "showLegend": true,
+            "legendConfig": {
+              "direction": "column",
+              "position": "bottom",
+              "sortDataKeys": false,
+              "showMin": true,
+              "showMax": true,
+              "showAvg": true,
+              "showTotal": false,
+              "showLatest": true
+            },
+            "showTooltip": true,
+            "background": {
+              "type": "color",
+              "color": "#FFFFFF",
+              "overlay": {
+                "enabled": false,
+                "color": "rgba(255,255,255,0.72)",
+                "blur": 3
+              }
+            },
+            "padding": "8px"
+          }
+        },
+        "row": 0,
+        "col": 0,
+        "id": "a1b2c3d4-0002-4a00-8a00-00000000a102"
       }
     },
     "states": {
@@ -1344,6 +1486,12 @@
                 "sizeY": 6,
                 "row": 12,
                 "col": 12
+              },
+              "a1b2c3d4-0002-4a00-8a00-00000000a102": {
+                "sizeX": 24,
+                "sizeY": 6,
+                "row": 18,
+                "col": 0
               }
             },
             "gridSettings": {
@@ -1391,6 +1539,16 @@
           "resolveMultiple": false,
           "entityType": "DEVICE",
           "entityNameFilter": "Room-Fan"
+        }
+      },
+      "a1b2c3d4-0001-4a00-8a00-00000000a101": {
+        "id": "a1b2c3d4-0001-4a00-8a00-00000000a101",
+        "alias": "AI",
+        "filter": {
+          "type": "entityName",
+          "resolveMultiple": false,
+          "entityType": "DEVICE",
+          "entityNameFilter": "Room-AI"
         }
       }
     },
