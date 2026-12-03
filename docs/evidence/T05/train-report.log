@@ -1,0 +1,13 @@
+$ python -m tinyml.train --disturbed "2026-12-03T22:01/2026-12-03T22:23"
+3157 readings | windows: 1470 training, 471 validation, 475 test
+Model: 4392 bytes | error threshold 0.04002
+False alarms on held-out calm windows: 0 of 475 (0.0%)
+Flagged in the disturbed periods: 127 of 651 (19.5%)
+Caught, injected temperature +1.0 C: 475 of 475 (100.0%)
+Caught, injected temperature -1.0 C: 475 of 475 (100.0%)
+Caught, injected humidity +5 %RH: 475 of 475 (100.0%)
+Caught, injected humidity -5 %RH: 475 of 475 (100.0%)
+Self-test error the node must reproduce: 0.400176
+Wrote gateway/data/anomaly_autoencoder.tflite
+Wrote Things/Node_1/include/anomaly_model.h
+Wrote gateway/data/tinyml_report.json

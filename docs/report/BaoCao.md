@@ -99,8 +99,8 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | T01 | Cảm biến I2C trên Tasmota | 0.5 | Không | — | — |
 | T02 | Cảm biến Modbus RS485 | 1.0 | Không | — | — |
 | T03 | Cảm biến kết nối BLE | 1.5 | Không | — | — |
-| T04 | TinyML chạy trên thiết bị | 1.0 | Không | — | — |
-| T05 | Công cụ thu thập, huấn luyện, export model TinyML | 1.0 | Không | — | — |
+| T04 | TinyML chạy trên thiết bị | 1.0 | Có | 3.5.4 | `docs/evidence/T04/node1-boot.log`, `node1-anomaly.log`; `Things/Node_1/src/tinyml_detector.cpp` |
+| T05 | Công cụ thu thập, huấn luyện, export model TinyML | 1.0 | Có | 3.5.4 | `docs/evidence/T05/train-report.log`; `gateway/tinyml/`; `Things/Node_1/include/anomaly_model.h` |
 | T06 | Giao tiếp không dây ESP-NOW | 1.5 | Có | 3.2.1, 3.3 | Hình 3.4; video demo 00:06; `Things/Node_1/src/task_esp_now.cpp` |
 | T07 | Webserver trên thiết bị | 1.0 | Có | 3.2.2 | Hình 3.3; video demo 00:32; `Things/Master/src/task_webserver.cpp` |
 | T08 | IoT Gateway trên PC | 1.0 | Có | 3.4 | Hình 3.5, 3.6; video demo 01:06; `gateway/`, `CoreIOT-Integrate/cloud_connector.py` |
@@ -226,7 +226,7 @@ Ngoài phạm vi:
 - Node 2 không có cảm biến thật; số đo của nó là dữ liệu cài sẵn trong firmware.
 - Không điều khiển mức gió hay chế độ xoay của quạt.
 - Chưa có chế độ Auto/Manual: lệnh bật/tắt bằng tay bị luật tự động ghi đè ở số đo kế tiếp khi nhiệt độ nằm ngoài khoảng 29–30 °C.
-- Không có OTA, TinyML, Modbus, BLE.
+- Không có OTA, Modbus, BLE.
 - Node chạy bằng nguồn USB; chưa xét pin và tiết kiệm năng lượng.
 - Kết nối MQTT tới CoreIOT dùng cổng 1883, không mã hóa. Trang web của gateway không có đăng nhập và mặc định chỉ mở trên chính máy gateway.
 - Đây là hệ thống tiện nghi sinh hoạt, không phải thiết bị y tế.
@@ -399,7 +399,7 @@ Cơ chế đồng bộ với Gateway trên CoreIOT (T15): `cloud_connector` kế
 
 Bài toán: phát hiện số đo bất thường (nhiệt độ hoặc độ ẩm nhảy đột ngột, cảm biến lỗi) trên từng node. Đây là bài toán phát hiện bất thường không giám sát, vì trong vận hành thật không có nhãn và bất thường hiếm.
 
-Vị trí chạy: trên gateway (T09). Không chạy trên thiết bị (T04) vì gateway có sẵn toàn bộ lịch sử số đo và huấn luyện lại không cần nạp firmware.
+Vị trí chạy: có hai mô hình. Mô hình chính chạy trên gateway (T09) cho cả hai node, vì gateway có sẵn toàn bộ lịch sử số đo và huấn luyện lại không cần nạp firmware. Mô hình thứ hai, nhỏ hơn, chạy ngay trên Node 1 bằng TensorFlow Lite Micro (T04), để node tự báo bất thường kể cả khi gateway không chạy; mục 3.5.4 mô tả mô hình này và công cụ tạo ra nó (T05). Phần còn lại của mục này nói về mô hình trên gateway.
 
 - Đầu vào: nhiệt độ và độ ẩm của một node, cùng 10 số đo trước đó của node ấy.
 - Đầu ra, mỗi số đo: `<node>_anomaly` (0 hoặc 1) và `<node>_score` (0 là sát biên bình thường, -1 là hoàn toàn lạ).
@@ -440,6 +440,7 @@ Vị trí chạy: trên gateway (T09). Không chạy trên thiết bị (T04) v�
 | F10 | Tự bật/tắt quạt theo nhiệt độ | T12 | CoreIOT RuleChain |
 | F11 | Cảnh báo quá nóng | T13 | CoreIOT RuleChain, Notification |
 | F12 | OTA (chưa thực hiện) | T14 | — |
+| F13 | Phát hiện bất thường ngay trên node bằng mô hình TFLite Micro | T04, T05 | Node 1, công cụ `tinyml` trên gateway |
 
 ## 2.5. Công nghệ mới
 
@@ -745,6 +746,80 @@ Năm số đo đầu sau khi khởi động chỉ dùng để lấp lịch sử 
 ![Hình 3.9c](../evidence/T09/hinh-3-9c-dashboard-ai.jpg)
 
 **Hình 3.9c. Biểu đồ `AI anomaly score · Node 1 and Node 2` trên dashboard `BTL Room Monitor`** (03/12/2026, 22:31): điểm của Node 2 rơi xuống −1 theo chu kỳ bất thường cài sẵn; điểm của Node 1 xuống −1 trong lúc cảm biến bị làm nóng (22:16–22:21).
+
+### 3.5.4. TinyML trên thiết bị (T04) và công cụ huấn luyện (T05)
+
+Ngoài mô hình trên gateway, Node 1 tự chạy một mô hình nhỏ bằng TensorFlow Lite Micro. Mô hình này được tạo bởi công cụ `gateway/tinyml/`, gồm ba bước: thu thập, huấn luyện, xuất mô hình.
+
+**Thu thập.** Dùng lại module `logger` của mục 3.5.1: mọi số đo của Node 1 đã nằm trong `data/bus.sqlite3`. Không cần công cụ thu riêng.
+
+**Huấn luyện.** Lệnh chạy trong `gateway/`:
+
+```sh
+.venv-tinyml/bin/python -m tinyml.train --disturbed "2026-12-03T22:01/2026-12-03T22:23"
+```
+
+- Đầu vào của mô hình là một cửa sổ 10 số đo liên tiếp (khoảng 20 giây). Mỗi số đo được đổi thành độ lệch so với trung vị của cửa sổ, nhiệt độ tính theo đơn vị 0,5 °C và độ ẩm theo đơn vị 2 %RH, cho ra 20 số.
+- Mô hình là một autoencoder 20 → 8 → 4 → 8 → 20 (hàm kích hoạt tanh), huấn luyện bằng Keras để tái tạo lại các cửa sổ của phòng yên tĩnh. Cửa sổ nào mô hình tái tạo kém thì bị coi là bất thường.
+- Điểm bất thường là sai số bình phương trung bình giữa đầu vào và đầu ra, chia cho ngưỡng; lớn hơn 1 là bất thường.
+- `--disturbed` khai báo khoảng thời gian cảm biến bị tác động có chủ ý (22:01–22:23 ngày 03/12/2026, lúc làm nóng và hà hơi vào cảm biến). Các số đo này không vào tập huấn luyện.
+- Trong mỗi đoạn yên tĩnh, 60 % số đo đầu dùng để huấn luyện, 20 % kế tiếp dùng để đặt ngưỡng (1,5 lần sai số lớn nhất), 20 % cuối dùng để kiểm tra.
+- Tập huấn luyện được thêm nhiễu Gauss nhỏ (0,05 °C và 0,2 %RH) để mô hình không coi dao động 0,1 °C của cảm biến là điều lạ. Đây là cách xử lý lỗi báo sai của mô hình trên gateway nêu ở mục 3.5.2.
+
+**Bảng 3.5. Kết quả huấn luyện mô hình TinyML cho Node 1** (03/12/2026, 23:13; `docs/evidence/T05/train-report.log`)
+
+| Chỉ số | Giá trị |
+|---|---|
+| Số đo trong log | 3.157 |
+| Số cửa sổ huấn luyện / đặt ngưỡng / kiểm tra | 1.470 / 471 / 475 |
+| Kích thước mô hình `.tflite` | 4.392 byte (float32, chưa lượng tử hóa) |
+| Báo sai trên cửa sổ yên tĩnh chưa dùng để huấn luyện | 0 / 475 |
+| Cửa sổ bị gắn cờ trong khoảng cảm biến bị tác động | 127 / 651 (19,5 %) |
+| Bắt được lỗi giả lập ±1,0 °C ở số đo mới nhất | 475 / 475 mỗi chiều |
+| Bắt được lỗi giả lập ±5 %RH ở số đo mới nhất | 475 / 475 mỗi chiều |
+
+Hai dòng cuối là lỗi do công cụ tự chèn vào cửa sổ kiểm tra, không phải lỗi đo được. Con số 19,5 % không phải tỉ lệ bắt đúng: trong 22 phút đó chỉ có vài lần nhảy đột ngột, phần lớn thời gian nhiệt độ thay đổi chậm và mô hình cố ý không báo.
+
+**Xuất mô hình.** Công cụ chuyển mô hình Keras sang TensorFlow Lite rồi ghi ba file: `data/anomaly_autoencoder.tflite`, báo cáo `data/tinyml_report.json`, và `Things/Node_1/include/anomaly_model.h`. File `.h` chứa mô hình dưới dạng mảng byte, cùng kích thước cửa sổ, hai hệ số chia, ngưỡng và một véc-tơ tự kiểm tra kèm kết quả mà Python tính được.
+
+**Chạy trên Node 1.** Firmware dùng thư viện `Chirale_TensorFLowLite` 2.0.0 (bản TensorFlow Lite Micro cho Arduino). `Things/Node_1/src/tinyml_detector.cpp` giữ 10 số đo gần nhất, tính đặc trưng giống hệt phía Python, gọi mô hình và trả về điểm. Node gửi kết quả trong gói ESP-NOW (thêm hai trường `inferenceState`, `inferenceScore`); Master in thêm vào dòng `TELEMETRY`; `serial_bridge` thêm hai khóa vào telemetry của node:
+
+```json
+{"temperature":28.6,"humidity":43.2,"tinyml_anomaly":0,"tinyml_score":0.015}
+```
+
+`cloud_connector` chuyển nguyên hai khóa này lên thiết bị `Room-Environment` trên CoreIOT. Vì gói ESP-NOW dài thêm 5 byte, cả ba mạch đã được nạp lại firmware cùng lúc.
+
+Khi khởi động, node chạy véc-tơ tự kiểm tra và so với kết quả của Python. Dòng sau lấy từ cổng Serial của Node 1 thật sau khi nạp (03/12/2026, 23:22; `docs/evidence/T04/node1-boot.log`):
+
+```
+TINYML model: 4392 bytes, arena used: 1264 of 8192 bytes
+TINYML SELF-TEST expected: 0.400176, got: 0.400176, inference: 248 us, PASS
+deviceID: 1, sequence: 12, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 43.0 %, tinyml: 1, score: 0.013
+```
+
+| Chỉ số trên Node 1 (ESP32-S3) | Giá trị |
+|---|---|
+| Kết quả tự kiểm tra | Python 0,400176; node 0,400176 |
+| Thời gian một lần suy luận | 248 µs |
+| Bộ nhớ tensor arena đã dùng | 1.264 / 8.192 byte |
+| Kích thước firmware Node 1 (gồm TFLite Micro) | 756.033 byte, 22,6 % vùng ứng dụng |
+
+Hạn chế:
+
+- Một số đo nhảy sẽ nằm trong cửa sổ 10 số đo, nên một lần nhảy được báo trong khoảng 20 giây.
+- Mô hình chỉ phát hiện thay đổi đột ngột; phòng nóng dần lên thì do RuleChain xử lý theo ngưỡng (mục 3.6.2).
+- Dữ liệu huấn luyện mới có khoảng 100 phút của một buổi tối. Cần thu thêm nhiều giờ, gồm cả lúc bật tắt quạt, rồi huấn luyện lại.
+- Minh chứng hiện là log, chưa có hình hoặc clip quay lúc node báo bất thường.
+
+**Thử trên Node 1 thật.** Lúc 23:32 ngày 03/12/2026, cảm biến DHT20 của Node 1 bị tác động bằng tay (độ ẩm từ 43 % lên 71 %, nhiệt độ từ 28,6 °C lên 31,0 °C). Mô hình trên node gắn cờ 44 số đo liên tiếp từ 23:32:29 đến 23:33:55, điểm cao nhất 180,75, rồi trở lại bình thường lúc 23:33:57 khi số đo ổn định. Trước đó, từ lúc nạp firmware (23:23), không số đo nào bị gắn cờ. Trích từ bus (`docs/evidence/T04/node1-anomaly.log`):
+
+```
+23:32:17|{"temperature":28.6,"humidity":43.2,"tinyml_anomaly":0,"tinyml_score":0.252}
+23:32:29|{"temperature":28.7,"humidity":47.9,"tinyml_anomaly":1,"tinyml_score":7.332}
+23:32:41|{"temperature":29.4,"humidity":64.3,"tinyml_anomaly":1,"tinyml_score":163.223}
+23:33:57|{"temperature":30.8,"humidity":40.1,"tinyml_anomaly":0,"tinyml_score":0.795}
+```
 
 ## 3.6. Nền tảng CoreIOT
 

@@ -1,0 +1,26 @@
+Node_1 serial output after flashing, 2026-12-03 23:22 (port /dev/cu.usbmodem101, MAC 28:84:85:82:F4:F4)
+
+Scanning I2C...
+Found 0x38
+Initialize DHT20 successfully
+TINYML model: 4392 bytes, arena used: 1264 of 8192 bytes
+TINYML SELF-TEST expected: 0.400176, got: 0.400176, inference: 248 us, PASS
+Initialize TinyML successfully
+Initialize ESP Now successfully
+DHT20 connected
+1 is ready !!!
+deviceID: 1, sequence: 1, singleLed: 0, neoLed: 0, temperature: 0.0 °C, humidity: 0.0 %, tinyml: 0, score: 0.000
+deviceID: 1, sequence: 2, singleLed: 0, neoLed: 0, temperature: 0.0 °C, humidity: 0.0 %, tinyml: 0, score: 0.000
+deviceID: 1, sequence: 3, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 42.9 %, tinyml: 0, score: 0.000
+deviceID: 1, sequence: 4, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 42.9 %, tinyml: 0, score: 0.000
+deviceID: 1, sequence: 5, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 42.9 %, tinyml: 0, score: 0.000
+deviceID: 1, sequence: 6, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 43.0 %, tinyml: 0, score: 0.000
+deviceID: 1, sequence: 7, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 43.0 %, tinyml: 0, score: 0.000
+deviceID: 1, sequence: 8, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 43.0 %, tinyml: 0, score: 0.000
+deviceID: 1, sequence: 9, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 43.0 %, tinyml: 0, score: 0.000
+deviceID: 1, sequence: 10, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 43.0 %, tinyml: 0, score: 0.000
+deviceID: 1, sequence: 11, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 42.9 %, tinyml: 0, score: 0.000
+deviceID: 1, sequence: 12, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 43.0 %, tinyml: 1, score: 0.013
+deviceID: 1, sequence: 13, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 43.0 %, tinyml: 1, score: 0.012
+deviceID: 1, sequence: 14, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 43.0 %, tinyml: 1, score: 0.007
+deviceID: 1, sequence: 15, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 43.0 %, tinyml: 1, score: 0.003

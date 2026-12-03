@@ -302,6 +302,8 @@ Trạng thái tính đến 02/12/2026. Chưa mã nào có minh chứng trong rep
 | T07 | Webserver trên thiết bị | `Things/Master` (`task_webserver`) | 1,0 | Có mã, đã biên dịch; chưa thử trên mạch thật | Ảnh chụp trang web, video bật/tắt LED từ trang, mã nguồn |
 | T10 | Giao diện trên gateway | `gateway/web_ui/` | 1,0 | Có mã, có test; đã chạy với bus và quạt Xiaomi thật, chưa thử với số đo từ node thật | Ảnh chụp, video điều khiển quạt từ giao diện |
 | T09 | AI trên gateway | `gateway/ai_engine/`, `gateway/logger/` | 1,0 | Có mã, có test; đã chạy trọn quy trình với dữ liệu mô phỏng. Chưa huấn luyện trên dữ liệu node thật, chưa thấy kết quả trên CoreIOT (`Room-AI`), dashboard chưa có widget AI | Báo cáo huấn luyện (TP/FP/FN/TN), ảnh trang gateway lúc có bất thường, ảnh kết quả trên CoreIOT |
+| T05 | Công cụ thu thập, huấn luyện, xuất mô hình TinyML | `gateway/tinyml/`, `gateway/logger/` | 1,0 | Có mã, có test; đã huấn luyện trên số đo Node 1 thật ngày 03/12/2026 | `docs/evidence/T05/train-report.log` |
+| T04 | TinyML chạy trên Node 1 (TFLite Micro) | `Things/Node_1` (`tinyml_detector`) | 1,0 | Đã nạp cả ba mạch ngày 03/12/2026; tự kiểm tra trên node khớp với Python. Chưa có hình lúc node báo bất thường thật | `docs/evidence/T04/node1-boot.log`; cần thêm clip node báo bất thường |
 | T15 | Đồng bộ gateway local với IoT Gateway trên CoreIOT | cloud-connector | 2,0 | Một phần: đã dùng Gateway API (`v1/gateway/connect`, `v1/gateway/telemetry`, `v1/gateway/rpc`). **[CẦN XÁC NHẬN]** tiêu chí chấm "đồng bộ" với giảng viên | Ảnh thiết bị con trên CoreIOT, log kết nối lại và gửi bù từ hàng đợi |
 
 ### Chưa làm
@@ -309,7 +311,6 @@ Trạng thái tính đến 02/12/2026. Chưa mã nào có minh chứng trong rep
 | Mã | Tính năng | Điểm | Cần gì |
 |---|---|---|---|
 | T14 | OTA | 2,0 | Firmware node có Wi-Fi và kết nối MQTT trực tiếp; mới có `OTA.md` |
-| T04, T05 | TinyML trên node và công cụ huấn luyện | 2,0 | Thu dữ liệu, huấn luyện, xuất mô hình |
 | T02 | Cảm biến Modbus RS485 | 1,0 | Cảm biến RS485 và bộ chuyển đổi; repo chưa có mã Modbus |
 | T03 | Cảm biến kết nối BLE | 1,5 | Thiết bị BLE (ví dụ đai nhịp tim, mục 13); repo chưa có mã BLE. Quạt Xiaomi dùng Wi-Fi (miIO), không phải BLE |
 | T01 | Cảm biến I2C trên Tasmota | 0,5 | Không áp dụng: DHT20 dùng I2C nhưng firmware là Arduino, không phải Tasmota |
