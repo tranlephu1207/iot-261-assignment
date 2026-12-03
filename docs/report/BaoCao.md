@@ -30,7 +30,7 @@ Trạng thái ngày 03/12/2026. Cập nhật cột cuối khi làm xong.
 | 3.6 CoreIOT (T11, T12, T13) | Đã viết | Ảnh dashboard, rule chain, alarm, thông báo | ☐ |
 | Chương 4 | Kịch bản và cách đo | Toàn bộ số đo | ☐ |
 | Chương 5 | Đã viết | Cập nhật sau khi đo | ☐ |
-| Chương 6 | Đã viết | `README.md` ở gốc repo (bắt buộc nộp, chưa có) | ☐ |
+| Chương 6 | Đã viết | Đối chiếu lại với `README.md` ở gốc repo (đã tạo 03/12/2026) | ☐ |
 | Tài liệu tham khảo | 12 tài liệu | Mở từng đường dẫn, ghi ngày truy cập | ☐ |
 | Phụ lục | Khung | Khai báo phạm vi dùng AI | ☐ |
 
@@ -43,7 +43,7 @@ Hai vấn đề lộ ra khi chạy với node thật (03/12/2026), đã sửa tr
 - Khi phòng dưới 29 °C, RuleChain gửi `setFan off` ở mỗi số đo, nên lệnh bật tay trên trang gateway bị thay thế gần như ngay. Đã sửa: lệnh quạt chỉ phát khi alarm `ROOM_OVERHEAT` được tạo hoặc được xóa (mục 3.6.2). Clip T10 quay sau khi sửa.
 - `cloud_connector` gửi lên CoreIOT từng số đo một, khoảng 80 số đo mỗi phút, xấp xỉ tốc độ số đo đi vào. Sau lần mất mạng 16 phút (21:17–21:33), hàng đợi giữ khoảng 3.000 số đo và không vơi đi, nên CoreIOT trễ khoảng 25 phút. Đã sửa: gửi gộp tối đa 50 số đo mỗi bản tin; hàng đợi 3.181 số đo gửi hết trong khoảng 30 giây sau khi khởi động lại.
 
-Việc ngoài báo cáo nhưng chặn việc nộp: tạo `README.md` ở gốc repo, quay video demo 5–10 phút.
+Việc ngoài báo cáo nhưng chặn việc nộp: ghép các clip thành video demo 5–10 phút và ghi mốc thời gian vào Bảng A.
 
 ---
 
@@ -588,7 +588,16 @@ Log Serial của Master khi chạy với hai node thật (03/12/2026, trích t�
 20:33:46.487 TELEMETRY node: 1, Single LED: 1, Neo LED: 0, rgb: (0,0,255), temperature: 28.0 °C, humidity: 53.2 %
 ```
 
-**Hình 3.4. Log Serial của Master: nhận `TELEMETRY` từ hai node, gửi `PING` và `LED_ON`, nhận `SEND_STATUS` và `PONG`.** Sau lệnh `NODE1 LED_ON`, số đo kế tiếp của Node 1 báo `Single LED: 1`, tức lệnh đã tới node và được thực hiện. `[MINH CHỨNG]` còn thiếu log Serial phía Node 1 (chiều gửi) trong cùng khoảng thời gian → `docs/evidence/T06/node1-serial.log`
+**Hình 3.4. Log Serial của Master: nhận `TELEMETRY` từ hai node, gửi `PING` và `LED_ON`, nhận `SEND_STATUS` và `PONG`.** Sau lệnh `NODE1 LED_ON`, số đo kế tiếp của Node 1 báo `Single LED: 1`, tức lệnh đã tới node và được thực hiện. 
+
+Log Serial phía Node 1 (chiều gửi, 03/12/2026, `docs/evidence/T06/node1-serial.log`; Node 2 ở `node2-serial.log`). Mỗi gói có số thứ tự `sequence` tăng dần:
+
+```
+22:28:12.441 deviceID: 1, sequence: 3487, singleLed: 0, neoLed: 0, temperature: 28.4 °C, humidity: 41.9 %
+22:28:14.441 deviceID: 1, sequence: 3488, singleLed: 0, neoLed: 0, temperature: 28.4 °C, humidity: 41.9 %
+22:28:16.441 deviceID: 1, sequence: 3489, singleLed: 0, neoLed: 0, temperature: 28.4 °C, humidity: 41.9 %
+22:28:20.441 deviceID: 1, sequence: 3490, singleLed: 0, neoLed: 0, temperature: 28.4 °C, humidity: 41.9 %
+```
 
 ## 3.4. IoT Gateway (T08, T10)
 
@@ -701,7 +710,15 @@ env-02: 451 readings, trained on 250 normal | test: TP 89, FP 0, FN 0, TN 107 | 
 | Thực tế bất thường | 89 | 0 |
 | Thực tế bình thường | 0 | 107 |
 
-Với `env-01`, mô hình không báo sai số đo nào trong 133 số đo bình thường, nhưng trong 15 phút đó cảm biến DHT20 không gặp bất thường nào, nên chưa có số liệu về tỉ lệ bắt được (recall) cho Node 1. `[MINH CHỨNG]` Để có số này, cần tự tạo bất thường trên Node 1 (ví dụ hà hơi hoặc áp tay vào DHT20) rồi ghi các cặp giá trị đó vào `--known-anomalies` và huấn luyện lại.
+Với `env-01`, mô hình không báo sai số đo nào trong 133 số đo kiểm tra, nhưng 15 phút dữ liệu huấn luyện đó gần như đứng yên (27,6–27,9 °C, 51,1–53,5 %). Khi chạy tiếp cùng tối 03/12/2026 (theo `bus.sqlite3`):
+
+| Giai đoạn của Node 1 | Số đo | Bị báo bất thường |
+|---|---|---|
+| Phòng yên, 21:43–22:03 (28,3–28,9 °C, độ ẩm giảm dần từ 49,2 xuống 44,6 %) | 599 | 43 (7,2 %) |
+| Làm nóng DHT20 bằng tay, 22:09–22:21 | 360 | 249 (69 %) |
+| Sau khi nguội, từ 22:23 | 177 | 4 (2,3 %) |
+
+Mô hình bắt được đợt nhiệt độ nhảy do làm nóng cảm biến, nhưng báo sai 7,2 % lúc phòng yên, cao hơn mục tiêu 5 %. Nguyên nhân là dữ liệu huấn luyện quá ngắn và quá phẳng, nên thay đổi 0,1 °C cũng lệch khỏi vùng đã học. Cần thu số đo bình thường dài hơn (ít nhất vài giờ, tốt nhất qua đêm) rồi huấn luyện lại.
 
 ### 3.5.3. Triển khai mô hình
 
@@ -725,7 +742,9 @@ Năm số đo đầu sau khi khởi động chỉ dùng để lấp lịch sử 
 
 **Hình 3.9b. Latest telemetry của thiết bị `Room-AI` trên CoreIOT** (03/12/2026, 21:55): bốn khóa `env_01_anomaly`, `env_01_score`, `env_02_anomaly`, `env_02_score`.
 
-> Trạng thái thật: dashboard chưa có widget AI.
+![Hình 3.9c](../evidence/T09/hinh-3-9c-dashboard-ai.jpg)
+
+**Hình 3.9c. Biểu đồ `AI anomaly score · Node 1 and Node 2` trên dashboard `BTL Room Monitor`** (03/12/2026, 22:31): điểm của Node 2 rơi xuống −1 theo chu kỳ bất thường cài sẵn; điểm của Node 1 xuống −1 trong lúc cảm biến bị làm nóng (22:16–22:21).
 
 ## 3.6. Nền tảng CoreIOT
 
@@ -797,7 +816,7 @@ Hai node alarm đứng trước node Change Originator, nên alarm thuộc về 
 
 ![Hình 3.12](../evidence/T13/hinh-3-12-alarm.jpg)
 
-**Hình 3.12. Hai alarm `ROOM_OVERHEAT` mức Critical của `Room-Environment`, đã được xóa tự động** (tạo lúc 23:44:17 và 23:46:20 ngày 02/12/2026, từ số đo giả 32 °C rồi 28 °C).
+**Hình 3.12. Bốn alarm `ROOM_OVERHEAT` mức Critical của `Room-Environment`, đã được xóa tự động.** Hai alarm ngày 03/12/2026 (22:09:39 và 22:18:18) sinh từ nhiệt độ DHT20 thật khi cảm biến bị làm nóng; hai alarm ngày 02/12 sinh từ số đo giả.
 
 ![Hình 3.12b](../evidence/T13/hinh-3-12b-rule-buoc1.jpg)
 ![Hình 3.12c](../evidence/T13/hinh-3-12b-rule-buoc2.jpg)
@@ -806,7 +825,7 @@ Hai node alarm đứng trước node Change Originator, nên alarm thuộc về 
 
 ![Hình 3.13](../evidence/T13/hinh-3-13-thong-bao-inbox.jpg)
 
-**Hình 3.13. Thông báo web nhận được trong Notification center** (02/12/2026). Mỗi alarm có hai dòng "New alarm" vì rule mặc định `New alarm` còn bật, và có thêm dòng "cleared" từ rule mặc định. `[MINH CHỨNG]` nên chụp lại một lần với nhiệt độ từ DHT20 thật.
+**Hình 3.13. Thông báo web nhận được trong Notification center.** Sáu dòng trên cùng (03/12/2026, 22:09–22:20) thuộc hai đợt nóng thật. Mỗi alarm có hai dòng "New alarm" vì rule mặc định `New alarm` còn bật, và có thêm dòng "cleared" từ rule mặc định.
 
 ### 3.6.3. Cập nhật firmware OTA (T14)
 
@@ -866,11 +885,11 @@ sqlite3 gateway/data/bus.sqlite3 \
 | 3 | Độ trễ vượt ngưỡng → quạt xác nhận bật (s) | 2 (03/12/2026, DHT20 thật) | 1,25 | 1,18 / 1,31 | G5 |
 | 4 | Độ trễ nút trên trang gateway → quạt xác nhận (s) | 10 (03/12/2026) | 0,68 (trung vị 0,62) | 0,61 / 0,83 | G6 |
 | 5 | Độ trễ lệnh từ dashboard, chặng gateway → quạt xác nhận (s) | 10 (03/12/2026) | 0,61 (trung vị 0,61) | 0,61 / 0,62 | G6 |
-| 6 | Thời gian từ vượt ngưỡng đến khi có thông báo web (s) | `[MINH CHỨNG]` | | | — |
-| 7 | Số mẫu mất sau 5 phút ngắt Internet | `[MINH CHỨNG]` | | | G8: 0 |
+| 6 | Thời gian từ số đo vượt ngưỡng đến khi có thông báo web (s) | 1 (03/12/2026, 22:18:18) | 0,21 | alarm được tạo sau 0,20 và 0,25 s ở hai đợt | — |
+| 7 | Số mẫu mất sau khi ngắt Internet (lần ngắt ngoài ý muốn dài 16 phút 22 giây, 21:17:34–21:33:56 ngày 03/12/2026) | 492 số đo nhiệt độ của Node 1 có trên CoreIOT trong khoảng mất mạng, so với 491 kỳ vọng | 0 | khoảng trống lớn nhất 2,5 s | G8: 0 |
 | 8 | AI, dữ liệu mô phỏng Node 2: recall / tỉ lệ báo sai | 1 lần huấn luyện, 170 mẫu kiểm tra | 100 % / 0 % | — | G7 |
 | 9 | AI, Node 2 thật: recall / tỉ lệ báo sai | 1 lần huấn luyện, 196 mẫu kiểm tra (03/12/2026) | 100 % / 0 % | — | G7 |
-| 10 | AI, Node 1 thật: recall / tỉ lệ báo sai | 1 lần huấn luyện, 133 mẫu kiểm tra (03/12/2026) | chưa có bất thường để đo / 0 % | — | G7 |
+| 10 | AI, Node 1 thật: tỉ lệ báo trong lúc làm nóng / tỉ lệ báo sai lúc phòng yên | 360 và 599 số đo (03/12/2026, sau huấn luyện) | 69 % / 7,2 % | — | G7 |
 | 11 | Tỉ lệ mất số đo theo khoảng cách (1 m / 5 m / 10 m / qua tường) | `[MINH CHỨNG]` | | | G4 |
 
 Mẫu yêu cầu chỉ số "Thời gian cập nhật OTA"; nhóm không làm OTA nên bỏ dòng này.
@@ -887,7 +906,24 @@ Cách tính dòng 1–3 của Bảng 4.1: bản tin `TELEMETRY` không có số 
 
 ## 4.3. Đánh giá
 
-`[MINH CHỨNG]` Viết sau khi có số đo: mục tiêu nào đạt, mục tiêu nào không và vì sao.
+Đối chiếu với mục tiêu ở mục 1.3 (số liệu ngày 03/12/2026, một phòng, các mạch đặt cách nhau dưới 1 m):
+
+| Mục tiêu | Kết quả | Đánh giá |
+|---|---|---|
+| G1 | Hai node, Master, gateway và quạt cùng chạy (Hình 3.2, 3.7) | Đạt |
+| G2 | Khoảng cách trung vị giữa hai số đo là 2,0 s ở cả hai node | Đạt; Node 2 gửi không đều nhịp (0–4 s) |
+| G3 | Chưa đo: bản tin không mang thời điểm gửi của node | Chưa có số liệu |
+| G4 | Node 1 mất 0 %, Node 2 khoảng 0,2 % trong 42,6 phút | Đạt so với ngưỡng đề xuất 5 %, mới đo ở khoảng cách gần |
+| G5 | 1,18 và 1,31 s | Đạt so với ngưỡng đề xuất 10 s, mới có 2 lần đo |
+| G6 | Trung bình 0,68 s (trang gateway) và 0,61 s (chặng gateway của lệnh từ dashboard) | Đạt |
+| G7 | Node 2: recall 100 %, báo sai 0 %. Node 1: báo sai 7,2 % lúc phòng yên | Node 2 đạt; Node 1 chưa đạt mức báo sai 5 % |
+| G8 | Không mất số đo nào sau 16 phút mất mạng | Đạt, nhưng xem ghi chú dưới |
+
+Ba điểm cần đọc cùng bảng trên:
+
+- G8 chỉ đạt sau khi sửa `cloud_connector`. Bản đầu gửi từng số đo một nên không gửi bù kịp: sau lần mất mạng, CoreIOT trễ 25 phút cho tới khi connector được sửa để gửi gộp 50 số đo mỗi bản tin (hàng đợi 3.181 số đo vơi trong khoảng 30 giây).
+- Kết quả AI của Node 2 là bài toán dễ vì bất thường cài sẵn lệch rất xa. Kết quả của Node 1 cho thấy mô hình huấn luyện trên 15 phút dữ liệu phẳng chưa dùng được cho cảm biến thật.
+- Chưa đo: vận hành qua đêm, tỉ lệ mất số đo theo khoảng cách và qua tường (dòng 11), độ trễ node → gateway (G3).
 
 Các điểm đã biết trước, cần xác nhận lại bằng số đo:
 
@@ -950,7 +986,7 @@ Trạng thái ngày 03/12/2026. "Hoàn thành" ở đây nghĩa là có mã và 
 
 # Chương 6. Hướng dẫn sử dụng mã nguồn
 
-> Mẫu yêu cầu chương này đồng bộ với `README.md` trên GitHub. Repo **chưa có `README.md` ở gốc**; cần tạo file đó từ nội dung chương này trước khi nộp.
+> Mẫu yêu cầu chương này đồng bộ với `README.md` trên GitHub. `README.md` ở gốc repo đã được tạo ngày 03/12/2026, tóm tắt chương này.
 
 ## 6.1. Đường dẫn và cấu trúc thư mục
 
