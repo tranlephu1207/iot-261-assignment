@@ -5,3 +5,4 @@ __pycache__/
 mosquitto/config/passwd
 *.tty
 data/
+.venv-tinyml/

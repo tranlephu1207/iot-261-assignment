@@ -150,6 +150,57 @@ To reach CoreIOT, the connector's `devices` needs `"ai-01": "Room-AI"` (see belo
 
 Without the board, `tools/fake_master.py` replays Node_2's loop, so all three steps can be tried with it.
 
+### On-device model (TinyML)
+
+`tinyml` trains a second, much smaller detector that runs on Node_1 itself with TensorFlow Lite Micro, so the node flags an anomaly without the gateway. It reuses the logger's recording.
+
+TensorFlow is large, so it lives in its own environment:
+
+```sh
+python3 -m venv .venv-tinyml
+.venv-tinyml/bin/python -m pip install -r requirements-tinyml.txt
+```
+
+**1. Record** with the logger as above. Training needs at least 200 calm windows; an hour of readings is a sensible minimum.
+
+**2. Train and export.**
+
+```sh
+.venv-tinyml/bin/python -m tinyml.train --disturbed "2026-12-03T22:01/2026-12-03T22:23"
+```
+
+`--disturbed` lists periods (local time, comma-separated `START/END`) when someone heated or breathed on the sensor. They stay out of training and are reported on their own. Within each calm stretch the earliest 60 % of the readings train the model, the next 20 % set the alarm threshold and the last 20 % test it. The command prints:
+
+```
+3157 readings | windows: 1470 training, 471 validation, 475 test
+Model: 4392 bytes | error threshold 0.04002
+False alarms on held-out calm windows: 0 of 475 (0.0%)
+Flagged in the disturbed periods: 127 of 651 (19.5%)
+Caught, injected temperature +1.0 C: 475 of 475 (100.0%)
+```
+
+The "injected" rows shift the newest reading of each test window by the stated amount; they are synthetic faults, not measured ones.
+
+It writes three files:
+
+| File | For |
+| --- | --- |
+| `data/anomaly_autoencoder.tflite` | The model, to inspect or load elsewhere |
+| `../Things/Node_1/include/anomaly_model.h` | The same model as a C array, with the window size, scales, threshold and a self-test vector; committed, compiled into the firmware |
+| `data/tinyml_report.json` | The numbers above |
+
+**3. Flash** Node_1 (`pio run -t upload` in `Things/Node_1`). At boot the node runs the self-test vector and prints the error it got next to the one this tool computed:
+
+```
+TINYML SELF-TEST expected: 0.400176, got: 0.400176, inference: 248 us, PASS
+```
+
+`FAIL` means the firmware and the header disagree; the node then keeps sending readings, without a verdict.
+
+How it decides: the input is the last ten readings, each as its distance from the window's median (temperature in units of 0.5 °C, humidity in units of 2 %RH). The model is an autoencoder (20 → 8 → 4 → 8 → 20, tanh) trained to reproduce calm windows. The mean squared error of its reproduction, divided by the threshold, is `tinyml_score`; above 1 is an anomaly. A jump stays in the window for ten readings, so one spike is reported for about 20 seconds. The node sends the verdict in its ESP-NOW packet, the Master prints it on the `TELEMETRY` line and `serial_bridge` adds `tinyml_anomaly` and `tinyml_score` to the node's telemetry, which the connector forwards unchanged.
+
+The ESP-NOW packet grew by five bytes for this, so all three boards must run firmware built from the same commit; a board with the old packet size is ignored by the others.
+
 ### With the cloud connector
 
 In `CoreIOT-Integrate/config.json`, point `local` at this broker and add the second node:
@@ -217,7 +268,7 @@ Topics are `<TOPIC_PREFIX>/<device>/<kind>`, QoS 1, not retained. The first four
 
 | Topic | Publisher | Payload |
 | --- | --- | --- |
-| `iot/env-01/telemetry`, `iot/env-02/telemetry` | serial_bridge | `{"temperature":26.5,"humidity":65.1}` |
+| `iot/env-01/telemetry`, `iot/env-02/telemetry` | serial_bridge | `{"temperature":26.5,"humidity":65.1}`; a node that runs its own model adds `"tinyml_anomaly":0,"tinyml_score":0.123` |
 | `iot/fan-01/telemetry` | fan_adapter | `{"fan_on":true}` on change and every `FAN_REPORT_INTERVAL_S` |
 | `iot/fan-01/rpc/request` | cloud_connector, web_ui | `{"request_id":"abc","method":"setFan","params":{"on":true},"expires_at":1900000000000}` |
 | `iot/fan-01/rpc/response` | fan_adapter | `{"request_id":"abc","data":{"success":true,"fan_on":true}}` |
