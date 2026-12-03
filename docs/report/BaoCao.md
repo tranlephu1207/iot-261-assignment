@@ -218,7 +218,7 @@ Mục tiêu cụ thể, kiểm chứng ở Chương 4:
 ## 1.5. Phạm vi và giới hạn
 
 Trong phạm vi:
-- Một phòng, hai node ESP32-S3, một Master, một gateway trên Mac mini, một quạt Mi Smart Standing Fan 2 Lite.
+- Một phòng, hai node ESP32-S3, một Master, một gateway trên máy Mac, một quạt Mi Smart Standing Fan 2 Lite.
 - Đại lượng đo: nhiệt độ và độ ẩm. Điều khiển: bật/tắt quạt.
 - Thử nghiệm trong nhà, các thiết bị cùng một phòng và cùng mạng LAN.
 
@@ -251,7 +251,7 @@ Nhóm chọn **mô hình kết nối qua IoT Gateway**. Lý do: các node dùng 
    v1/gateway/telemetry │              │ v1/gateway/rpc
         (MQTT, 1883)    │              │ (MQTT, 1883)
 ┌───────────────────────┴──────────────▼────────────────┐
-│ Gateway trên Mac mini (mỗi module một tiến trình)     │
+│ Gateway trên máy Mac (mỗi module một tiến trình)     │
 │                                                       │
 │  cloud-connector    xiaomi-fan     ai-engine · web-ui │
 │        ▲▼          (hoặc fan-adapter) · logger        │
@@ -381,7 +381,7 @@ Gói tin là một cấu trúc cố định 22 byte dùng cho cả bốn loại 
 
 ### 2.3.3. Lớp IoT Gateway
 
-Nền tảng: Mac mini, Python 3.10. Chọn PC thay vì Raspberry Pi vì máy có sẵn và đủ chạy Docker cho broker.
+Nền tảng: máy Mac, Python 3.10. Chọn PC thay vì Raspberry Pi vì máy có sẵn và đủ chạy Docker cho broker.
 
 | Module | Nhiệm vụ | Mã |
 |---|---|---|
@@ -455,7 +455,7 @@ Vị trí chạy: trên gateway (T09). Không chạy trên thiết bị (T04) v�
 | 2 | YoloUNO (ESP32-S3) | ESP-NOW, USB Serial, Wi-Fi AP | 1 | Master: nhận ESP-NOW, nối gateway, phục vụ trang web |
 | 3 | Cảm biến DHT20 | I2C (0x38) | 1 | Đo nhiệt độ, độ ẩm trên Node 1 |
 | 4 | LED đơn (GPIO 48) và NeoPixel (GPIO 45) trên mạch | GPIO | 3 | Hiển thị trạng thái; LED Node 1 thay quạt khi không có quạt thật |
-| 5 | Mac mini | USB, Ethernet/Wi-Fi | 1 | IoT Gateway |
+| 5 | Máy Mac | USB, Ethernet/Wi-Fi | 1 | IoT Gateway |
 | 6 | Mi Smart Standing Fan 2 Lite (`dmaker.fan.1c`) | Wi-Fi (miIO) | 1 | Thiết bị chấp hành |
 | 7 | Cáp USB-C | USB | 3 | Nguồn cho node, dữ liệu cho Master |
 
@@ -472,14 +472,18 @@ Vị trí chạy: trên gateway (T09). Không chạy trên thiết bị (T04) v�
 | Node 1 | DHT20 VCC, GND | 3V3, GND |
 | Node 1, Node 2, Master | LED đơn trên mạch | GPIO 48 |
 | Node 1, Node 2, Master | NeoPixel trên mạch | GPIO 45 |
-| Master | USB-C tới Mac mini | Serial 115200 baud |
+| Master | USB-C tới máy Mac | Serial 115200 baud |
 | Node 1, Node 2 | USB-C | Chỉ cấp nguồn |
 
 Địa chỉ MAC của từng mạch đọc bằng project `Things/GetMacAdd` rồi khai trong `global.h` (Master) và `global.cpp` (node).
 
-`[MINH CHỨNG]` **Hình 3.1. Sơ đồ đấu nối và hình ảnh thực tế của Node 1** → `docs/evidence/T06/hinh-3-1-node1.jpg`
+![Hình 3.1](../evidence/T06/hinh-3-1-node1.jpg)
 
-`[MINH CHỨNG]` **Hình 3.2. Toàn bộ hệ thống: hai node, Master, Mac mini, quạt** → `docs/evidence/T06/hinh-3-2-he-thong.jpg`
+**Hình 3.1. Node 1 thực tế: mạch YoloUNO (ESP32-S3) và cảm biến DHT20 nối vào cổng I2C bằng cáp Grove, cấp nguồn qua USB-C.**
+
+![Hình 3.2](../evidence/T06/hinh-3-2-he-thong.jpg)
+
+**Hình 3.2. Toàn bộ hệ thống: hai node và Master (ba mạch YoloUNO), máy Mac chạy gateway đang mở trang giám sát, và quạt Xiaomi** (03/12/2026).
 
 ## 3.2. Firmware trên thiết bị
 
@@ -634,7 +638,7 @@ INFO fan-adapter RPC fd7292bb172c4f53903d8e66afc05ed6 -> {'success': True, 'fan_
 
 ![Hình 3.6c](../evidence/T08/hinh-3-6c-latest-telemetry-room-fan.png)
 
-**Hình 3.6. Latest telemetry của `Room-Environment`, `Room-Environment-2`, `Room-Fan` trên CoreIOT** (03/12/2026, 21:56, số đo từ node thật; hai khóa `pm25` và `simulated` ngày 26/11 là dữ liệu thử cũ). `[MINH CHỨNG]` còn thiếu video gửi lệnh từ CoreIOT và quạt quay → `docs/evidence/T08/video-lenh-coreiot-quat-quay.mp4`
+**Hình 3.6. Latest telemetry của `Room-Environment`, `Room-Environment-2`, `Room-Fan` trên CoreIOT** (03/12/2026, 21:56, số đo từ node thật; hai khóa `pm25` và `simulated` ngày 26/11 là dữ liệu thử cũ). Clip gửi lệnh từ dashboard CoreIOT và quạt thật quay (22 giây): `docs/evidence/T08/video-lenh-coreiot-quat-quay.mp4`.
 
 ![Hình 3.7](../evidence/T10/hinh-3-7-trang-gateway.png)
 
@@ -785,11 +789,11 @@ Hai node alarm đứng trước node Change Originator, nên alarm thuộc về 
 
 **Notification (T13).** Trong Notification Center, notification rule `Room overheat` có trigger là Alarm, chỉ bắt sự kiện tạo mới, lọc loại `ROOM_OVERHEAT`, gửi Web notification cho tenant admin. Khi phòng còn nóng, các mẫu sau chỉ cập nhật alarm cũ, nên mỗi đợt nóng cho một thông báo từ rule này. Rule mặc định `New alarm` của CoreIOT vẫn đang bật, nên thực tế mỗi alarm cho hai thông báo; tắt rule mặc định trước khi chụp minh chứng nếu muốn đúng một thông báo.
 
-Đã thử ngày 02/12/2026 bằng **số đo giả** gửi qua gateway: 32 °C tạo alarm, 28 °C xóa alarm, và quạt thật bật/tắt theo lệnh `setFan`. Chưa thử với nhiệt độ đo từ DHT20.
+Đã thử ngày 02/12/2026 bằng **số đo giả** gửi qua gateway: 32 °C tạo alarm, 28 °C xóa alarm, và quạt thật bật/tắt theo lệnh `setFan`. Ngày 03/12/2026 đã thử với nhiệt độ đo từ DHT20 thật (làm nóng cảm biến): Node 1 vượt 30 °C lúc 22:09:39 và 22:18:18, mỗi lần RuleChain gửi đúng một lệnh bật và quạt xác nhận sau khoảng 1,2–1,3 giây; khi xuống dưới 29 °C lúc 22:17:48 và 22:20:44, mỗi lần gửi đúng một lệnh tắt. Lúc nhiệt độ dao động quanh 28,9–29,0 °C không có lệnh nào phát thêm (Hình 4.1).
 
 ![Hình 3.11](../evidence/T12/hinh-3-11-rulechain.jpg)
 
-**Hình 3.11. Sơ đồ RuleChain `BTL Room Environment` trên CoreIOT** (bản 4, chụp 03/12/2026 sau khi nối lệnh quạt vào nhánh `Created` và `Cleared`; hai node cuối `Target Room-Fan` và `Send setFan RPC` nằm ngoài mép phải). `[MINH CHỨNG]` còn thiếu video nhiệt độ vượt 30 °C và quạt tự bật → `[ĐIỀN mm:ss]`
+**Hình 3.11. Sơ đồ RuleChain `BTL Room Environment` trên CoreIOT** (bản 4, chụp 03/12/2026 sau khi nối lệnh quạt vào nhánh `Created` và `Cleared`; hai node cuối `Target Room-Fan` và `Send setFan RPC` nằm ngoài mép phải). Clip làm nóng DHT20 và quạt tự bật (43 giây): `docs/evidence/T12/video-qua-nhiet-quat-tu-bat.mp4`.
 
 ![Hình 3.12](../evidence/T13/hinh-3-12-alarm.jpg)
 
@@ -822,7 +826,7 @@ Không thực hiện. `[CẦN CHỐT]` xem ghi chú N06 ở Bảng B.
 
 Môi trường: `[ĐIỀN]` phòng thử (kích thước), khoảng cách từ mỗi node đến Master, có vật cản hay không, router Wi-Fi và nhà mạng, ngày giờ thử.
 
-Thiết bị: 2 node, 1 Master cắm USB vào Mac mini, 1 quạt Xiaomi cùng mạng LAN. Các module `serial_bridge`, `xiaomi_fan`, `cloud_connector`, `web_ui`, `logger`, `ai_engine` cùng chạy. `logger` ghi toàn bộ bus vào `data/bus.sqlite3`, là nguồn số liệu chính.
+Thiết bị: 2 node, 1 Master cắm USB vào máy Mac, 1 quạt Xiaomi cùng mạng LAN. Các module `serial_bridge`, `xiaomi_fan`, `cloud_connector`, `web_ui`, `logger`, `ai_engine` cùng chạy. `logger` ghi toàn bộ bus vào `data/bus.sqlite3`, là nguồn số liệu chính.
 
 | Mã | Kịch bản | Cách thực hiện | Mục tiêu kiểm chứng |
 |---|---|---|---|
@@ -830,7 +834,7 @@ Thiết bị: 2 node, 1 Master cắm USB vào Mac mini, 1 quạt Xiaomi cùng m�
 | K2 | Vượt ngưỡng nhiệt | Làm nóng DHT20 (máy sấy tóc ở xa, hoặc áp tay) cho vượt 30 °C, rồi để nguội dưới 29 °C; lặp 5–10 lần | G5 |
 | K3 | Điều khiển tay | Bấm nút trên trang gateway 10–20 lần, ghi thời gian đến khi có `rpc/response` | G6 |
 | K4 | Điều khiển từ dashboard | Bấm nút Power trên CoreIOT 10–20 lần | G6 |
-| K5 | Mất Internet | Ngắt mạng của Mac mini 5 phút rồi nối lại | G8 |
+| K5 | Mất Internet | Ngắt mạng của máy Mac 5 phút rồi nối lại | G8 |
 | K6 | Mất quạt | Rút điện quạt rồi gửi lệnh | Lệnh trả `fan_unreachable`, không báo thành công giả |
 | K7 | Rút cáp Master | Rút USB 30 giây rồi cắm lại | `serial_bridge` tự nối lại |
 | K8 | Bất thường | Node 2 chạy vòng lặp; với Node 1 tự tạo bất thường | G7 |
@@ -857,9 +861,9 @@ sqlite3 gateway/data/bus.sqlite3 \
 
 | STT | Chỉ số đo | Số lần đo | Trung bình | Min / Max | Mục tiêu |
 |---|---|---|---|---|---|
-| 1 | Tỉ lệ mất số đo Node 1 → gateway (%) | `[MINH CHỨNG]` | | | G4 |
-| 2 | Tỉ lệ mất số đo Node 2 → gateway (%) | `[MINH CHỨNG]` | | | G4 |
-| 3 | Độ trễ vượt ngưỡng → quạt xác nhận bật (s) | `[MINH CHỨNG]` | | | G5 |
+| 1 | Tỉ lệ mất số đo Node 1 → gateway (%) | 1.279 số đo trong 42,6 phút (03/12/2026, 21:43–22:25) | 0 | khoảng cách giữa hai số đo: trung vị 2,0 s, lớn nhất 2,6 s | G4 |
+| 2 | Tỉ lệ mất số đo Node 2 → gateway (%) | 1.277 số đo trong 42,6 phút (cùng buổi) | khoảng 0,2 (thiếu 2 so với 1.279 kỳ vọng) | khoảng cách: trung vị 2,0 s, lớn nhất 6,0 s | G4 |
+| 3 | Độ trễ vượt ngưỡng → quạt xác nhận bật (s) | 2 (03/12/2026, DHT20 thật) | 1,25 | 1,18 / 1,31 | G5 |
 | 4 | Độ trễ nút trên trang gateway → quạt xác nhận (s) | 10 (03/12/2026) | 0,68 (trung vị 0,62) | 0,61 / 0,83 | G6 |
 | 5 | Độ trễ lệnh từ dashboard, chặng gateway → quạt xác nhận (s) | 10 (03/12/2026) | 0,61 (trung vị 0,61) | 0,61 / 0,62 | G6 |
 | 6 | Thời gian từ vượt ngưỡng đến khi có thông báo web (s) | `[MINH CHỨNG]` | | | — |
@@ -871,7 +875,11 @@ sqlite3 gateway/data/bus.sqlite3 \
 
 Mẫu yêu cầu chỉ số "Thời gian cập nhật OTA"; nhóm không làm OTA nên bỏ dòng này.
 
-`[MINH CHỨNG]` **Hình 4.1. Biểu đồ nhiệt độ Node 1 và trạng thái quạt theo thời gian trong kịch bản K2** (vẽ từ `bus.sqlite3`, cho thấy vùng trễ 29–30 °C) → `docs/evidence/do-dac/hinh-4-1-nhiet-do-quat.png`
+![Hình 4.1](../evidence/do-dac/hinh-4-1-nhiet-do-quat.png)
+
+**Hình 4.1. Nhiệt độ Node 1 (DHT20 thật, được làm nóng bằng tay) và trạng thái quạt, 22:05–22:23 ngày 03/12/2026**, vẽ từ `bus.sqlite3`. Quạt tự bật khi nhiệt độ vượt 30 °C (22:09:39 và 22:18:18) và tự tắt khi xuống dưới 29 °C (22:17:48 và 22:20:44). Các lần bật tắt ngắn trước 22:09 và quanh 22:12 là lệnh tay từ dashboard trong lúc quay clip; lần tắt lúc 22:09:55 không có lệnh nào trên bus, tức quạt được tắt từ bên ngoài gateway.
+
+Cách tính dòng 1–3 của Bảng 4.1: bản tin `TELEMETRY` không có số thứ tự, nên tỉ lệ mất được ước lượng bằng cách so số bản tin nhận được với số kỳ vọng theo chu kỳ 2 giây. Node 2 gửi không đều nhịp (khoảng cách từ 0 đến 4 giây, trung bình 2 giây), nên với Node 2 không tách được gói mất khỏi gói trễ. Độ trễ ở dòng 3 tính từ lúc gateway nhận số đo đầu tiên trên 30 °C đến lúc module quạt trả lời thành công, gồm cả chặng lên CoreIOT và về.
 
 ![Hình 4.2](../evidence/do-dac/hinh-4-2-do-tre-lenh-quat.png)
 
