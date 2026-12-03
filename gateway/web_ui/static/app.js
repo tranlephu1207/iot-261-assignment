@@ -85,6 +85,13 @@
     card.querySelector(".humidity").textContent = hasReading ? node.humidity.toFixed(1) + " %" : "--.- %";
     card.querySelector(".age").textContent = node.age_ms === null ? "chưa có" : seconds(node.age_ms);
     card.querySelector(".led").textContent = node.led_on === null ? "—" : onOff(node.led_on);
+    card.dataset.anomaly = node.anomaly === null ? "unknown" : String(node.anomaly);
+    card.querySelector(".ai").textContent = aiText(node);
+  }
+
+  function aiText(node) {
+    if (node.anomaly === null) { return "chưa có"; }
+    return (node.anomaly ? "BẤT THƯỜNG" : "bình thường") + " (" + node.score.toFixed(2) + ")";
   }
 
   function renderFan(fan) {
@@ -121,6 +128,9 @@
       return event.success
         ? { text: "Quạt xác nhận lệnh", tone: "good" }
         : { text: "Lệnh thất bại: " + errorText(event.error), tone: "bad" };
+    }
+    if (event.kind === "anomaly") {
+      return { text: "AI phát hiện số đo bất thường tại " + event.device, tone: "bad" };
     }
     if (event.kind === "fan") {
       return { text: "Quạt chuyển sang " + onOff(event.fan_on) };

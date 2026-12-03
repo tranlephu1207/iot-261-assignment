@@ -61,7 +61,7 @@ Công thức điểm: `min(8, Σ công nghệ) + báo cáo (≤ 2) + min(1, Σ n
 │                                                       │
 │  cloud-connector    xiaomi-fan     ai-engine · web-ui │
 │        ▲▼          (hoặc fan-adapter) · logger        │
-│                         ▲▼            [CHƯA LÀM]      │
+│                         ▲▼                            │
 │  ════════════ MQTT broker nội bộ (Mosquitto) ════════ │
 │                         ▲▼                            │
 │                    serial-bridge                      │
@@ -145,13 +145,17 @@ Mosquitto chạy trên Mac mini (`gateway/docker-compose.yml`), cổng 1883, ch�
 - Hiện chỉ nhận method `setFan` cho thiết bị `fan-01`. Dấu thời gian của số đo là lúc gateway nhận được.
 - Công nghệ: Python, `paho-mqtt` (hai client: một cho bus, một cho CoreIOT).
 
-### 5.6 `ai-engine` (T09) [CHƯA LÀM]
+### 5.6 `ai-engine` (T09, `gateway/ai_engine/`)
 
-- Đăng ký `iot/env-01/telemetry` và `iot/env-02/telemetry`.
-- Chức năng 1: dự báo nhiệt độ 30 phút tới (hồi quy trên cửa sổ trượt).
-- Chức năng 2: phát hiện số đo bất thường (Isolation Forest hoặc ngưỡng thống kê). `Node_2` đã phát sẵn dữ liệu có bất thường để thử.
-- Topic kết quả và tên thiết bị trên CoreIOT sẽ thêm vào mục 6 và 7 khi làm.
-- Công nghệ: Python, `scikit-learn`. Dữ liệu huấn luyện lấy từ `logger`.
+- Phát hiện số đo bất thường cho từng node. Mỗi node có một mô hình riêng, học thế nào là số đo bình thường rồi báo số đo nào lệch khỏi đó.
+- Quy trình ba bước (chi tiết ở `gateway/README.md`): ghi dữ liệu bằng `logger`; huấn luyện bằng `python -m ai_engine.train`, lưu mô hình ở `data/anomaly_model.joblib`; chạy `python -m ai_engine`.
+- Đặc trưng: độ lệch của nhiệt độ và độ ẩm so với trung vị 10 số đo trước đó. Vì vậy nó bắt các bước nhảy đột ngột và lỗi cảm biến, không bắt việc phòng nóng dần lên.
+- Mô hình: One-Class SVM (`scikit-learn`). Phải huấn luyện trên số đo bình thường; bất thường lẫn trong dữ liệu huấn luyện sẽ bị học thành bình thường. `--known-anomalies` loại các số đo đã biết là bất thường ra khỏi tập huấn luyện và dùng chúng làm mẫu kiểm tra.
+- Đã thử Isolation Forest và bỏ: huấn luyện trên dữ liệu sạch thì nó bỏ sót cả ba loại bất thường của `Node_2`, để mức nhiễm tự động thì báo sai khoảng 20 % số đo bình thường.
+- Kết quả đăng lên `iot/ai-01/telemetry` cho mỗi số đo: `<node>_anomaly` (0/1) và `<node>_score` (0 là sát biên bình thường, -1 là hoàn toàn lạ, dưới -0,5 là bất thường). `cloud-connector` chuyển lên thiết bị `Room-AI`.
+- Kết quả với dữ liệu mô phỏng vòng lặp của `Node_2` (qua `fake_master`, ngày 03/12/2026): trên mẫu kiểm tra, 77/77 bất thường được bắt, 0/93 số đo bình thường bị báo sai. Chưa có kết quả với dữ liệu từ node thật.
+- Không làm dự báo nhiệt độ 30 phút như kế hoạch ban đầu: chưa có dữ liệu thật qua nhiều đêm.
+- Hạn chế: bất thường của `Node_2` rất lộ nên kết quả cao là dễ; với Node 1 (cảm biến thật) cần tự tạo bất thường để có minh chứng.
 
 ### 5.7 `web-ui` (T10, `gateway/web_ui/`)
 
@@ -160,15 +164,16 @@ Mosquitto chạy trên Mac mini (`gateway/docker-compose.yml`), cổng 1883, ch�
 - Điều khiển: nút bật/tắt quạt đăng `setFan` lên `iot/fan-01/rpc/request` với `request_id` riêng và chờ `rpc/response`; chỉ báo thành công khi module quạt xác nhận. `cloud-connector` bỏ qua phản hồi có `request_id` không phải của nó.
 - Lệnh tay không khóa luật tự động: khi nhiệt độ ngoài vùng 29–30 °C, RuleChain đặt lại quạt ở số đo kế tiếp. Chế độ Auto/Manual vẫn **[CẦN XÁC NHẬN]** (xem mục 8).
 - Mặc định chỉ nghe trên loopback, không có đăng nhập. `POST /api/fan` chỉ nhận JSON và kiểm tra tiêu đề Host để trang web khác không điều khiển được quạt.
-- Chưa có: kết quả AI (chờ `ai-engine`).
+- Kết quả AI: mỗi thẻ node hiện "bình thường" hoặc "BẤT THƯỜNG" kèm điểm số; nhật ký ghi mỗi lần bắt đầu có bất thường.
 - Công nghệ: Python thuần (`http.server`), HTML/CSS/JS thuần. Có test trong `gateway/tests/test_web_ui_*.py`.
 - `CoreIOT-Integrate/gateway_ui.py` (cổng 8765) là trang demo cũ nối thẳng CoreIOT, không đọc bus; không dùng làm minh chứng T10.
 
-### 5.8 `logger` [CHƯA LÀM]
+### 5.8 `logger` (`gateway/logger/`)
 
-- Ghi mọi tin trên bus vào SQLite.
+- Ghi mọi tin trên bus vào SQLite `data/bus.sqlite3` (`LOG_DB_PATH`), bảng `messages(id, ts_ms, topic, payload)`; `ts_ms` là lúc gateway nhận, mili giây Unix.
 - Là nguồn số liệu cho chương "Đo đạc, thử nghiệm" và dữ liệu huấn luyện cho `ai-engine`.
-- Không tính điểm trực tiếp nhưng cần cho báo cáo.
+- File không được commit và không tự cắt bớt; xóa khi không cần nữa.
+- Không tính điểm trực tiếp nhưng cần cho báo cáo. Dùng lại được cho T05 nếu sau này làm TinyML.
 
 ### 5.9 Công cụ mô phỏng
 
@@ -192,7 +197,8 @@ ID thiết bị trên bus: `env-01` (Node 1), `env-02` (Node 2), `fan-01` (quạ
 | `iot/fan-01/rpc/response` | xiaomi-fan hoặc fan-adapter | cloud-connector | Qua trả lời RPC |
 | `iot/env-01/state`, `iot/env-02/state` | serial-bridge | fan-adapter (xiaomi-fan không dùng) | Không |
 | `iot/env-01/cmd`, `iot/env-02/cmd` | fan-adapter (xiaomi-fan không dùng) | serial-bridge | Không |
-| `sys/<module>/status` (retain, kèm Last Will) | serial-bridge, fan-adapter, xiaomi-fan | — | Không |
+| `iot/ai-01/telemetry` | ai-engine | cloud-connector, web-ui | Có |
+| `sys/<module>/status` (retain, kèm Last Will) | serial-bridge, fan-adapter, xiaomi-fan, web-ui, logger, ai-engine | web-ui | Không |
 
 ```jsonc
 // iot/env-01/telemetry
@@ -237,6 +243,7 @@ CoreIOT dựa trên ThingsBoard, nên các topic dưới đây theo Gateway MQTT
 | `Room-Environment` | `env-01` | qua gateway | Số đo Node 1, đầu vào RuleChain |
 | `Room-Environment-2` | `env-02` | qua gateway | Số đo Node 2; phải thêm vào `devices` của `config.json` (`config.example.json` chưa có sẵn dòng này) |
 | `Room-Fan` | `fan-01` | qua gateway | Trạng thái quạt, nhận RPC |
+| `Room-AI` | `ai-01` | qua gateway | Kết quả phát hiện bất thường: `env_01_anomaly`, `env_01_score`, `env_02_anomaly`, `env_02_score` |
 | `YoloUNO-OTA-Lab` **[CHƯA LÀM]** | — | Node (kết nối trực tiếp) | OTA và trạng thái firmware |
 
 **Topic MQTT phía CoreIOT** (xác thực: username = access token của Gateway, đọc từ `COREIOT_GATEWAY_TOKEN`):
@@ -283,7 +290,7 @@ Ghi chú thiết kế:
 
 Trạng thái tính đến 02/12/2026. Chưa mã nào có minh chứng trong repo (chưa có `docs/evidence/`), nên theo tiêu chí chấm thì chưa mã nào được tính điểm.
 
-### Đã có mã hoặc cấu hình: 7,0 điểm, tối đa 9,0 nếu T15 được tính (tính tối đa 8)
+### Đã có mã hoặc cấu hình: 8,0 điểm, tối đa 10,0 nếu T15 được tính (tính tối đa 8)
 
 | Mã | Tính năng | Module | Điểm | Trạng thái | Minh chứng cần lưu |
 |---|---|---|---|---|---|
@@ -294,13 +301,13 @@ Trạng thái tính đến 02/12/2026. Chưa mã nào có minh chứng trong rep
 | T13 | Cảnh báo vượt ngưỡng | CoreIOT | 0,5 | Chạy trên CoreIOT từ 02/12/2026: chain có node tạo/xóa alarm `ROOM_OVERHEAT`, notification rule `Room overheat` gửi Web notification cho tenant admin; đã thử bằng số đo giả 32 °C và 28 °C. Rule mặc định `New alarm` còn bật nên mỗi alarm cho hai thông báo | Ảnh alarm `ROOM_OVERHEAT`, ảnh thông báo web, ảnh cấu hình notification rule |
 | T07 | Webserver trên thiết bị | `Things/Master` (`task_webserver`) | 1,0 | Có mã, đã biên dịch; chưa thử trên mạch thật | Ảnh chụp trang web, video bật/tắt LED từ trang, mã nguồn |
 | T10 | Giao diện trên gateway | `gateway/web_ui/` | 1,0 | Có mã, có test; đã chạy với bus và quạt Xiaomi thật, chưa thử với số đo từ node thật | Ảnh chụp, video điều khiển quạt từ giao diện |
+| T09 | AI trên gateway | `gateway/ai_engine/`, `gateway/logger/` | 1,0 | Có mã, có test; đã chạy trọn quy trình với dữ liệu mô phỏng. Chưa huấn luyện trên dữ liệu node thật, chưa thấy kết quả trên CoreIOT (`Room-AI`), dashboard chưa có widget AI | Báo cáo huấn luyện (TP/FP/FN/TN), ảnh trang gateway lúc có bất thường, ảnh kết quả trên CoreIOT |
 | T15 | Đồng bộ gateway local với IoT Gateway trên CoreIOT | cloud-connector | 2,0 | Một phần: đã dùng Gateway API (`v1/gateway/connect`, `v1/gateway/telemetry`, `v1/gateway/rpc`). **[CẦN XÁC NHẬN]** tiêu chí chấm "đồng bộ" với giảng viên | Ảnh thiết bị con trên CoreIOT, log kết nối lại và gửi bù từ hàng đợi |
 
 ### Chưa làm
 
 | Mã | Tính năng | Điểm | Cần gì |
 |---|---|---|---|
-| T09 | AI trên gateway | 1,0 | Module `ai-engine` và `logger`; `Node_2` đã phát sẵn dữ liệu bất thường để thử |
 | T14 | OTA | 2,0 | Firmware node có Wi-Fi và kết nối MQTT trực tiếp; mới có `OTA.md` |
 | T04, T05 | TinyML trên node và công cụ huấn luyện | 2,0 | Thu dữ liệu, huấn luyện, xuất mô hình |
 | T02 | Cảm biến Modbus RS485 | 1,0 | Cảm biến RS485 và bộ chuyển đổi; repo chưa có mã Modbus |
@@ -309,7 +316,7 @@ Trạng thái tính đến 02/12/2026. Chưa mã nào có minh chứng trong rep
 | N07 | Tự triển khai ThingsBoard trên máy local | 1,0 (nâng cao) | Docker |
 | N05 | Ứng dụng mobile riêng | 1,0 (nâng cao) | React Native |
 
-**Rủi ro:** T06, T08, T11, T12, T07, T13, T10 cho 7,0 điểm; cộng T15 (2,0) là 9,0, tức dự phòng 1,0 điểm. Không có T15 thì thiếu 1,0 điểm so với mức tối đa 8. T07 còn phải chạy được trên mạch thật và giảng viên phải chấp nhận webserver đặt trên Master. T15 phụ thuộc tiêu chí của giảng viên. Phương án dự phòng ít rủi ro nhất là T09 (+1,0); T14 (+2,0) rủi ro kỹ thuật cao nhất.
+**Rủi ro:** T06, T08, T11, T12, T07, T13, T10, T09 cho 8,0 điểm, đủ mức tối đa mà không cần T15; T15 (2,0) là dự phòng. Mỗi mã vẫn cần minh chứng mới được tính. T07 còn phải chạy được trên mạch thật và giảng viên phải chấp nhận webserver đặt trên Master. T15 phụ thuộc tiêu chí của giảng viên. Phương án dự phòng ít rủi ro nhất là T09 (+1,0); T14 (+2,0) rủi ro kỹ thuật cao nhất.
 
 Lưu ý cho OTA: thiết bị kết nối trực tiếp để nhận OTA (`YoloUNO-OTA-Lab`) không được trùng tên với thiết bị con của gateway (`Room-Environment`).
 
@@ -334,6 +341,8 @@ Lưu ý cho OTA: thiết bị kết nối trực tiếp để nhận OTA (`YoloU
 │   ├── fan_adapter/            # "quạt" là LED của Node 1
 │   ├── xiaomi_fan/             # quạt Xiaomi thật qua miIO
 │   ├── web_ui/                 # trang giám sát và điều khiển trên gateway
+│   ├── logger/                 # ghi mọi tin trên bus vào SQLite
+│   ├── ai_engine/              # huấn luyện và chạy phát hiện bất thường
 │   ├── tools/fake_master.py
 │   └── tests/
 └── CoreIOT-Integrate/
@@ -360,7 +369,7 @@ Mỗi module gateway là một package chạy bằng `python -m <tên_module>` t
 | M3 | Ghép phần cứng thật, webserver trên Master | Số đo thật lên dashboard; trang web của Master chạy (T07) | Webserver có mã, chưa thử trên mạch |
 | M4 | Quạt thật thay cho LED | Bật/tắt quạt từ dashboard | Có mã (`xiaomi_fan`) |
 | M5 | RuleChain và cảnh báo | Quạt tự bật/tắt theo nhiệt độ; nhận thông báo quá nóng (T12, T13) | Có file RuleChain; cảnh báo mới có hướng dẫn |
-| M6 | `logger`, `web-ui`, `ai-engine` | Giao diện local chạy; dự báo hiện trên CoreIOT (T09, T10) | `web-ui` có mã và test; `logger`, `ai-engine` chưa làm |
+| M6 | `logger`, `web-ui`, `ai-engine` | Giao diện local chạy; dự báo hiện trên CoreIOT (T09, T10) | Cả ba có mã và test; AI là phát hiện bất thường (không làm dự báo), chưa chạy với node thật |
 | M7 | Module mở rộng (ưu tiên T15), đo đạc, báo cáo, video | Đủ minh chứng cho mọi mã đã đăng ký | Chưa làm; mẫu báo cáo còn trống |
 
 M2 từng đặt sớm vì OTA trên node đang dùng ESP-NOW là rủi ro lớn nhất và chiếm 2 điểm, nhưng đã bị bỏ qua. Thời hạn nộp: tuần 16. Tuần hiện tại: **[CẦN XÁC NHẬN]**.

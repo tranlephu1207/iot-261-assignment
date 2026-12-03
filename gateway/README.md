@@ -16,6 +16,8 @@ Each module is its own process and only talks to the others through the broker.
 | `fan_adapter` | Serves `setFan` RPCs. The "fan" is the single LED of one node. Replies success only after that node reports the new LED state. |
 | `xiaomi_fan` | Serves the same `setFan` RPCs with a real Xiaomi Wi-Fi fan on the LAN. Run it instead of `fan_adapter`, never both. |
 | `web_ui` | Serves a local page that shows the readings, fan state and module status from the bus, and switches the fan with the same `setFan` RPC. |
+| `logger` | Records every bus message to a SQLite file, for training the AI and for measurements. |
+| `ai_engine` | Checks each node reading with a trained anomaly detector and publishes the verdict, which the cloud connector forwards to CoreIOT. |
 | `tools/fake_master.py` | Stands in for the Master on a pseudo serial port, for work without the board. |
 
 ## Setup
@@ -102,6 +104,52 @@ A manual command does not pause the automation: while the temperature is above 3
 | `GET /api/state` | `{"success":true,"data":{"nodes":[...],"fan":{...},"modules":[...],"events":[...]},"error":null}` |
 | `POST /api/fan` | JSON body `{"on":true}`. Answers `{"success":true,"data":{"fan_on":true},"error":null}`, or an error: `adapter_timeout` (504), an adapter error such as `fan_unreachable` (502), `body_requires_boolean_on` (400). |
 
+### Anomaly detection
+
+The AI learns what each node's normal readings look like and flags readings that do not fit. It works in three steps.
+
+**1. Record.** Run the logger next to `serial_bridge` while the nodes behave normally:
+
+```sh
+.venv/bin/python -m logger
+```
+
+It writes every bus message to `data/bus.sqlite3` (`LOG_DB_PATH`), table `messages(id, ts_ms, topic, payload)`. Training needs at least 40 normal readings per node after the hold-out, so record a few minutes; more is better. The file is not committed and grows without limit, so delete it when a recording is no longer needed.
+
+**2. Train.**
+
+```sh
+.venv/bin/python -m ai_engine.train --known-anomalies "48.5:22.1,27.0:98.8,5.2:12.4"
+```
+
+Each node gets its own detector, saved to `data/anomaly_model.joblib` (`AI_MODEL_PATH`). The command prints a test report per node:
+
+```
+env-02: 394 readings, trained on 219 normal | test: TP 77, FP 0, FN 0, TN 93 | precision 100.0%, recall 100.0%
+```
+
+The detector must be trained on normal readings only; anomalies left in the training data are learned as normal and then missed. `--known-anomalies` lists readings to keep out of training, as `TEMPERATURE:HUMIDITY` exactly as they appear on the bus. The three pairs above are the faults Node_2's firmware replays; check the log for the exact values the Master prints. Those readings become the test anomalies, together with the last 30 % of the normal readings (`--holdout`), so the report covers only readings the detector did not train on. A node without known anomalies reports `precision n/a, recall n/a` and only its false-alarm count (FP).
+
+**3. Run.**
+
+```sh
+.venv/bin/python -m ai_engine
+```
+
+For every reading of a trained node it publishes on `iot/ai-01/telemetry`:
+
+```json
+{"env_02_anomaly":1,"env_02_score":-1.0}
+```
+
+`<node>_anomaly` is 1 or 0. `<node>_score` runs from 0, the edge of what the detector learned as normal, down to -1, a reading unlike anything in training; below -0.5 is an anomaly. The first five readings after a start only fill the history and get no verdict. The web page shows the verdict on each node's card and logs each anomaly.
+
+How it decides: the features are how far the temperature and the humidity sit from the median of the node's previous ten readings, so it reacts to sudden jumps and sensor faults, not to the room slowly warming up. The model is a one-class SVM (scikit-learn). Retrain when the node's normal behaviour changes, for example a different sensor or reporting interval.
+
+To reach CoreIOT, the connector's `devices` needs `"ai-01": "Room-AI"` (see below); restart the connector after adding it.
+
+Without the board, `tools/fake_master.py` replays Node_2's loop, so all three steps can be tried with it.
+
 ### With the cloud connector
 
 In `CoreIOT-Integrate/config.json`, point `local` at this broker and add the second node:
@@ -110,7 +158,8 @@ In `CoreIOT-Integrate/config.json`, point `local` at this broker and add the sec
 "devices": {
   "env-01": "Room-Environment",
   "env-02": "Room-Environment-2",
-  "fan-01": "Room-Fan"
+  "fan-01": "Room-Fan",
+  "ai-01": "Room-AI"
 }
 ```
 
@@ -136,6 +185,7 @@ Start in this order, one terminal each. Every process reconnects on its own, so 
 | 3 | `gateway/` | `.venv/bin/python -m xiaomi_fan`, or `-m fan_adapter` for the LED stand-in | `xiaomi-fan connected to broker` |
 | 4 | `CoreIOT-Integrate/` | the connector commands above | `CoreIOT connected` |
 | 5 | `gateway/` | `.venv/bin/python -m web_ui` (optional) | `Gateway page at http://127.0.0.1:8770/` |
+| 6 | `gateway/` | `.venv/bin/python -m ai_engine` (optional, needs a trained model) | `Checking env-01, env-02; results go to iot/ai-01/telemetry` |
 
 Then check it end to end:
 
@@ -171,6 +221,7 @@ Topics are `<TOPIC_PREFIX>/<device>/<kind>`, QoS 1, not retained. The first four
 | `iot/fan-01/telemetry` | fan_adapter | `{"fan_on":true}` on change and every `FAN_REPORT_INTERVAL_S` |
 | `iot/fan-01/rpc/request` | cloud_connector, web_ui | `{"request_id":"abc","method":"setFan","params":{"on":true},"expires_at":1900000000000}` |
 | `iot/fan-01/rpc/response` | fan_adapter | `{"request_id":"abc","data":{"success":true,"fan_on":true}}` |
+| `iot/ai-01/telemetry` | ai_engine | `{"env_02_anomaly":1,"env_02_score":-1.0}` |
 | `iot/env-01/state` | serial_bridge | `{"led_on":true,"neo_on":false,"rgb":[0,0,255]}` |
 | `iot/env-01/cmd` | fan_adapter, anyone | `{"command":"LED_ON"}`; also `LED_OFF`, `NEO_ON`, `NEO_OFF`, `PING`, `{"command":"RGB","rgb":[255,0,0]}` |
 
@@ -190,5 +241,5 @@ A node reading of exactly 0.0 °C and 0.0 % is the firmware's marker for a faile
 
 - **Another node:** add it to `NODE_MAP` (`3:env-03`) and to the connector's `devices`. The Master firmware must route that node first; the bridge refuses to send commands to nodes other than 1 and 2 because the current Master broadcasts unknown targets.
 - **Another real fan:** follow `xiaomi_fan`: serve `iot/fan-01/rpc/request`, publish `iot/fan-01/telemetry`, and stop running the other fan modules. Nothing else changes.
-- **A new module (logger, AI):** create `gateway/<name>/__main__.py`, call `bus.connect("<name>", settings, [topics], on_message)` from `common/bus.py`, and subscribe to the topics above. It needs no changes to existing modules.
+- **A new module:** create `gateway/<name>/__main__.py`, call `bus.connect("<name>", settings, [topics], on_message)` from `common/bus.py`, and subscribe to the topics above. It needs no changes to existing modules.
 - **A new sensor value:** once the Master prints it, add it to `TELEMETRY_PATTERN` and `Reading.telemetry()` in `serial_bridge/protocol.py`. The connector forwards any flat scalar field.

@@ -4,3 +4,4 @@ __pycache__/
 .env
 mosquitto/config/passwd
 *.tty
+data/

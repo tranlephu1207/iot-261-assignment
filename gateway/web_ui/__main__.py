@@ -34,6 +34,7 @@ def main() -> None:
         prefix=settings.prefix,
         nodes=tuple(config.parse_node_map(os.getenv("NODE_MAP", "1:env-01,2:env-02")).values()),
         fan=config.topic_segment(os.getenv("FAN_DEVICE", "fan-01"), "FAN_DEVICE"),
+        ai=config.topic_segment(os.getenv("AI_DEVICE", "ai-01"), "AI_DEVICE"),
     )
     reply_timeout_s = config.positive_seconds("FAN_CONFIRM_TIMEOUT_S", "6") + REPLY_MARGIN_S
     host = os.getenv("WEB_UI_HOST", "127.0.0.1").strip() or "127.0.0.1"

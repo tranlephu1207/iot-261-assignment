@@ -36,7 +36,7 @@ def test_snapshot_lists_configured_nodes_before_any_message(state):
     assert [entry["id"] for entry in snapshot["nodes"]] == ["env-01", "env-02"]
     assert node(snapshot, "env-01") == {
         "id": "env-01", "online": False, "temperature": None, "humidity": None,
-        "led_on": None, "age_ms": None,
+        "led_on": None, "age_ms": None, "anomaly": None, "score": None,
     }
     assert snapshot["fan"] == {"id": "fan-01", "online": False, "fan_on": None, "age_ms": None}
 
@@ -149,6 +149,37 @@ def test_event_log_keeps_only_the_newest_entries():
     events = state.snapshot(NOW + 10)["events"]
 
     assert [event["ts"] for event in events] == [NOW + 2, NOW + 1]
+
+
+def test_ai_result_is_shown_on_the_node_it_is_about(state):
+    state.on_message("iot/ai-01/telemetry", {"env_02_anomaly": 1, "env_02_score": -0.93}, NOW)
+
+    snapshot = state.snapshot(NOW + 500)
+
+    assert (node(snapshot, "env-02")["anomaly"], node(snapshot, "env-02")["score"]) == (True, -0.93)
+    assert (node(snapshot, "env-01")["anomaly"], node(snapshot, "env-01")["score"]) == (None, None)
+
+
+def test_ai_result_expires_with_the_readings(state):
+    state.on_message("iot/ai-01/telemetry", {"env_02_anomaly": 1, "env_02_score": -0.93}, NOW)
+
+    entry = node(state.snapshot(NOW + NODE_TIMEOUT_MS + 1), "env-02")
+
+    assert (entry["anomaly"], entry["score"]) == (None, None)
+
+
+def test_anomaly_is_logged_once_when_it_starts(state):
+    for offset, flag in enumerate([0, 1, 1, 0, 1]):
+        state.on_message("iot/ai-01/telemetry", {"env_02_anomaly": flag, "env_02_score": -float(flag)}, NOW + offset)
+
+    events = state.snapshot(NOW + 10)["events"]
+
+    assert [(event["kind"], event["device"]) for event in events] == [("anomaly", "env-02")] * 2
+
+
+def test_ai_result_with_a_wrong_type_is_rejected(state):
+    with pytest.raises(ValueError):
+        state.on_message("iot/ai-01/telemetry", {"env_02_anomaly": "yes", "env_02_score": -0.93}, NOW)
 
 
 def test_layout_subscribes_to_everything_the_page_shows():

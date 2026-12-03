@@ -5,6 +5,8 @@ from dataclasses import dataclass
 import threading
 import uuid
 
+from common.ai import anomaly_key, score_key
+
 
 NODE_TIMEOUT_MS = 10_000
 # The fan modules report at least every FAN_REPORT_INTERVAL_S (30 s by default).
@@ -20,6 +22,7 @@ class Layout:
     prefix: str
     nodes: tuple[str, ...]
     fan: str
+    ai: str = "ai-01"
 
     def topic(self, device_id: str, kind: str) -> str:
         return f"{self.prefix}/{device_id}/{kind}"
@@ -73,6 +76,7 @@ class RoomState:
         self._readings: dict[str, dict] = {}
         self._leds: dict[str, bool] = {}
         self._fan: dict | None = None
+        self._verdicts: dict[str, dict] = {}
         self._modules: dict[str, str] = {}
         self._events: deque[dict] = deque(maxlen=max_events)
 
@@ -89,6 +93,8 @@ class RoomState:
     def _on_device(self, device_id: str, kind: str, payload: dict, now_ms: int, local_request: bool) -> None:
         if device_id == self._layout.fan:
             self._on_fan(kind, payload, now_ms, local_request)
+        elif device_id == self._layout.ai and kind == "telemetry":
+            self._on_ai(payload, now_ms)
         elif device_id in self._layout.nodes and kind == "telemetry":
             self._readings = {**self._readings, device_id: {
                 "temperature": _number(payload, "temperature"),
@@ -116,6 +122,20 @@ class RoomState:
             if not isinstance(data, dict):
                 raise ValueError("data must be a JSON object")
             self._log(now_ms, "result", success=data.get("success") is True, error=data.get("error"))
+
+    def _on_ai(self, payload: dict, now_ms: int) -> None:
+        for device_id in self._layout.nodes:
+            if anomaly_key(device_id) not in payload:
+                continue
+            flag = payload[anomaly_key(device_id)]
+            if flag not in (0, 1):
+                raise ValueError(f"{anomaly_key(device_id)} must be 0 or 1")
+            previous = self._verdicts.get(device_id)
+            if flag and not (previous and previous["anomaly"]):
+                self._log(now_ms, "anomaly", device=device_id)
+            self._verdicts = {**self._verdicts, device_id: {
+                "anomaly": bool(flag), "score": _number(payload, score_key(device_id)), "ts": now_ms,
+            }}
 
     def _on_module(self, module: str, payload: dict, now_ms: int) -> None:
         status = payload.get("status")
@@ -149,6 +169,9 @@ class RoomState:
     def _node(self, device_id: str, now_ms: int) -> dict:
         reading = self._readings.get(device_id)
         age = _age(now_ms, reading["ts"] if reading else None)
+        verdict = self._verdicts.get(device_id)
+        if verdict and not _is_fresh(_age(now_ms, verdict["ts"]), NODE_TIMEOUT_MS):
+            verdict = None
         return {
             "id": device_id,
             "online": _is_fresh(age, NODE_TIMEOUT_MS),
@@ -156,6 +179,8 @@ class RoomState:
             "humidity": reading["humidity"] if reading else None,
             "led_on": self._leds.get(device_id),
             "age_ms": age,
+            "anomaly": verdict["anomaly"] if verdict else None,
+            "score": verdict["score"] if verdict else None,
         }
 
 
