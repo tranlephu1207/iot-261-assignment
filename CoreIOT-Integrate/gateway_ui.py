@@ -58,36 +58,36 @@ class Monitor:
             self.mode = mode
             self.gateway = PreviewGateway("", False, self.record)
             self.gateway.status = "connected"
-            self.record("system", "Đang mô phỏng toàn bộ luồng trên máy.")
+            self.record("system", "Simulating the whole flow on this machine.")
             return
         if mode != "live":
-            raise ValueError("Chọn chế độ kết nối.")
+            raise ValueError("Choose a connection mode.")
         token = (body.get("token") or os.getenv("COREIOT_GATEWAY_TOKEN", "")).strip()
         host = body.get("host", "").strip()
         port = body.get("port")
         tls = body.get("tls", False)
         if not token:
-            raise ValueError("Nhập access token của Gateway.")
+            raise ValueError("Enter the Gateway access token.")
         if not host or any(char.isspace() or char in "/:@\\" for char in host):
-            raise ValueError("Nhập tên máy chủ MQTT, ví dụ app.coreiot.io.")
+            raise ValueError("Enter the MQTT host name, e.g. app.coreiot.io.")
         if type(port) is not int or not 1 <= port <= 65535 or type(tls) is not bool:
-            raise ValueError("Cổng MQTT hoặc tùy chọn TLS không hợp lệ.")
+            raise ValueError("The MQTT port or TLS option is not valid.")
         self.stop()
         self.mode = mode
         self.gateway = GatewayDemo(token, tls, self.record)
-        self.record("system", f"Đang kết nối {'MQTTS' if tls else 'MQTT'} tới {host}:{port}.")
+        self.record("system", f"Connecting over {'MQTTS' if tls else 'MQTT'} to {host}:{port}.")
         self.gateway.client.connect_async(host, port, keepalive=30)
         self.gateway.client.loop_start()
 
     def send(self, body):
         if not self.gateway or self.gateway.status != "connected":
-            raise ValueError("Kết nối Gateway hoặc mở chế độ mô phỏng trước.")
+            raise ValueError("Connect the Gateway or start the simulation first.")
         fields = [body.get(key) for key in ("temperature", "humidity", "pm25")]
         if any(not isinstance(value, str) or len(value.split()) != 1 for value in fields):
-            raise ValueError("Nhập đủ ba số đo.")
+            raise ValueError("Enter all three readings.")
         values = parse_measurements(" ".join(fields))
         if not self.gateway.send_telemetry(ENV_DEVICE, values):
-            raise ValueError("Gateway chưa gửi được bản tin.")
+            raise ValueError("The Gateway could not send the message.")
         self.last_sample = values
         if self.mode == "preview":
             temperature = values["temperature"]
@@ -98,7 +98,7 @@ class Monitor:
                 }}
                 self.gateway.on_rpc(None, None, SimpleNamespace(payload=json.dumps(rpc), retain=False))
             else:
-                self.record("system", "Từ 29 đến 30 °C. Giữ trạng thái quạt.")
+                self.record("system", "Between 29 and 30 °C. The fan state is kept.")
 
     def state(self):
         with self.lock, self.event_lock:
@@ -160,17 +160,17 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= 4096:
-                raise ValueError("Dữ liệu gửi không hợp lệ.")
+                raise ValueError("The request body is not valid.")
             body = json.loads(self.rfile.read(length))
             if not isinstance(body, dict):
-                raise ValueError("Dữ liệu gửi không hợp lệ.")
+                raise ValueError("The request body is not valid.")
             with self.server.monitor.lock:
                 actions[self.path](body)
         except (ValueError, TypeError, AttributeError) as error:
             self.reply({"error": str(error)}, 400)
             return
         except OSError:
-            self.reply({"error": "Lỗi thiết lập kết nối MQTT."}, 502)
+            self.reply({"error": "Could not set up the MQTT connection."}, 502)
             return
         self.reply({"ok": True})
 
@@ -181,7 +181,7 @@ def main():
     options = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", options.port), Handler) as server:
         server.monitor = Monitor()
-        print(f"Mở http://127.0.0.1:{server.server_port} để xem Gateway.", flush=True)
+        print(f"Open http://127.0.0.1:{server.server_port} to view the Gateway.", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

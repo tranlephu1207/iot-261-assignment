@@ -22,15 +22,15 @@ def parse_measurements(value):
     if len(fields) == 1:
         fields += ["65", "25"]
     if len(fields) != 3:
-        raise ValueError("Nhập nhiệt độ hoặc ba số cách nhau bằng dấu cách.")
+        raise ValueError("Enter a temperature, or three numbers separated by spaces.")
     try:
         temperature, humidity, pm25 = map(float, fields)
     except ValueError as error:
-        raise ValueError("Số đo phải là số.") from error
+        raise ValueError("Readings must be numbers.") from error
     if not all(map(math.isfinite, (temperature, humidity, pm25))):
-        raise ValueError("Số đo phải là số hữu hạn.")
+        raise ValueError("Readings must be finite numbers.")
     if not 0 <= humidity <= 100 or pm25 < 0:
-        raise ValueError("Độ ẩm phải từ 0 đến 100 %, PM2.5 phải từ 0 µg/m³ trở lên.")
+        raise ValueError("Humidity must be between 0 and 100 %, PM2.5 must be 0 µg/m³ or more.")
     return {"temperature": temperature, "humidity": humidity, "pm25": pm25}
 
 
@@ -61,7 +61,7 @@ class GatewayDemo:
         result = self.client.publish(topic, json.dumps(payload, allow_nan=False), qos=1)
         if result.rc != mqtt.MQTT_ERR_SUCCESS:
             self.event("error", f"{topic}: {mqtt.error_string(result.rc)}", payload)
-            print(f"Không gửi được {topic}: {mqtt.error_string(result.rc)}", flush=True)
+            print(f"Could not send {topic}: {mqtt.error_string(result.rc)}", flush=True)
             return False
         self.event("tx", topic, payload)
         return True
@@ -73,8 +73,8 @@ class GatewayDemo:
     def on_connect(self, client, _userdata, _flags, reason, _properties):
         if reason.is_failure:
             self.status = "error"
-            self.event("error", f"CoreIOT từ chối kết nối: {reason}")
-            print(f"CoreIOT từ chối kết nối: {reason}. Kiểm tra token Gateway.", flush=True)
+            self.event("error", f"CoreIOT refused the connection: {reason}")
+            print(f"CoreIOT refused the connection: {reason}. Check the Gateway token.", flush=True)
         else:
             result, _ = client.subscribe(RPC_TOPIC, qos=1)
             if result == mqtt.MQTT_ERR_SUCCESS and all(
@@ -84,19 +84,19 @@ class GatewayDemo:
                 self.send_telemetry(FAN_DEVICE, {"fan_on": self.fan_on})
                 self.connected.set()
                 self.status = "connected"
-                self.event("system", "Đã kết nối MQTT và gửi đăng ký hai thiết bị con.")
-                print(f"Đã kết nối CoreIOT. Thiết bị giả lập: {ENV_DEVICE}, {FAN_DEVICE}.", flush=True)
+                self.event("system", "MQTT connected; registration sent for the two child devices.")
+                print(f"Connected to CoreIOT. Simulated devices: {ENV_DEVICE}, {FAN_DEVICE}.", flush=True)
         self.connection_result.set()
 
     def on_disconnect(self, _client, _userdata, _flags, reason, _properties):
         self.connected.clear()
         self.status = "connecting" if reason.is_failure else "offline"
         if reason.is_failure:
-            self.event("error", f"Mất kết nối MQTT: {reason}. Đang thử lại.")
-            print(f"Mất kết nối CoreIOT: {reason}. Đang thử kết nối lại.", flush=True)
+            self.event("error", f"MQTT connection lost: {reason}. Retrying.")
+            print(f"CoreIOT connection lost: {reason}. Reconnecting.", flush=True)
 
     def on_connect_fail(self, _client, _userdata):
-        self.event("error", "Chưa mở được kết nối MQTT. Kiểm tra mạng, máy chủ và cổng.")
+        self.event("error", "Could not open the MQTT connection. Check the network, host and port.")
 
     def on_rpc(self, _client, _userdata, message):
         try:
@@ -120,7 +120,7 @@ class GatewayDemo:
         self.publish(RPC_TOPIC, {"device": FAN_DEVICE, "id": request_id, "data": result})
         if result["success"]:
             self.send_telemetry(FAN_DEVICE, {"fan_on": self.fan_on})
-            print(f"RPC setFan id={request_id}: quạt giả lập {'BẬT' if self.fan_on else 'TẮT'}", flush=True)
+            print(f"RPC setFan id={request_id}: simulated fan {'ON' if self.fan_on else 'OFF'}", flush=True)
 
 
 def main():
@@ -129,17 +129,17 @@ def main():
     parser.add_argument("--port", type=int)
     parser.add_argument("--tls", action="store_true", help="Use the CoreIOT MQTT TLS endpoint")
     args = parser.parse_args()
-    token = (os.getenv("COREIOT_GATEWAY_TOKEN") or getpass("Access token của Gateway: ")).strip()
+    token = (os.getenv("COREIOT_GATEWAY_TOKEN") or getpass("Gateway access token: ")).strip()
     if not token:
-        parser.error("Cần access token của Gateway.")
+        parser.error("A Gateway access token is required.")
     gateway = GatewayDemo(token, args.tls)
     gateway.client.connect_async(args.host, args.port or (8883 if args.tls else 1883), keepalive=30)
     gateway.client.loop_start()
     try:
         if not gateway.connection_result.wait(15) or not gateway.connected.is_set():
-            parser.exit(1, "Chưa kết nối được CoreIOT. Kiểm tra endpoint, cổng và token Gateway.\n")
+            parser.exit(1, "Could not connect to CoreIOT. Check the endpoint, port and Gateway token.\n")
         while True:
-            value = input("Nhiệt độ °C, độ ẩm %, PM2.5 µg/m³ (ví dụ 32 65 42; q để thoát): ").strip()
+            value = input("Temperature °C, humidity %, PM2.5 µg/m³ (e.g. 32 65 42; q to quit): ").strip()
             if value.lower() == "q":
                 break
             try:
@@ -149,9 +149,9 @@ def main():
                 continue
             if gateway.connected.is_set():
                 if gateway.send_telemetry(ENV_DEVICE, measurements):
-                    print(f"Đã xếp mẫu để gửi: {json.dumps(measurements)}. Chờ RPC từ CoreIOT.")
+                    print(f"Sample queued: {json.dumps(measurements)}. Waiting for the RPC from CoreIOT.")
             else:
-                print("Gateway đang mất kết nối. Thử gửi lại khi đã kết nối.")
+                print("The Gateway is disconnected. Send again once it reconnects.")
     except (EOFError, KeyboardInterrupt):
         print()
     finally:

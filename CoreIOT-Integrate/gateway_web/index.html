@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,16 +8,16 @@
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">Đến nội dung</a>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="top"><div class="top-inner"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>CoreIOT Lab</strong><span class="local"><span aria-hidden="true">⌘</span> 127.0.0.1</span></div></header>
   <main id="main">
     <div class="page-heading">
-      <div><h1>Gateway Monitor</h1><p>Gửi số đo môi trường và kiểm tra lệnh điều khiển quạt.</p></div>
-      <span id="connection-status" class="status" role="status">Chưa kết nối</span>
+      <div><h1>Gateway Monitor</h1><p>Send environment readings and check the fan control commands.</p></div>
+      <span id="connection-status" class="status" role="status">Not connected</span>
     </div>
-    <div class="overview" aria-label="Tổng quan Gateway">
+    <div class="overview" aria-label="Gateway overview">
       <div class="overview-item overview-sample">
-        <span class="metric-label">Số đo gửi gần nhất</span>
+        <span class="metric-label">Last reading sent</span>
         <div class="sample-values">
           <span><strong id="latest-temperature">—</strong><small>°C</small></span>
           <span><strong id="latest-humidity">—</strong><small>% RH</small></span>
@@ -25,55 +25,55 @@
         </div>
       </div>
       <div class="overview-item overview-fan">
-        <div><span class="metric-label">Quạt giả lập</span><span class="device">Room-Fan</span></div>
+        <div><span class="metric-label">Simulated fan</span><span class="device">Room-Fan</span></div>
         <strong id="fan" class="fan-state">—</strong>
       </div>
       <div class="overview-item overview-traffic">
-        <span class="metric-label">Bản tin theo chế độ</span>
-        <div class="traffic-values"><span><strong id="tx-count">0</strong> gửi</span><span><strong id="rx-count">0</strong> nhận</span></div>
+        <span class="metric-label">Messages in this mode</span>
+        <div class="traffic-values"><span><strong id="tx-count">0</strong> sent</span><span><strong id="rx-count">0</strong> received</span></div>
       </div>
     </div>
     <div class="workspace">
       <aside>
         <section class="panel">
-          <div class="section-title"><span class="section-icon" aria-hidden="true">⌁</span><h2>Kết nối</h2></div>
+          <div class="section-title"><span class="section-icon" aria-hidden="true">⌁</span><h2>Connection</h2></div>
           <form id="connect">
-            <label for="token">Access token của Gateway</label>
-            <input id="token" type="password" autocomplete="off" placeholder="Nhập token">
+            <label for="token">Gateway access token</label>
+            <input id="token" type="password" autocomplete="off" placeholder="Enter the token">
             <div class="endpoint">
-              <div><label for="host">Máy chủ MQTT</label><input id="host" value="app.coreiot.io" required></div>
-              <div><label for="port">Cổng</label><input id="port" type="number" min="1" max="65535" value="1883" required></div>
+              <div><label for="host">MQTT host</label><input id="host" value="app.coreiot.io" required></div>
+              <div><label for="port">Port</label><input id="port" type="number" min="1" max="65535" value="1883" required></div>
             </div>
-            <label class="checkbox"><input id="tls" type="checkbox"> Dùng TLS</label>
-            <div class="actions"><button type="submit" class="primary">Kết nối CoreIOT</button><button id="disconnect" type="button" hidden>Ngắt</button></div>
-            <button id="preview" class="preview" type="button">Chạy mô phỏng tại máy</button>
+            <label class="checkbox"><input id="tls" type="checkbox"> Use TLS</label>
+            <div class="actions"><button type="submit" class="primary">Connect to CoreIOT</button><button id="disconnect" type="button" hidden>Disconnect</button></div>
+            <button id="preview" class="preview" type="button">Run the local simulation</button>
           </form>
         </section>
         <section class="panel">
-          <div class="section-title"><span class="section-icon" aria-hidden="true">↗</span><div><h2>Bản tin môi trường</h2><span class="device">Room-Environment</span></div></div>
+          <div class="section-title"><span class="section-icon" aria-hidden="true">↗</span><div><h2>Environment message</h2><span class="device">Room-Environment</span></div></div>
           <form id="telemetry">
             <div class="measurements">
-              <div><label for="temperature">Nhiệt độ</label><div class="unit"><input id="temperature" value="32" inputmode="decimal" required><span>°C</span></div></div>
-              <div><label for="humidity">Độ ẩm</label><div class="unit"><input id="humidity" value="65" inputmode="decimal" required><span>%</span></div></div>
+              <div><label for="temperature">Temperature</label><div class="unit"><input id="temperature" value="32" inputmode="decimal" required><span>°C</span></div></div>
+              <div><label for="humidity">Humidity</label><div class="unit"><input id="humidity" value="65" inputmode="decimal" required><span>%</span></div></div>
               <div><label for="pm25">PM2.5</label><div class="unit"><input id="pm25" value="42" inputmode="decimal" required><span>µg/m³</span></div></div>
             </div>
-            <div class="presets" aria-label="Nhiệt độ mẫu">
-              <button type="button" data-temperature="32">32 °C</button><button type="button" data-temperature="29.5">29,5 °C</button><button type="button" data-temperature="28">28 °C</button>
+            <div class="presets" aria-label="Sample temperatures">
+              <button type="button" data-temperature="32">32 °C</button><button type="button" data-temperature="29.5">29.5 °C</button><button type="button" data-temperature="28">28 °C</button>
             </div>
-            <button id="send" class="primary wide" type="submit" disabled>Gửi số đo <span aria-hidden="true">↗</span></button>
+            <button id="send" class="primary wide" type="submit" disabled>Send reading <span aria-hidden="true">↗</span></button>
           </form>
         </section>
       </aside>
       <section class="journal" aria-labelledby="journal-title">
-        <div class="journal-head"><div><div class="section-title"><span class="section-icon terminal-icon" aria-hidden="true">›_</span><h2 id="journal-title">Nhật ký MQTT</h2></div><p id="journal-mode">Chọn chế độ mô phỏng hoặc kết nối CoreIOT.</p></div><span id="count" class="count">0 bản tin</span></div>
-        <div class="toolbar" role="group" aria-label="Lọc nhật ký">
-          <button type="button" data-filter="all" aria-pressed="true">Tất cả</button>
-          <button type="button" data-filter="tx" aria-pressed="false">↗ Gửi lên</button>
-          <button type="button" data-filter="rx" aria-pressed="false">↙ Nhận về</button>
-          <button type="button" data-filter="system" aria-pressed="false">Hệ thống</button>
+        <div class="journal-head"><div><div class="section-title"><span class="section-icon terminal-icon" aria-hidden="true">›_</span><h2 id="journal-title">MQTT log</h2></div><p id="journal-mode">Start the simulation or connect to CoreIOT.</p></div><span id="count" class="count">0 messages</span></div>
+        <div class="toolbar" role="group" aria-label="Filter the log">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="tx" aria-pressed="false">↗ Sent</button>
+          <button type="button" data-filter="rx" aria-pressed="false">↙ Received</button>
+          <button type="button" data-filter="system" aria-pressed="false">System</button>
         </div>
-        <div class="journal-columns" aria-hidden="true"><span>Thời điểm</span><span>Hướng</span><span>Topic / Sự kiện</span></div>
-        <div id="entries" class="entries" aria-label="Bản tin MQTT"><div class="empty">Chưa có bản tin</div></div>
+        <div class="journal-columns" aria-hidden="true"><span>Time</span><span>Direction</span><span>Topic / Event</span></div>
+        <div id="entries" class="entries" aria-label="MQTT messages"><div class="empty">No messages yet</div></div>
       </section>
     </div>
     <p id="notice" class="notice" role="status" hidden></p>

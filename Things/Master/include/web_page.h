@@ -6,11 +6,11 @@
 // Served to clients of the Master's own access point, which has no internet:
 // everything is inline and the fonts are whatever the client already has.
 const char WEB_PAGE[] PROGMEM = R"HTML(<!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Master · Phòng ngủ</title>
+<title>Master · Bedroom</title>
 <style>
 :root {
   --paper: #f2ede2;
@@ -90,20 +90,20 @@ footer { padding-bottom: 2rem; font: 0.75rem var(--mono); color: var(--muted); }
 <body>
 <header>
   <p>Master YoloUNO · ESP-NOW</p>
-  <h1>Phòng ngủ</h1>
-  <div id="link" role="status" aria-live="polite" data-state="idle">Đang kết nối…</div>
+  <h1>Bedroom</h1>
+  <div id="link" role="status" aria-live="polite" data-state="idle">Connecting…</div>
 </header>
 <main id="nodes"></main>
-<footer>Ngưỡng: trên 30 °C là nóng, dưới 29 °C là mát. Số đo cập nhật mỗi 2 giây.</footer>
+<footer>Thresholds: above 30 °C is hot, below 29 °C is cool. Readings refresh every 2 s.</footer>
 
 <template id="node-template">
   <article data-online="false" data-band="none">
-    <div class="head"><h2></h2><span class="status">Mất kết nối</span></div>
+    <div class="head"><h2></h2><span class="status">Offline</span></div>
     <p class="temp"><span class="value">--.-</span><small>°C</small></p>
     <p class="band"></p>
     <dl>
-      <dt>Độ ẩm</dt><dd class="humidity">--.- %</dd>
-      <dt>Gói cuối</dt><dd class="age">chưa có</dd>
+      <dt>Humidity</dt><dd class="humidity">--.- %</dd>
+      <dt>Last packet</dt><dd class="age">none yet</dd>
       <dt>NeoPixel</dt><dd><span class="swatch"></span><span class="rgb">-</span></dd>
     </dl>
     <div class="controls">
@@ -120,8 +120,8 @@ footer { padding-bottom: 2rem; font: 0.75rem var(--mono); color: var(--muted); }
   var POLL_MS = 2000;
   var HOT_ABOVE = 30;
   var COOL_BELOW = 29;
-  var NODE_LABELS = { 1: "Node 1 · DHT20", 2: "Node 2 · dữ liệu giả" };
-  var BAND_TEXT = { hot: "Nóng: quạt nên bật", hold: "Vùng giữ: không đổi trạng thái quạt", cool: "Mát: quạt nên tắt", none: "" };
+  var NODE_LABELS = { 1: "Node 1 · DHT20", 2: "Node 2 · simulated data" };
+  var BAND_TEXT = { hot: "Hot: the fan should be on", hold: "Hold band: the fan state does not change", cool: "Cool: the fan should be off", none: "" };
 
   var link = document.getElementById("link");
   var container = document.getElementById("nodes");
@@ -152,7 +152,7 @@ footer { padding-bottom: 2rem; font: 0.75rem var(--mono); color: var(--muted); }
         });
       })
       .then(refresh)
-      .catch(function (error) { setLink("error", "Lệnh thất bại: " + error.message); })
+      .catch(function (error) { setLink("error", "Command failed: " + error.message); })
       .finally(function () { button.disabled = false; });
   }
 
@@ -178,12 +178,12 @@ footer { padding-bottom: 2rem; font: 0.75rem var(--mono); color: var(--muted); }
 
     card.dataset.online = String(node.online);
     card.dataset.band = band;
-    card.querySelector(".status").textContent = node.online ? "Trực tuyến" : "Mất kết nối";
+    card.querySelector(".status").textContent = node.online ? "Online" : "Offline";
     card.querySelector(".value").textContent = node.hasReading ? node.temperature.toFixed(1) : "--.-";
-    card.querySelector(".band").textContent = node.online && !node.hasReading ? "Cảm biến không đọc được" : BAND_TEXT[band];
+    card.querySelector(".band").textContent = node.online && !node.hasReading ? "Sensor cannot be read" : BAND_TEXT[band];
     card.querySelector(".humidity").textContent = node.hasReading ? node.humidity.toFixed(1) + " %" : "--.- %";
-    card.querySelector(".age").textContent = node.online ? (node.ageMs / 1000).toFixed(1) + " s trước" : "chưa có";
-    card.querySelector(".rgb").textContent = node.neoOn ? node.rgb.join(", ") : "tắt";
+    card.querySelector(".age").textContent = node.online ? (node.ageMs / 1000).toFixed(1) + " s ago" : "none yet";
+    card.querySelector(".rgb").textContent = node.neoOn ? node.rgb.join(", ") : "off";
     card.querySelector(".swatch").style.background = node.neoOn ? rgb : "transparent";
     card.querySelector('[data-kind="LED"]').setAttribute("aria-pressed", String(node.ledOn));
     card.querySelector('[data-kind="NEO"]').setAttribute("aria-pressed", String(node.neoOn));
@@ -197,9 +197,9 @@ footer { padding-bottom: 2rem; font: 0.75rem var(--mono); color: var(--muted); }
       })
       .then(function (state) {
         state.nodes.forEach(renderNode);
-        setLink("ok", "Master chạy " + Math.round(state.uptimeMs / 1000) + " s");
+        setLink("ok", "Master up for " + Math.round(state.uptimeMs / 1000) + " s");
       })
-      .catch(function (error) { setLink("error", "Không đọc được Master: " + error.message); });
+      .catch(function (error) { setLink("error", "Cannot read the Master: " + error.message); });
   }
 
   refresh();

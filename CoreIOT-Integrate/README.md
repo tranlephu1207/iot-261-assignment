@@ -24,9 +24,9 @@ Sau khi cài thư viện theo phần dưới, chạy trong thư mục này.
 .venv/bin/python gateway_ui.py
 ```
 
-Mở http://127.0.0.1:8765. Chọn **Chạy mô phỏng tại máy** để thử mà không cần token. Chọn một mức nhiệt mẫu rồi bấm **Gửi số đo**. Ở 32 °C quạt bật, ở 29,5 °C quạt giữ trạng thái, ở 28 °C quạt tắt. Nhật ký đánh dấu các bản tin mô phỏng. Bấm vào từng dòng để xem topic, thời điểm và nội dung JSON. Dùng bộ lọc để xem riêng bản tin gửi, nhận hoặc sự kiện hệ thống.
+Mở http://127.0.0.1:8765. Chọn **Run the local simulation** để thử mà không cần token. Chọn một mức nhiệt mẫu rồi bấm **Send reading**. Ở 32 °C quạt bật, ở 29,5 °C quạt giữ trạng thái, ở 28 °C quạt tắt. Nhật ký đánh dấu các bản tin mô phỏng. Bấm vào từng dòng để xem topic, thời điểm và nội dung JSON. Dùng bộ lọc để xem riêng bản tin gửi, nhận hoặc sự kiện hệ thống.
 
-Chọn **Kết nối CoreIOT** và nhập token Gateway khi muốn thử MQTT thật. Gateway gửi ba số đo cùng lúc và hiển thị RPC nhận được cùng bản tin phản hồi. Dòng **Gửi** ở chế độ này ghi bản tin Python đã xếp vào MQTT. Xem **Latest telemetry** trên CoreIOT để kiểm tra số đo đã đến server. Lệnh tự động cần Rule Chain được nối theo [RULECHAIN.md](RULECHAIN.md).
+Chọn **Connect to CoreIOT** và nhập token Gateway khi muốn thử MQTT thật. Gateway gửi ba số đo cùng lúc và hiển thị RPC nhận được cùng bản tin phản hồi. Dòng **Sent** ở chế độ này ghi bản tin Python đã xếp vào MQTT. Xem **Latest telemetry** trên CoreIOT để kiểm tra số đo đã đến server. Lệnh tự động cần Rule Chain được nối theo [RULECHAIN.md](RULECHAIN.md).
 
 Giao diện chỉ lắng nghe trên loopback và giữ tối đa 200 dòng nhật ký trong bộ nhớ. Dùng `--port` nếu cần đổi cổng giao diện. Dừng server bằng Ctrl+C.
 

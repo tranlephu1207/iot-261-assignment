@@ -93,7 +93,7 @@ Open http://127.0.0.1:8770/. The page reads only the local bus, so it works with
 - which gateway modules are online, from `sys/<module>/status`;
 - a log of fan commands, their source (this page or CoreIOT), the adapter's answer, and module status changes.
 
-**Bật quạt** / **Tắt quạt** publish a `setFan` request on `iot/fan-01/rpc/request` and wait for the fan module's answer, so the page reports success only when the fan confirmed it. With no fan module running the answer is `adapter_timeout`.
+**Turn fan on** / **Turn fan off** publish a `setFan` request on `iot/fan-01/rpc/request` and wait for the fan module's answer, so the page reports success only when the fan confirmed it. With no fan module running the answer is `adapter_timeout`.
 
 A manual command does not pause the automation: while the temperature is above 30 °C or below 29 °C, the CoreIOT rule chain sets the fan again on the next reading.
 

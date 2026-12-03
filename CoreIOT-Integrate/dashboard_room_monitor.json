@@ -5,7 +5,7 @@
   "mobileHide": false,
   "mobileOrder": null,
   "configuration": {
-    "description": "Giám sát và điều khiển phòng: 2 node ESP-NOW qua IoT Gateway",
+    "description": "Room monitoring and control: 2 ESP-NOW nodes through the IoT Gateway",
     "widgets": {
       "18a1196d-1640-4b9a-8ece-33a93a585972": {
         "typeFullFqn": "system.cards.html_card",

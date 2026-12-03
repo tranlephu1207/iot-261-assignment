@@ -5,18 +5,18 @@
   const HOT_ABOVE = 30;
   const COOL_BELOW = 29;
   const BAND_TEXT = {
-    hot: "Nóng: luật tự động sẽ bật quạt",
-    hold: "Vùng giữ: quạt giữ nguyên",
-    cool: "Mát: luật tự động sẽ tắt quạt",
+    hot: "Hot: the automatic rule will turn the fan on",
+    hold: "Hold band: the fan stays as it is",
+    cool: "Cool: the automatic rule will turn the fan off",
     none: "",
   };
   const ERROR_TEXT = {
-    adapter_timeout: "không module quạt nào trả lời",
-    fan_unreachable: "không liên lạc được với quạt",
-    superseded: "bị một lệnh mới hơn thay thế",
-    busy: "module quạt đang bận",
+    adapter_timeout: "no fan module answered",
+    fan_unreachable: "the fan could not be reached",
+    superseded: "replaced by a newer command",
+    busy: "the fan module is busy",
   };
-  const SOURCE_TEXT = { local: "giao diện này", remote: "CoreIOT" };
+  const SOURCE_TEXT = { local: "this page", remote: "CoreIOT" };
 
   const link = document.getElementById("link");
   const fanPanel = document.querySelector(".fan");
@@ -34,11 +34,11 @@
   const nodeCards = new Map();
 
   function seconds(ms) {
-    return (ms / 1000).toFixed(1) + " s trước";
+    return (ms / 1000).toFixed(1) + " s ago";
   }
 
   function onOff(value) {
-    return value ? "bật" : "tắt";
+    return value ? "on" : "off";
   }
 
   function errorText(code) {
@@ -79,28 +79,28 @@
 
     card.dataset.online = String(node.online);
     card.dataset.band = band;
-    card.querySelector(".status").textContent = node.online ? "Trực tuyến" : "Mất kết nối";
+    card.querySelector(".status").textContent = node.online ? "Online" : "Offline";
     card.querySelector(".value").textContent = hasReading ? node.temperature.toFixed(1) : "--.-";
     card.querySelector(".band").textContent = BAND_TEXT[band];
     card.querySelector(".humidity").textContent = hasReading ? node.humidity.toFixed(1) + " %" : "--.- %";
-    card.querySelector(".age").textContent = node.age_ms === null ? "chưa có" : seconds(node.age_ms);
+    card.querySelector(".age").textContent = node.age_ms === null ? "none yet" : seconds(node.age_ms);
     card.querySelector(".led").textContent = node.led_on === null ? "—" : onOff(node.led_on);
     card.dataset.anomaly = node.anomaly === null ? "unknown" : String(node.anomaly);
     card.querySelector(".ai").textContent = aiText(node);
   }
 
   function aiText(node) {
-    if (node.anomaly === null) { return "chưa có"; }
-    return (node.anomaly ? "BẤT THƯỜNG" : "bình thường") + " (" + node.score.toFixed(2) + ")";
+    if (node.anomaly === null) { return "none yet"; }
+    return (node.anomaly ? "ANOMALY" : "normal") +" (" + node.score.toFixed(2) + ")";
   }
 
   function renderFan(fan) {
     const known = fan.fan_on !== null;
     fanPanel.dataset.online = String(fan.online);
     fanPanel.dataset.on = known ? String(fan.fan_on) : "unknown";
-    fanState.textContent = known ? (fan.fan_on ? "BẬT" : "TẮT") : "—";
-    fanStatus.textContent = fan.online ? "Trực tuyến" : "Mất kết nối";
-    fanAge.textContent = fan.age_ms === null ? "Chưa có báo cáo từ quạt" : "Báo cáo cuối " + seconds(fan.age_ms);
+    fanState.textContent = known ? (fan.fan_on ? "ON" : "OFF") : "—";
+    fanStatus.textContent = fan.online ? "Online" : "Offline";
+    fanAge.textContent = fan.age_ms === null ? "No report from the fan yet" : "Last report " + seconds(fan.age_ms);
     fanButtons.forEach(function (button) {
       button.setAttribute("aria-pressed", String(known && String(fan.fan_on) === button.dataset.on));
     });
@@ -122,18 +122,18 @@
 
   function describe(event) {
     if (event.kind === "command") {
-      return { text: "Lệnh " + onOff(event.on) + " quạt từ " + (SOURCE_TEXT[event.source] || event.source) };
+      return { text: "Fan " + onOff(event.on) + " command from " + (SOURCE_TEXT[event.source] || event.source) };
     }
     if (event.kind === "result") {
       return event.success
-        ? { text: "Quạt xác nhận lệnh", tone: "good" }
-        : { text: "Lệnh thất bại: " + errorText(event.error), tone: "bad" };
+        ? { text: "Fan confirmed the command", tone: "good" }
+        : { text: "Command failed: " + errorText(event.error), tone: "bad" };
     }
     if (event.kind === "anomaly") {
-      return { text: "AI phát hiện số đo bất thường tại " + event.device, tone: "bad" };
+      return { text: "AI flagged an anomalous reading on " + event.device, tone: "bad" };
     }
     if (event.kind === "fan") {
-      return { text: "Quạt chuyển sang " + onOff(event.fan_on) };
+      return { text: "Fan switched " + onOff(event.fan_on) };
     }
     return { text: "Module " + event.module + " " + event.status, tone: event.status === "online" ? "good" : "bad" };
   }
@@ -147,7 +147,7 @@
       const described = describe(event);
       const when = new Date(event.ts);
       time.dateTime = when.toISOString();
-      time.textContent = when.toLocaleTimeString("vi-VN", { hour12: false });
+      time.textContent = when.toLocaleTimeString("en-GB",{ hour12: false });
       text.textContent = described.text;
       item.dataset.tone = described.tone || "plain";
       item.append(time, text);
@@ -168,15 +168,15 @@
       renderFan(state.fan);
       renderModules(state.modules);
       renderEvents(state.events);
-      setLink("ok", "Đang đọc bus nội bộ · cập nhật mỗi " + POLL_MS / 1000 + " giây");
+      setLink("ok", "Reading the local bus · refreshed every " + POLL_MS / 1000 + " s");
     } catch (error) {
-      setLink("error", "Không đọc được gateway: " + error.message);
+      setLink("error", "Cannot read the gateway: " + error.message);
     }
   }
 
   async function sendFan(on) {
     fanButtons.forEach(function (button) { button.disabled = true; });
-    setResult("pending", "Đang gửi lệnh " + onOff(on) + "…");
+    setResult("pending", "Sending fan " + onOff(on) + " command…");
     try {
       const response = await fetch("/api/fan", {
         method: "POST",
@@ -184,9 +184,9 @@
         body: JSON.stringify({ on: on }),
       });
       const data = await readEnvelope(response);
-      setResult("ok", "Quạt đã " + onOff(data.fan_on));
+      setResult("ok", "Fan is now " + onOff(data.fan_on));
     } catch (error) {
-      setResult("error", "Lệnh thất bại: " + errorText(error.message));
+      setResult("error", "Command failed: " + errorText(error.message));
     } finally {
       fanButtons.forEach(function (button) { button.disabled = false; });
       refresh();
