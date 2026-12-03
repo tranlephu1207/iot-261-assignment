@@ -99,7 +99,7 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | T01 | Cảm biến I2C trên Tasmota | 0.5 | Không | — | — |
 | T02 | Cảm biến Modbus RS485 | 1.0 | Không | — | — |
 | T03 | Cảm biến kết nối BLE | 1.5 | Không | — | — |
-| T04 | TinyML chạy trên thiết bị | 1.0 | Có | 3.5.4 | `docs/evidence/T04/node1-boot.log`, `node1-anomaly.log`; `Things/Node_1/src/tinyml_detector.cpp` |
+| T04 | TinyML chạy trên thiết bị | 1.0 | Có | 3.5.4 | Hình 3.9d; clip `docs/evidence/T04/video-on-device-anomaly.mp4`; `docs/evidence/T04/node1-boot.log`, `node1-anomaly.log`; `Things/Node_1/src/tinyml_detector.cpp` |
 | T05 | Công cụ thu thập, huấn luyện, export model TinyML | 1.0 | Có | 3.5.4 | `docs/evidence/T05/train-report.log`; `gateway/tinyml/`; `Things/Node_1/include/anomaly_model.h` |
 | T06 | Giao tiếp không dây ESP-NOW | 1.5 | Có | 3.2.1, 3.3 | Hình 3.4; video demo 00:06; `Things/Node_1/src/task_esp_now.cpp` |
 | T07 | Webserver trên thiết bị | 1.0 | Có | 3.2.2 | Hình 3.3; video demo 00:32; `Things/Master/src/task_webserver.cpp` |
@@ -810,7 +810,6 @@ Hạn chế:
 - Một số đo nhảy sẽ nằm trong cửa sổ 10 số đo, nên một lần nhảy được báo trong khoảng 20 giây.
 - Mô hình chỉ phát hiện thay đổi đột ngột; phòng nóng dần lên thì do RuleChain xử lý theo ngưỡng (mục 3.6.2).
 - Dữ liệu huấn luyện mới có khoảng 100 phút của một buổi tối. Cần thu thêm nhiều giờ, gồm cả lúc bật tắt quạt, rồi huấn luyện lại.
-- Minh chứng hiện là log, chưa có hình hoặc clip quay lúc node báo bất thường.
 
 **Thử trên Node 1 thật.** Lúc 23:32 ngày 03/12/2026, cảm biến DHT20 của Node 1 bị tác động bằng tay (độ ẩm từ 43 % lên 71 %, nhiệt độ từ 28,6 °C lên 31,0 °C). Mô hình trên node gắn cờ 44 số đo liên tiếp từ 23:32:29 đến 23:33:55, điểm cao nhất 180,75, rồi trở lại bình thường lúc 23:33:57 khi số đo ổn định. Trước đó, từ lúc nạp firmware (23:23), không số đo nào bị gắn cờ. Trích từ bus (`docs/evidence/T04/node1-anomaly.log`):
 
@@ -820,6 +819,12 @@ Hạn chế:
 23:32:41|{"temperature":29.4,"humidity":64.3,"tinyml_anomaly":1,"tinyml_score":163.223}
 23:33:57|{"temperature":30.8,"humidity":40.1,"tinyml_anomaly":0,"tinyml_score":0.795}
 ```
+
+Trang gateway hiện kết quả của node ở dòng **On-device** trên thẻ `env-01`, ngay dưới dòng AI của gateway, và ghi nhật ký mỗi lần node bắt đầu báo bất thường. Lần thử thứ hai (23:39:33–23:42:17, 75 số đo bị gắn cờ, điểm cao nhất 149,05, độ ẩm lên 60,1 %) được quay lại từ trang này.
+
+![Hình 3.9d](../evidence/T04/hinh-3-9d-on-device.png)
+
+**Hình 3.9d. Trang gateway lúc Node 1 thật tự báo bất thường** (03/12/2026, khoảng 23:40): dòng On-device ghi "ANOMALY (5.34)", nhật ký ghi "On-device model flagged an anomalous reading on env-01" lúc 23:39:33, hai giây sau mô hình trên gateway. Clip `docs/evidence/T04/video-on-device-anomaly.mp4` (38 giây, tua nhanh 4 lần) quay từ lúc bình thường đến lúc trở lại bình thường.
 
 ## 3.6. Nền tảng CoreIOT
 
