@@ -470,7 +470,24 @@ class ReportBuilder:
         source = self.first_table("Bảng phân công công việc")[1:]
         rows = self.rows_of(self.template_table_after("BẢNG PHÂN CÔNG CÔNG VIỆC"))[1:]
         for cells, row in zip(rows, source):
-            self.set_cell(cells[3], row[3])
+            self.fill_known_cells(cells, row, (1, 2, 3, 4))
+
+    def fill_known_cells(self, cells, row, columns):
+        for column in columns:
+            if column < len(row) and "[ĐIỀN]" not in row[column]:
+                self.set_cell(cells[column], row[column])
+
+    def fill_members(self):
+        source = self.first_table("Trang bìa")[1:]
+        for node in self.top_level():
+            if node.tag != qn("w:tbl"):
+                continue
+            rows = self.rows_of(node)
+            if rows and "Email" in "".join(self.text_of(cell) for cell in rows[0]):
+                for cells, row in zip(rows[1:], source):
+                    self.fill_known_cells(cells, row, (1, 2, 3))
+                return
+        raise ValueError("No member table on the cover page")
 
     def fill_assessment(self):
         source = {}
@@ -552,6 +569,7 @@ class ReportBuilder:
 
     def build(self, output_path):
         self.fill_cover()
+        self.fill_members()
         self.fill_submission()
         self.fill_assignment()
         self.fill_assessment()

@@ -53,7 +53,7 @@ Việc ngoài báo cáo nhưng chặn việc nộp: ghép các clip thành video
 
 BÁO CÁO BÀI TẬP LỚN · MÔN HỌC: INTERNET OF THINGS (IoT)
 
-ĐỀ TÀI: **HỆ THỐNG GIÁM SÁT VÀ ĐIỀU KHIỂN QUẠT PHÒNG NGỦ THÔNG MINH DẠNG MODULE** `[CẦN CHỐT]`
+ĐỀ TÀI: **HỆ THỐNG ĐIỀU KHIỂN QUẠT PHÒNG NGỦ THÔNG MINH**
 
 > `PROJECT.md` gọi là "phòng ngủ", `CoreIOT-Integrate/README.md` gọi là "phòng học". Báo cáo này dùng "phòng ngủ"; nếu nhóm chọn "phòng học" thì phải sửa mục 1.1 và 1.2.
 
@@ -63,9 +63,9 @@ Lớp: `[ĐIỀN]` – Nhóm: `[ĐIỀN]`
 
 | STT | Họ và tên | MSSV | Email |
 |---|---|---|---|
-| 1 | `[ĐIỀN]` | `[ĐIỀN]` | `[ĐIỀN]`@hcmut.edu.vn |
-| 2 | `[ĐIỀN]` | `[ĐIỀN]` | `[ĐIỀN]`@hcmut.edu.vn |
-| 3 | `[ĐIỀN]` | `[ĐIỀN]` | `[ĐIỀN]`@hcmut.edu.vn |
+| 1 | Trần Lê Phú | 2470307 | tlphu.sdh241@hcmut.edu.vn |
+| 2 | Đàm Quang Phục | 2570483 | phuc.damquang@hcmut.edu.vn |
+| 3 | Trần Hữu Lý | 2370502 | thly.sdh232@hcmut.edu.vn |
 
 TP. Hồ Chí Minh, tháng 12 năm 2026
 
@@ -74,7 +74,7 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | Hạng mục | Đường dẫn / Thông tin |
 |---|---|
 | Kho mã nguồn GitHub | https://github.com/tranlephu1207/iot-261-assignment |
-| Video demo | `[ĐIỀN]` |
+| Video demo | `docs/evidence/video-demo.mp4` trong repo (3 phút 55 giây); `[ĐIỀN]` link nếu tải lên YouTube hoặc Drive |
 | Dashboard CoreIOT (public link, nếu có) | `[ĐIỀN]` (dashboard `BTL Room Monitor`; phải bật chia sẻ công khai trên CoreIOT mới có link) |
 | Ngày nộp | `[ĐIỀN]` |
 
@@ -86,9 +86,9 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 
 | STT | Họ và tên | MSSV | Công việc phụ trách | Đóng góp |
 |---|---|---|---|---|
-| 1 | `[ĐIỀN]` (tác giả commit `18be6fa`) | `[ĐIỀN]` | Firmware hai node và Master, giao tiếp ESP-NOW (T06), công cụ Serial `Things/Gateway` | `[ĐIỀN]` % |
-| 2 | `[ĐIỀN]` (tác giả commit `cae66ee`) | `[ĐIỀN]` | `cloud_connector` nối bus nội bộ với CoreIOT (T08), RuleChain (T12) | `[ĐIỀN]` % |
-| 3 | `[ĐIỀN]` (tác giả các commit từ `0a737fc`) | `[ĐIỀN]` | Gateway: `serial_bridge`, `xiaomi_fan`, `web_ui` (T08, T10); AI (T09); webserver trên Master (T07); dashboard (T11); cảnh báo (T13) | `[ĐIỀN]` % |
+| 1 | Đàm Quang Phục | 2570483 | Firmware hai node và Master, giao tiếp ESP-NOW (T06), công cụ Serial `Things/Gateway` | `[ĐIỀN]` % |
+| 2 | Trần Hữu Lý | 2370502 | `cloud_connector` nối bus nội bộ với CoreIOT (T08), RuleChain (T12) | `[ĐIỀN]` % |
+| 3 | Trần Lê Phú | 2470307 | Gateway: `serial_bridge`, `xiaomi_fan`, `web_ui` (T08, T10); AI (T09); webserver trên Master (T07); dashboard (T11); cảnh báo (T13) | `[ĐIỀN]` % |
 
 ## Bảng tự đánh giá các yếu tố công nghệ
 
@@ -101,14 +101,14 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | T03 | Cảm biến kết nối BLE | 1.5 | Không | — | — |
 | T04 | TinyML chạy trên thiết bị | 1.0 | Không | — | — |
 | T05 | Công cụ thu thập, huấn luyện, export model TinyML | 1.0 | Không | — | — |
-| T06 | Giao tiếp không dây ESP-NOW | 1.5 | Có | 3.2.1, 3.3 | `[MINH CHỨNG]` Hình 3.4; video `[ĐIỀN mm:ss]`; `Things/Node_1/src/task_esp_now.cpp` |
-| T07 | Webserver trên thiết bị | 1.0 | Có | 3.2.2 | `[MINH CHỨNG]` Hình 3.3; video `[ĐIỀN mm:ss]`; `Things/Master/src/task_webserver.cpp` |
-| T08 | IoT Gateway trên PC | 1.0 | Có | 3.4 | `[MINH CHỨNG]` Hình 3.5, 3.6; video `[ĐIỀN mm:ss]`; `gateway/`, `CoreIOT-Integrate/cloud_connector.py` |
-| T09 | AI trên IoT Gateway local | 1.0 | Có | 3.5 | `[MINH CHỨNG]` Hình 3.8, 3.9; video `[ĐIỀN mm:ss]`; `gateway/ai_engine/` |
-| T10 | Giao diện giám sát – điều khiển trên Gateway local | 1.0 | Có | 3.4 | `[MINH CHỨNG]` Hình 3.7; video `[ĐIỀN mm:ss]`; `gateway/web_ui/` |
-| T11 | Template, dashboard, giám sát và điều khiển từ xa | 1.0 | Có | 3.6.1 | `[MINH CHỨNG]` Hình 3.10; video `[ĐIỀN mm:ss]`; `CoreIOT-Integrate/dashboard_room_monitor.json` |
-| T12 | RuleChain | 1.0 | Có | 3.6.2 | `[MINH CHỨNG]` Hình 3.11; video `[ĐIỀN mm:ss]`; `CoreIOT-Integrate/room_environment_rule_chain.json` |
-| T13 | Cảnh báo notification khi vượt ngưỡng | 0.5 | Có | 3.6.2 | `[MINH CHỨNG]` Hình 3.12, 3.13; video `[ĐIỀN mm:ss]` |
+| T06 | Giao tiếp không dây ESP-NOW | 1.5 | Có | 3.2.1, 3.3 | Hình 3.4; video demo 00:06; `Things/Node_1/src/task_esp_now.cpp` |
+| T07 | Webserver trên thiết bị | 1.0 | Có | 3.2.2 | Hình 3.3; video demo 00:32; `Things/Master/src/task_webserver.cpp` |
+| T08 | IoT Gateway trên PC | 1.0 | Có | 3.4 | Hình 3.5, 3.6; video demo 01:06; `gateway/`, `CoreIOT-Integrate/cloud_connector.py` |
+| T09 | AI trên IoT Gateway local | 1.0 | Có | 3.5 | Hình 3.8, 3.9; video demo 01:39; `gateway/ai_engine/` |
+| T10 | Giao diện giám sát – điều khiển trên Gateway local | 1.0 | Có | 3.4 | Hình 3.7; video demo 02:02; `gateway/web_ui/` |
+| T11 | Template, dashboard, giám sát và điều khiển từ xa | 1.0 | Có | 3.6.1 | Hình 3.10; video demo 02:24; `CoreIOT-Integrate/dashboard_room_monitor.json` |
+| T12 | RuleChain | 1.0 | Có | 3.6.2 | Hình 3.11; video demo 02:36; `CoreIOT-Integrate/room_environment_rule_chain.json` |
+| T13 | Cảnh báo notification khi vượt ngưỡng | 0.5 | Có | 3.6.2 | Hình 3.12, 3.13; video demo 03:38 |
 | T14 | Cập nhật firmware OTA | 2.0 | Không | 3.6.3 | — |
 | T15 | IoT Gateway trên CoreIOT đồng bộ với Gateway local | 2.0 | `[CẦN CHỐT]` | 3.4 | Xem ghi chú |
 
@@ -651,7 +651,7 @@ INFO fan-adapter RPC fd7292bb172c4f53903d8e66afc05ed6 -> {'success': True, 'fan_
 
 ![Hình 3.7](../evidence/T10/hinh-3-7-trang-gateway.png)
 
-**Hình 3.7. Trang gateway với số đo từ hai node thật và quạt Xiaomi thật: thẻ quạt, hai thẻ node, trạng thái module và nhật ký lệnh quạt** (chụp 03/12/2026, 21:03). Module `logger` ghi "offline" vì lúc chụp không chạy; nó chỉ cần khi thu dữ liệu huấn luyện. `[MINH CHỨNG]` còn thiếu video bấm nút trên trang và quạt đổi trạng thái → `[ĐIỀN mm:ss]`
+**Hình 3.7. Trang gateway với số đo từ hai node thật và quạt Xiaomi thật: thẻ quạt, hai thẻ node, trạng thái module và nhật ký lệnh quạt** (chụp 03/12/2026, 21:03). Module `logger` ghi "offline" vì lúc chụp không chạy; nó chỉ cần khi thu dữ liệu huấn luyện. Clip bấm nút và quạt đổi trạng thái: `docs/evidence/T10/video-trang-gateway-bam-nut-quat.mp4` (video demo 02:02).
 
 ## 3.5. Trí tuệ nhân tạo (T09)
 
@@ -775,7 +775,7 @@ Phần nhóm tự chỉnh: nút Power button mặc định gửi một giá tr�
 
 ![Hình 3.10](../evidence/T11/hinh-3-10-dashboard.jpg)
 
-**Hình 3.10. Dashboard `BTL Room Monitor` với số đo từ Node 1 thật** (03/12/2026, 21:55, chế độ Realtime 15 phút). `[MINH CHỨNG]` còn thiếu video bấm nút trên dashboard và quạt đổi trạng thái → `[ĐIỀN mm:ss]`
+**Hình 3.10. Dashboard `BTL Room Monitor` với số đo từ Node 1 thật** (03/12/2026, 21:55, chế độ Realtime 15 phút). Clip bấm nút trên dashboard và quạt đổi trạng thái: video demo 01:06.
 
 ### 3.6.2. RuleChain (T12) và cảnh báo notification (T13)
 
