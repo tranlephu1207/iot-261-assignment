@@ -1,0 +1,38 @@
+# serial_bridge
+2026-12-03 21:06:09,746 INFO serial-bridge Serial /dev/cu.usbmodem2101 open at 115200 baud
+2026-12-03 21:06:09,757 INFO bus serial-bridge connected to broker 127.0.0.1:1883
+
+# xiaomi_fan
+2026-12-03 20:50:27,473 INFO xiaomi-fan Fan fan-01 is the Xiaomi fan at 192.168.1.181
+2026-12-03 20:50:27,485 INFO bus xiaomi-fan connected to broker 127.0.0.1:1883
+2026-12-03 20:50:28,031 INFO fan-adapter RPC fd7292bb172c4f53903d8e66afc05ed6 -> {'success': True, 'fan_on': False}
+2026-12-03 20:50:30,395 INFO fan-adapter RPC be02f4008f5144f0bc2dac51460d4264 -> {'success': True, 'fan_on': False}
+2026-12-03 20:50:33,185 INFO fan-adapter RPC b0dd2349ca1c46c19ab049c2f2433b3f -> {'success': True, 'fan_on': False}
+2026-12-03 20:50:34,087 INFO fan-adapter RPC 7b7027f340114c5f87f6a9262a24b30f -> {'success': True, 'fan_on': False}
+
+# cloud_connector (start)
+2026-12-03 20:53:45,230 INFO Local broker connected
+2026-12-03 20:53:45,760 INFO CoreIOT connected; queued registration for 4 devices
+2026-12-03 20:53:47,528 INFO Forwarded setFan to Room-Fan; waiting for adapter confirmation
+2026-12-03 20:53:47,606 INFO Telemetry acknowledged by cloud broker
+2026-12-03 20:53:49,683 INFO Telemetry acknowledged by cloud broker
+2026-12-03 20:53:49,870 INFO Forwarded setFan to Room-Fan; waiting for adapter confirmation
+2026-12-03 20:53:50,098 INFO Telemetry acknowledged by cloud broker
+2026-12-03 20:53:50,621 INFO Telemetry acknowledged by cloud broker
+2026-12-03 20:53:52,273 INFO Telemetry acknowledged by cloud broker
+2026-12-03 20:53:52,681 INFO Telemetry acknowledged by cloud broker
+2026-12-03 20:53:52,688 INFO Forwarded setFan to Room-Fan; waiting for adapter confirmation
+2026-12-03 20:53:53,310 INFO Telemetry acknowledged by cloud broker
+
+# cloud_connector (manual fan command from the gateway page at 21:41, then the next automatic command)
+2026-12-03 21:41:16,375 INFO Forwarded setFan to Room-Fan; waiting for adapter confirmation
+2026-12-03 21:41:16,398 INFO Telemetry acknowledged by cloud broker
+2026-12-03 21:41:16,916 INFO Telemetry acknowledged by cloud broker
+2026-12-03 21:41:18,148 INFO Telemetry acknowledged by cloud broker
+2026-12-03 21:41:18,222 INFO Forwarded setFan to Room-Fan; waiting for adapter confirmation
+2026-12-03 21:41:18,225 WARNING Ignored unknown or mismatched RPC reply
+
+# xiaomi_fan at the same time
+2026-12-03 21:41:16,878 INFO fan-adapter RPC d799c065ef1d40539d0c14431270fdba -> {'success': True, 'fan_on': False}
+2026-12-03 21:41:18,223 INFO fan-adapter RPC 9df3bd88385a4ddb8ac66372a05485ac -> {'success': False, 'error': 'superseded'}
+2026-12-03 21:41:18,836 INFO fan-adapter RPC c118aef529d6437fb559ea48e408da72 -> {'success': True, 'fan_on': False}

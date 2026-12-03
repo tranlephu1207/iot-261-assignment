@@ -1,0 +1,8 @@
+2026-12-03 20:50:50,925 INFO ai-engine Checking env-01, env-02; results go to iot/ai-01/telemetry
+2026-12-03 20:50:50,936 INFO bus ai-engine connected to broker 127.0.0.1:1883
+2026-12-03 20:51:07,046 INFO ai-engine Anomaly on env-02: {'env_02_anomaly': 1, 'env_02_score': -1.0}
+2026-12-03 20:51:17,046 INFO ai-engine Anomaly on env-02: {'env_02_anomaly': 1, 'env_02_score': -1.0}
+2026-12-03 20:51:27,046 INFO ai-engine Anomaly on env-02: {'env_02_anomaly': 1, 'env_02_score': -1.0}
+2026-12-03 20:51:37,047 INFO ai-engine Anomaly on env-02: {'env_02_anomaly': 1, 'env_02_score': -1.0}
+2026-12-03 20:51:47,046 INFO ai-engine Anomaly on env-02: {'env_02_anomaly': 1, 'env_02_score': -1.0}
+2026-12-03 20:51:50,503 INFO ai-engine Anomaly on env-01: {'env_01_anomaly': 1, 'env_01_score': -0.596}

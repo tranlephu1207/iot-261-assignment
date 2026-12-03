@@ -1,0 +1,39 @@
+# cloud_connector: CoreIOT link lost when the Mac left the home Wi-Fi, 2026-12-03
+2026-12-03 21:17:33,837 INFO Telemetry acknowledged by cloud broker
+2026-12-03 21:17:34,252 INFO Telemetry acknowledged by cloud broker
+2026-12-03 21:17:34,261 INFO Forwarded setFan to Room-Fan; waiting for adapter confirmation
+2026-12-03 21:18:26,859 WARNING CoreIOT disconnected (Keep alive timeout); telemetry stays in SQLite outbox
+2026-12-03 21:18:26,863 WARNING CoreIOT disconnected (Keep alive timeout); telemetry stays in SQLite outbox
+2026-12-03 21:33:56,872 INFO CoreIOT connected; queued registration for 4 devices
+2026-12-03 21:33:57,692 INFO Telemetry acknowledged by cloud broker
+2026-12-03 21:33:58,104 INFO Telemetry acknowledged by cloud broker
+2026-12-03 21:33:59,235 INFO Telemetry acknowledged by cloud broker
+2026-12-03 21:33:59,648 INFO Telemetry acknowledged by cloud broker
+2026-12-03 21:33:59,829 INFO Forwarded setFan to Room-Fan; waiting for adapter confirmation
+
+# telemetry acknowledgements per minute (count HH:MM)
+  97 21:10
+  88 21:11
+  81 21:12
+  87 21:13
+  98 21:14
+  85 21:15
+  94 21:16
+  50 21:17
+   4 21:33
+  61 21:34
+  44 21:35
+  44 21:36
+  85 21:37
+  82 21:38
+  73 21:39
+  82 21:40
+  75 21:41
+
+# xiaomi_fan during the same period
+2026-12-03 21:17:41,515 ERROR miio.miioprotocol Got error when receiving: timed out
+2026-12-03 21:17:44,522 INFO xiaomi-fan Scan found 0 miIO device(s), none of them the fan
+2026-12-03 21:17:44,524 WARNING xiaomi-fan Fan is unreachable: DeviceException: No response from the device
+2026-12-03 21:18:17,553 INFO xiaomi-fan Scan found 0 miIO device(s), none of them the fan
+2026-12-03 21:36:02,739 INFO xiaomi-fan Fan is reachable again
+2026-12-03 21:36:18,133 INFO xiaomi-fan Fan is reachable again

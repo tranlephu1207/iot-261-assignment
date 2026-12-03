@@ -36,7 +36,12 @@ Trạng thái ngày 03/12/2026. Cập nhật cột cuối khi làm xong.
 
 Minh chứng đã có trong `docs/evidence/` (03/12/2026): T10 ảnh trang gateway; T08 ảnh và GIF bật/tắt quạt thật từ dashboard; đo độ trễ 20 lệnh quạt (Bảng 4.1 dòng 4, 5, Hình 4.2); `T07/pio-build-master.log`; Hình 2.1, 2.2; T12 sơ đồ RuleChain; T13 alarm, cấu hình rule, hộp thư thông báo (từ số đo giả ngày 02/12); T08 danh sách thiết bị; T11 ảnh dashboard với số đo cũ 17 giờ (`T11/hinh-3-10-dashboard-so-cu.jpg`, chỉ để tham khảo bố cục, cần chụp lại khi có số đo); `kiem-thu/pytest.log`. Ảnh chụp CoreIOT rộng 934 px; nếu in ra bị mờ thì chụp lại ở độ phân giải cao hơn.
 
-Bổ sung tối 03/12/2026 với ba mạch thật: `T06/master-serial-espnow.log`; `T09/train-report.log`; `T10/hinh-3-7-trang-gateway.png` (giao diện tiếng Anh, số đo node thật; ảnh cũ tiếng Việt giữ ở `T10/hinh-3-7-trang-gateway-ban-cu-tieng-viet.png`); `T09/hinh-3-9-bat-thuong-gateway.png`.
+Bổ sung tối 03/12/2026 với ba mạch thật: `T06/master-serial-espnow.log`; `T09/train-report.log`; `T10/hinh-3-7-trang-gateway.png` (giao diện tiếng Anh, số đo node thật; ảnh cũ tiếng Việt giữ ở `T10/hinh-3-7-trang-gateway-ban-cu-tieng-viet.png`); `T09/hinh-3-9-bat-thuong-gateway.png`; `T10/video-trang-gateway-bam-nut-quat.mp4`; `T08/gateway-modules.log`; `T09/ai-engine.log`; `do-dac/mat-mang-coreiot.log`.
+
+Hai vấn đề lộ ra khi chạy với node thật (03/12/2026), đã sửa trong ngày:
+
+- Khi phòng dưới 29 °C, RuleChain gửi `setFan off` ở mỗi số đo, nên lệnh bật tay trên trang gateway bị thay thế gần như ngay. Đã sửa: lệnh quạt chỉ phát khi alarm `ROOM_OVERHEAT` được tạo hoặc được xóa (mục 3.6.2). Clip T10 quay sau khi sửa.
+- `cloud_connector` gửi lên CoreIOT từng số đo một, khoảng 80 số đo mỗi phút, xấp xỉ tốc độ số đo đi vào. Sau lần mất mạng 16 phút (21:17–21:33), hàng đợi giữ khoảng 3.000 số đo và không vơi đi, nên CoreIOT trễ khoảng 25 phút. Đã sửa: gửi gộp tối đa 50 số đo mỗi bản tin; hàng đợi 3.181 số đo gửi hết trong khoảng 30 giây sau khi khởi động lại.
 
 Việc ngoài báo cáo nhưng chặn việc nộp: tạo `README.md` ở gốc repo, quay video demo 5–10 phút.
 
@@ -513,9 +518,9 @@ Trang gọi `/api/state` mỗi 2 giây. Node được coi là online khi gói cu
 
 Hạn chế: không có đăng nhập ngoài mật khẩu Wi-Fi; tối đa 4 máy nối cùng lúc.
 
-> Trạng thái thật ngày 03/12/2026: firmware này mới biên dịch thành công, **chưa nạp và chưa chạy trên mạch**. Phải nạp, mở được trang và bật được LED thì T07 mới có minh chứng.
+![Hình 3.3](../evidence/T07/hinh-3-3-trang-master.png)
 
-`[MINH CHỨNG]` **Hình 3.3. Trang web trên Master hiển thị số đo hai node** → `docs/evidence/T07/hinh-3-3-trang-master.png`; video bấm nút và LED trên node sáng → `[ĐIỀN mm:ss]`
+**Hình 3.3. Trang web trên Master hiển thị số đo hai node** (chụp trên điện thoại nối Wi-Fi `BTL-Master`, 03/12/2026, 21:39). Clip bấm nút và LED trên node sáng: `docs/evidence/T07/video-bat-led.mp4`.
 
 ## 3.3. Truyền thông giữa các thiết bị (T06)
 
@@ -605,13 +610,31 @@ Module quạt bỏ lệnh đã hết hạn, xử lý lệnh lặp theo `request_
 
 Giao diện dùng tiếng Anh. Nút **Turn fan on** / **Turn fan off** gọi `POST /api/fan`, đăng `setFan` lên bus và chờ module quạt trả lời; trang chỉ báo thành công khi quạt xác nhận. `POST /api/fan` chỉ nhận JSON và kiểm tra tiêu đề Host, để trang web khác mở trên cùng máy không điều khiển được quạt.
 
-`[MINH CHỨNG]` **Hình 3.5. Log của `serial_bridge` và `cloud_connector` (`Local broker connected`, `CoreIOT connected`, dòng telemetry)** → `docs/evidence/T08/hinh-3-5-log-gateway.png`
+Log của các module khi chạy với mạch thật (03/12/2026, trích từ `docs/evidence/T08/gateway-modules.log`):
+
+```
+INFO serial-bridge Serial /dev/cu.usbmodem2101 open at 115200 baud
+INFO bus serial-bridge connected to broker 127.0.0.1:1883
+INFO xiaomi-fan Fan fan-01 is the Xiaomi fan at 192.168.1.181
+INFO Local broker connected
+INFO CoreIOT connected; queued registration for 4 devices
+INFO Forwarded setFan to Room-Fan; waiting for adapter confirmation
+INFO fan-adapter RPC fd7292bb172c4f53903d8e66afc05ed6 -> {'success': True, 'fan_on': False}
+```
+
+**Hình 3.5. Log của `serial_bridge`, `xiaomi_fan` và `cloud_connector`.**
 
 ![Thiết bị trên CoreIOT](../evidence/T08/danh-sach-thiet-bi.jpg)
 
 **Hình 3.5b. Danh sách thiết bị trên CoreIOT**: `BTL Room Gateway` có cờ Is gateway; `Room-Environment`, `Room-Environment-2`, `Room-Fan` là thiết bị con do gateway đăng ký (chụp 03/12/2026).
 
-`[MINH CHỨNG]` **Hình 3.6. Latest telemetry của `Room-Environment`, `Room-Environment-2`, `Room-Fan` trên CoreIOT** → `docs/evidence/T08/hinh-3-6-latest-telemetry.png`; video gửi lệnh từ CoreIOT và quạt quay → `[ĐIỀN mm:ss]`
+![Hình 3.6a](../evidence/T08/hinh-3-6a-latest-telemetry-room-environment.png)
+
+![Hình 3.6b](../evidence/T08/hinh-3-6b-latest-telemetry-room-environment-2.png)
+
+![Hình 3.6c](../evidence/T08/hinh-3-6c-latest-telemetry-room-fan.png)
+
+**Hình 3.6. Latest telemetry của `Room-Environment`, `Room-Environment-2`, `Room-Fan` trên CoreIOT** (03/12/2026, 21:56, số đo từ node thật; hai khóa `pm25` và `simulated` ngày 26/11 là dữ liệu thử cũ). `[MINH CHỨNG]` còn thiếu video gửi lệnh từ CoreIOT và quạt quay → `docs/evidence/T08/video-lenh-coreiot-quat-quay.mp4`
 
 ![Hình 3.7](../evidence/T10/hinh-3-7-trang-gateway.png)
 
@@ -693,9 +716,12 @@ Năm số đo đầu sau khi khởi động chỉ dùng để lấp lịch sử 
 
 ![Hình 3.9](../evidence/T09/hinh-3-9-bat-thuong-gateway.png)
 
-**Hình 3.9. Trang gateway lúc Node 2 thật gửi số đo 5,2 °C / 12,4 %: thẻ `env-02` ghi "ANOMALY (−1.00)", nhật ký ghi "AI flagged an anomalous reading on env-02"** (chụp 03/12/2026, 21:02). `[MINH CHỨNG]` còn thiếu ảnh Latest telemetry của `Room-AI` trên CoreIOT → `docs/evidence/T09/hinh-3-9b-room-ai.png`
+**Hình 3.9. Trang gateway lúc Node 2 thật gửi số đo 5,2 °C / 12,4 %: thẻ `env-02` ghi "ANOMALY (−1.00)", nhật ký ghi "AI flagged an anomalous reading on env-02"** (chụp 03/12/2026, 21:02). 
+![Hình 3.9b](../evidence/T09/hinh-3-9b-room-ai.jpg)
 
-> Trạng thái thật: chưa kiểm tra trên trình duyệt là thiết bị `Room-AI` đã có trên CoreIOT hay chưa, và dashboard chưa có widget AI.
+**Hình 3.9b. Latest telemetry của thiết bị `Room-AI` trên CoreIOT** (03/12/2026, 21:55): bốn khóa `env_01_anomaly`, `env_01_score`, `env_02_anomaly`, `env_02_score`.
+
+> Trạng thái thật: dashboard chưa có widget AI.
 
 ## 3.6. Nền tảng CoreIOT
 
@@ -724,7 +750,9 @@ Phần nhóm tự chỉnh: nút Power button mặc định gửi một giá tr�
 
 **Hình 3.10a. Bấm nút Fan control trên dashboard, quạt thật chuyển từ OFF sang ON** (03/12/2026; ảnh động `docs/evidence/T08/dashboard-bat-tat-quat.gif` ghi 5 lần bật/tắt). Nhiệt độ và độ ẩm trong ảnh là số cũ 17 giờ vì chưa cắm board.
 
-`[MINH CHỨNG]` **Hình 3.10. Dashboard `BTL Room Monitor` với số đo thật** → `docs/evidence/T11/hinh-3-10-dashboard.png`; video bấm nút trên dashboard và quạt đổi trạng thái → `[ĐIỀN mm:ss]`
+![Hình 3.10](../evidence/T11/hinh-3-10-dashboard.jpg)
+
+**Hình 3.10. Dashboard `BTL Room Monitor` với số đo từ Node 1 thật** (03/12/2026, 21:55, chế độ Realtime 15 phút). `[MINH CHỨNG]` còn thiếu video bấm nút trên dashboard và quạt đổi trạng thái → `[ĐIỀN mm:ss]`
 
 ### 3.6.2. RuleChain (T12) và cảnh báo notification (T13)
 
@@ -747,13 +775,13 @@ RuleChain `BTL Room Environment` (file xuất `CoreIOT-Integrate/room_environmen
 
 | Nhiệt độ Node 1 | Quạt | Alarm |
 |---|---|---|
-| Trên 30 °C | Gửi `setFan on=true` | Tạo (hoặc cập nhật) `ROOM_OVERHEAT` |
+| Trên 30 °C | Gửi `setFan on=true` một lần, lúc alarm được tạo | Tạo (hoặc cập nhật) `ROOM_OVERHEAT` |
 | Từ 29 đến 30 °C | Giữ nguyên | Giữ nguyên |
-| Dưới 29 °C | Gửi `setFan on=false` | Xóa |
+| Dưới 29 °C | Gửi `setFan on=false` một lần, lúc alarm được xóa | Xóa |
 
-Khoảng 29–30 °C là vùng trễ để quạt không bật tắt liên tục khi nhiệt độ dao động quanh ngưỡng. RuleChain gửi lại lệnh ở mỗi mẫu vượt ngưỡng (2 giây một lần); `setFan` là phép đặt trạng thái nên gửi lặp không gây hại.
+Khoảng 29–30 °C là vùng trễ để quạt không bật tắt liên tục khi nhiệt độ dao động quanh ngưỡng. Hai node dựng lệnh quạt nối sau hai node alarm: nhánh `Created` của Create Alarm dẫn tới lệnh bật, nhánh `Cleared` của Clear Alarm dẫn tới lệnh tắt. Lệnh vì vậy chỉ phát khi nhiệt độ vượt qua ngưỡng, không lặp ở mỗi mẫu, và lệnh bật tắt bằng tay giữ nguyên cho tới lần vượt ngưỡng kế tiếp. Bản đầu gửi lại lệnh ở mỗi mẫu; khi chạy với node thật ngày 03/12/2026, cách đó ghi đè lệnh tay trong vòng một giây nên đã đổi. Hạn chế: nếu lệnh ở lần vượt ngưỡng bị lỗi, RuleChain không gửi lại.
 
-Hai node alarm nối song song với nhánh quạt và đứng trước node Change Originator, nên alarm thuộc về `Room-Environment`. Nhóm không dùng alarm rule của device profile, vì chain riêng này không có node Device Profile nên rule đó sẽ không bao giờ chạy.
+Hai node alarm đứng trước node Change Originator, nên alarm thuộc về `Room-Environment`. Nhóm không dùng alarm rule của device profile, vì chain riêng này không có node Device Profile nên rule đó sẽ không bao giờ chạy.
 
 **Notification (T13).** Trong Notification Center, notification rule `Room overheat` có trigger là Alarm, chỉ bắt sự kiện tạo mới, lọc loại `ROOM_OVERHEAT`, gửi Web notification cho tenant admin. Khi phòng còn nóng, các mẫu sau chỉ cập nhật alarm cũ, nên mỗi đợt nóng cho một thông báo từ rule này. Rule mặc định `New alarm` của CoreIOT vẫn đang bật, nên thực tế mỗi alarm cho hai thông báo; tắt rule mặc định trước khi chụp minh chứng nếu muốn đúng một thông báo.
 
@@ -761,7 +789,7 @@ Hai node alarm nối song song với nhánh quạt và đứng trước node Cha
 
 ![Hình 3.11](../evidence/T12/hinh-3-11-rulechain.jpg)
 
-**Hình 3.11. Sơ đồ RuleChain `BTL Room Environment` trên CoreIOT** (chụp 03/12/2026; node Input bị cắt một phần ở mép trái). `[MINH CHỨNG]` còn thiếu video nhiệt độ vượt 30 °C và quạt tự bật → `[ĐIỀN mm:ss]`
+**Hình 3.11. Sơ đồ RuleChain `BTL Room Environment` trên CoreIOT** (bản 4, chụp 03/12/2026 sau khi nối lệnh quạt vào nhánh `Created` và `Cleared`; hai node cuối `Target Room-Fan` và `Send setFan RPC` nằm ngoài mép phải). `[MINH CHỨNG]` còn thiếu video nhiệt độ vượt 30 °C và quạt tự bật → `[ĐIỀN mm:ss]`
 
 ![Hình 3.12](../evidence/T13/hinh-3-12-alarm.jpg)
 
