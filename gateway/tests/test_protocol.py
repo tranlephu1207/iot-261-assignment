@@ -116,3 +116,30 @@ def test_parses_node_map():
 def test_rejects_invalid_node_map(raw):
     with pytest.raises(ValueError):
         parse_node_map(raw)
+
+
+def test_line_without_an_on_device_verdict_adds_no_tinyml_keys():
+    reading = parse_telemetry(MASTER_LINE + ", tinyml: 0, score: 0.000")
+
+    assert reading.telemetry() == {"temperature": 26.5, "humidity": 65.1}
+
+
+def test_on_device_normal_verdict_reaches_the_telemetry():
+    reading = parse_telemetry(MASTER_LINE + ", tinyml: 1, score: 0.123")
+
+    assert reading.telemetry() == {
+        "temperature": 26.5, "humidity": 65.1, "tinyml_anomaly": 0, "tinyml_score": 0.123,
+    }
+
+
+def test_on_device_anomaly_verdict_reaches_the_telemetry():
+    reading = parse_telemetry(MASTER_LINE + ", tinyml: 2, score: 3.417")
+
+    assert reading.telemetry()["tinyml_anomaly"] == 1
+    assert reading.telemetry()["tinyml_score"] == 3.417
+
+
+def test_unreadable_on_device_score_keeps_the_measurement():
+    reading = parse_telemetry(MASTER_LINE + ", tinyml: 2, score: nan")
+
+    assert reading.telemetry() == {"temperature": 26.5, "humidity": 65.1}

@@ -44,8 +44,9 @@ void onDataReceived(const uint8_t *macAddr, const uint8_t *incomingData, int len
         state.lastSeenMs = millis();
         state.hasTelemetry = true;
 
-        Serial.printf("TELEMETRY node: %u, Single LED: %u, Neo LED: %u, rgb: (%u,%u,%u), temperature: %.1f °C, humidity: %.1f %%\n",
-            msg.deviceID, msg.singleLedOn, msg.neoLedOn, msg.neoRed, msg.neoGreen, msg.neoBlue, msg.temperature, msg.humidity);
+        Serial.printf("TELEMETRY node: %u, Single LED: %u, Neo LED: %u, rgb: (%u,%u,%u), temperature: %.1f °C, humidity: %.1f %%, tinyml: %u, score: %.3f\n",
+            msg.deviceID, msg.singleLedOn, msg.neoLedOn, msg.neoRed, msg.neoGreen, msg.neoBlue, msg.temperature, msg.humidity,
+            msg.inferenceState, msg.inferenceScore);
     }
     else if (msg.messageType == MSG_PONG)
     {
