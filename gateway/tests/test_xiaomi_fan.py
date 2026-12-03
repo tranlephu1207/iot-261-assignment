@@ -138,8 +138,18 @@ def test_command_is_sent_then_confirmed_by_reading_back(states):
 
     make_link(fan, states.append).step(True)
 
-    assert fan.calls == [("set", True), ("read",)]
+    assert fan.calls == [("read",), ("set", True), ("read",)]
     assert states == [True]
+
+
+@pytest.mark.parametrize("power", [True, False])
+def test_command_for_the_state_the_fan_is_already_in_is_not_sent(states, power):
+    fan = FakeFan(power=power)
+
+    make_link(fan, states.append).step(power)
+
+    assert fan.calls == [("read",)]
+    assert states == [power]
 
 
 def test_reports_the_real_state_when_the_fan_ignores_the_command(states):
@@ -191,7 +201,7 @@ def test_only_the_newest_queued_command_is_sent(states):
 
     link.run()
 
-    assert fan.calls == [("set", True), ("read",)]
+    assert fan.calls == [("read",), ("set", True), ("read",)]
 
 
 def test_command_that_waited_too_long_is_dropped_and_the_fan_is_only_polled(states):
@@ -218,7 +228,7 @@ def test_command_within_its_age_limit_is_still_sent(states):
 
     link.run()
 
-    assert fan.calls == [("set", True), ("read",)]
+    assert fan.calls == [("read",), ("set", True), ("read",)]
 
 
 def test_run_polls_when_no_command_is_queued(states):
@@ -328,6 +338,29 @@ def test_any_failure_inside_the_miio_library_means_the_fan_is_unreachable(monkey
 
     with pytest.raises(device.FanUnreachable):
         device.open_fan("192.168.1.50", TOKEN, 2).read_power()
+
+
+def test_a_failed_send_is_followed_by_a_fresh_session(monkeypatch):
+    sessions = []
+
+    class SessionDevice:
+        def __init__(self, **_kwargs):
+            sessions.append(self)
+            self.is_stale = len(sessions) == 1
+
+        def send(self, _command, _parameters, retry_count):
+            if self.is_stale:
+                raise DeviceException("no reply")
+            return [{"code": 0, "value": True}]
+
+    monkeypatch.setattr(device, "Device", SessionDevice)
+    fan = device.open_fan("192.168.1.50", TOKEN, 2)
+
+    with pytest.raises(device.FanUnreachable):
+        fan.read_power()
+
+    assert fan.read_power() is True
+    assert len(sessions) == 2
 
 
 @pytest.mark.parametrize(

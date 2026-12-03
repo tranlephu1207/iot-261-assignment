@@ -44,15 +44,25 @@ class MiotFan:
         return response[0]
 
 
-def open_fan(ip: str, token: str, timeout_s: int) -> MiotFan:
-    device = Device(ip=ip, token=token, timeout=timeout_s)
+class _Session:
+    def __init__(self, connect: Callable[[], Device]) -> None:
+        self._connect = connect
+        self._device: Device | None = connect()
 
-    def send(command: str, parameters: list[dict]) -> Any:
+    def send(self, command: str, parameters: list[dict]) -> Any:
+        if self._device is None:
+            self._device = self._connect()
         try:
-            return device.send(command, parameters, retry_count=SEND_RETRIES)
+            return self._device.send(command, parameters, retry_count=SEND_RETRIES)
         # python-miio lets parser errors (construct, KeyError) escape when a stray
         # or truncated UDP packet arrives, so DeviceException alone is not enough.
         except Exception as error:
+            # Without retries python-miio never repeats its handshake, so a session
+            # whose fan restarted would stay unanswered for good.
+            self._device = None
             raise FanUnreachable(f"{type(error).__name__}: {error}") from error
 
-    return MiotFan(send)
+
+def open_fan(ip: str, token: str, timeout_s: int) -> MiotFan:
+    session = _Session(lambda: Device(ip=ip, token=token, timeout=timeout_s))
+    return MiotFan(session.send)

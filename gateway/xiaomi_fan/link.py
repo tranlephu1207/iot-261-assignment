@@ -50,10 +50,12 @@ class FanLink:
     def step(self, desired: bool | None) -> None:
         is_sent = False
         try:
-            if desired is not None:
+            power = self._fan.read_power()
+            # The fan beeps on every command, and the cloud repeats setFan for each reading.
+            if desired is not None and power != desired:
                 self._fan.set_power(desired)
                 is_sent = True
-            power = self._fan.read_power()
+                power = self._fan.read_power()
         except FanError as error:
             if is_sent:
                 LOG.warning("Fan accepted power=%s but its state could not be read back", desired)
