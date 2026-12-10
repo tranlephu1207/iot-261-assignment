@@ -40,7 +40,7 @@ docker compose run --rm mosquitto mosquitto_passwd -c -b /mosquitto/config/passw
 docker compose up -d
 ```
 
-Use the same username and password as `LOCAL_MQTT_USERNAME` / `LOCAL_MQTT_PASSWORD` in `.env`. The broker listens on port 1883 on every interface of the Mac mini, so keep it on the home or lab LAN.
+Use the same username and password as `LOCAL_MQTT_USERNAME` / `LOCAL_MQTT_PASSWORD` in `.env`. The broker listens on port 1883 on `127.0.0.1` only; every module runs on the same machine.
 
 ## Run
 

@@ -8,8 +8,8 @@
   },
   "cloud": {
     "host": "app.coreiot.io",
-    "port": 1883,
-    "tls": false,
+    "port": 8883,
+    "tls": true,
     "token_env": "COREIOT_GATEWAY_TOKEN"
   },
   "topic_prefix": "iot",

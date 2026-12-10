@@ -41,7 +41,7 @@ python -m pip install -r requirements.txt
 python demo_gateway.py
 ```
 
-Nhập access token của thiết bị đã bật **Is gateway** tại lời nhắc. Dùng Gateway dành cho bài thử và chạy một client Gateway tại một thời điểm để kết quả phản ánh đúng chương trình đang thử. Script mặc định dùng cổng 1883 theo ví dụ CoreIOT. Nếu tài khoản có endpoint MQTT TLS, truyền `--tls --host HOST --port PORT` với thông số của server.
+Nhập access token của thiết bị đã bật **Is gateway** tại lời nhắc. Dùng Gateway dành cho bài thử và chạy một client Gateway tại một thời điểm để kết quả phản ánh đúng chương trình đang thử. Script mặc định dùng cổng 1883 theo ví dụ CoreIOT. Thêm `--tls` để dùng MQTT TLS ở cổng 8883 của `app.coreiot.io`.
 
 1. Nhập `32 65 42` (nhiệt độ °C, độ ẩm %RH và PM2.5 µg/m³). Trong `Room-Environment → Latest telemetry`, kiểm tra `temperature=32`, `humidity=65`, `pm25=42` và `simulated=true`. Khi chỉ nhập nhiệt độ, chương trình dùng số đo giả lập mặc định 65 %RH và 25 µg/m³.
 2. Khi script chạy, gửi RPC hai chiều `setFan` với params `{"on":true}` tới `Room-Fan` để thử thủ công. Terminal sẽ in trạng thái quạt và script trả `fan_on=true`.
@@ -70,7 +70,7 @@ cp config.example.json config.json
 python cloud_connector.py --check-config
 ```
 
-Nếu đã có Mosquitto của nhóm, cấu hình `local.host`, `local.port` và thông tin xác thực theo broker đó. Bản mặc định dùng `127.0.0.1:1883`. Khi dùng broker có TLS, bật `tls`, chọn đúng cổng của server và dùng chứng chỉ hệ thống. Ví dụ cấu hình cloud hiện theo cổng MQTT 1883 trong tài liệu CoreIOT, truyền không mã hóa. Nếu CoreIOT cấp MQTT TLS, đổi sang endpoint/cổng được nhà cung cấp xác nhận và bật TLS.
+Nếu đã có Mosquitto của nhóm, cấu hình `local.host`, `local.port` và thông tin xác thực theo broker đó. Bản mặc định dùng `127.0.0.1:1883`. Khi dùng broker có TLS, bật `tls`, chọn đúng cổng của server và dùng chứng chỉ hệ thống. Cấu hình cloud mẫu dùng MQTT TLS ở `app.coreiot.io:8883`.
 
 Nếu chưa có broker, có thể dùng Mosquitto qua Docker. Tạo file `mosquitto.local.conf` bên cạnh README với nội dung sau. Cấu hình này phục vụ bài thử trên loopback của máy.
 
