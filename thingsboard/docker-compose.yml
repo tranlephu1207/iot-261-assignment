@@ -1,0 +1,16 @@
+services:
+  thingsboard:
+    image: thingsboard/tb-postgres:4.2.1.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:9090"
+      - "127.0.0.1:1884:1883"
+    environment:
+      TB_QUEUE_TYPE: in-memory
+    volumes:
+      - tb-data:/data
+      - tb-logs:/var/log/thingsboard
+
+volumes:
+  tb-data:
+  tb-logs:
