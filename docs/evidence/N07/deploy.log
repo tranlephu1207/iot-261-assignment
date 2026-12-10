@@ -1,0 +1,14 @@
+$ docker ps --filter name=thingsboard
+NAMES                       IMAGE                             STATUS         PORTS
+thingsboard-thingsboard-1   thingsboard/tb-postgres:4.2.1.1   Up 9 minutes   127.0.0.1:1884->1883/tcp, 127.0.0.1:8090->9090/tcp
+
+$ python3 provision.py   (second run: everything already exists)
+exists   rule chain: BTL Room Environment
+exists   device profile: BTL Room Environment
+exists   device: Room-Environment
+exists   device: Room-Environment-2
+exists   device: Room-Fan
+exists   device: Room-AI
+exists   gateway: BTL Room Gateway
+exists   dashboard: 4040d6c0-f478-11f1-b77b-4d2c1e0b9ae3
+Gateway token hidden; rerun with --show-token to print it.

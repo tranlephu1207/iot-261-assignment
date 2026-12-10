@@ -126,11 +126,11 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | N04 | AI chạy bằng GPU của thiết bị | 1.0 | Không | — | — |
 | N05 | Ứng dụng mobile riêng | 1.0 | Không | — | — |
 | N06 | Dashboard thiết kế riêng, phát hiện và ghi nhận sự kiện | 1.0 | `[CẦN CHỐT]` | 3.7 | Xem ghi chú |
-| N07 | Tự triển khai ThingsBoard local | 1.0 | Không | — | — |
+| N07 | Tự triển khai ThingsBoard local | 1.0 | Có | 3.7 | Hình 3.14–3.16; `docs/evidence/N07/deploy.log`, `connector.log`, `fan-rpc-bus.log`; `thingsboard/docker-compose.yml`, `thingsboard/provision.py` |
 
 > N06: trang `web_ui` của gateway là giao diện tự viết, hiển thị kết quả phát hiện bất thường và ghi nhật ký sự kiện. Trang này đã được khai cho T10. Nếu muốn khai thêm N06 thì cần hỏi giảng viên xem một trang có được tính cho hai mã không; hiện báo cáo ghi "Không thực hiện" ở mục 3.7.
 
-**Tổng điểm tự đánh giá:** Công nghệ: 8/8 (T06 1,5 + T07 1,0 + T08 1,0 + T09 1,0 + T10 1,0 + T11 1,0 + T12 1,0 + T13 0,5) – Nâng cao: 0/1
+**Tổng điểm tự đánh giá:** Công nghệ: 8/8 (T06 1,5 + T07 1,0 + T08 1,0 + T09 1,0 + T10 1,0 + T11 1,0 + T12 1,0 + T13 0,5) – Nâng cao: 1/1 (N07 1,0)
 
 ## Danh mục từ viết tắt
 
@@ -914,6 +914,51 @@ Hai node alarm đứng trước node Change Originator, nên alarm thuộc về 
 Không thực hiện. Node hiện không nối Wi-Fi, trong khi OTA của CoreIOT cần node có kết nối MQTT trực tiếp. ESP-NOW và Wi-Fi dùng chung một kênh vô tuyến, nên khi node nối router thì Master cũng phải chuyển sang kênh của router. Quy trình dự kiến được ghi ở `CoreIOT-Integrate/OTA.md`.
 
 ## 3.7. Các tính năng nâng cao
+
+### 3.7.1. Tự triển khai ThingsBoard local (N07)
+
+Ngoài CoreIOT, nhóm tự dựng một máy chủ ThingsBoard Community Edition 4.2.1.1 ngay trên máy gateway và cho hệ thống chạy song song với cả hai máy chủ. Mục đích là hệ thống vẫn có dashboard, rule chain và cảnh báo khi mất Internet, và nhóm kiểm chứng được rằng cấu hình đã xuất từ CoreIOT dựng lại được trên một máy chủ khác.
+
+**Triển khai.** File `thingsboard/docker-compose.yml` chạy image `thingsboard/tb-postgres:4.2.1.1` (ThingsBoard kèm PostgreSQL trong một container), dữ liệu nằm trong volume Docker. Hai cổng chỉ mở trên loopback: giao diện web ở `127.0.0.1:8090`, MQTT ở `127.0.0.1:1884` (cổng 1883 đã dành cho Mosquitto nội bộ). Mật khẩu mặc định của tài khoản tenant và sysadmin được đổi sang giá trị ngẫu nhiên, lưu trong `thingsboard/.env` không đưa lên git.
+
+**Dựng lại cấu hình.** Script `thingsboard/provision.py` gọi REST API của ThingsBoard để tạo lại đúng những gì đang có trên CoreIOT, từ chính các file đã xuất:
+
+| Đối tượng | Nguồn | Ghi chú |
+|---|---|---|
+| Rule chain `BTL Room Environment` | `CoreIOT-Integrate/room_environment_rule_chain.json` | 11 node, không sửa node nào |
+| Device profile `BTL Room Environment` | tạo mới | Default rule chain trỏ vào chain trên |
+| `Room-Environment`, `Room-Environment-2`, `Room-Fan`, `Room-AI` | tên trong `config.example.json` | Chỉ `Room-Environment` dùng profile riêng |
+| Gateway `BTL Room Gateway` | tạo mới | Bật cờ Is gateway |
+| Dashboard `BTL Room Monitor` | `CoreIOT-Integrate/dashboard_room_monitor.json` | Không sửa widget nào |
+
+Script chạy lại được nhiều lần: đối tượng đã có thì bỏ qua (`docs/evidence/N07/deploy.log`). Khi import rule chain, trường `version` trong file xuất phải thay bằng số phiên bản của chain vừa tạo, nếu không máy chủ trả lỗi 409.
+
+**Kết nối.** Không sửa mã `cloud_connector.py`. Một tiến trình thứ hai của nó chạy với `CoreIOT-Integrate/config.thingsboard-local.json` (host `127.0.0.1`, cổng 1884, hàng đợi SQLite riêng), song song với tiến trình đang gửi lên CoreIOT. Hai tiến trình cùng đọc một bus MQTT nội bộ, nên mỗi số đo lên cả hai máy chủ. Lệnh quạt từ máy chủ nào thì tiến trình của máy chủ đó trả lời, vì mỗi lệnh mang `request_id` riêng.
+
+![Hình 3.14](../evidence/N07/devices-local.png)
+
+**Hình 3.14. Danh sách thiết bị trên ThingsBoard local** (10/12/2026): gateway và bốn thiết bị con đều Active; các thiết bị Inactive bên dưới là dữ liệu mẫu có sẵn của ThingsBoard.
+
+![Hình 3.15](../evidence/N07/dashboard-local.png)
+
+**Hình 3.15. Dashboard `BTL Room Monitor` chạy trên ThingsBoard local** với số đo thật từ Node 1 và Node 2. Góc dưới phải ghi phiên bản ThingsBoard 4.2.1.1; dòng "COREIOT" ở tiêu đề là chữ trong widget của dashboard đã xuất. Đỉnh 32 °C lúc 16:01 là mẫu thử ở dưới.
+
+![Hình 3.16](../evidence/N07/rulechain-local.png)
+
+**Hình 3.16. Rule chain `BTL Room Environment` sau khi import vào ThingsBoard local.**
+
+**Thử vòng tự động.** Lúc 16:01:58 ngày 10/12/2026, một mẫu 32 °C được gửi thẳng vào thiết bị `Room-Environment` của ThingsBoard local (không qua bus, nên CoreIOT không nhận mẫu này). Rule chain local tạo alarm `ROOM_OVERHEAT` mức Critical sau 0,1 giây và gửi lệnh bật quạt; quạt Xiaomi thật xác nhận bật sau 1,0 giây. Mẫu thật kế tiếp (28,8 °C) xóa alarm sau 1,8 giây và quạt tắt. Trích từ bus (`docs/evidence/N07/fan-rpc-bus.log`):
+
+```text
+16:01:58.801 iot/fan-01/rpc/request  {"method":"setFan","params":{"on":true}, ...}
+16:01:59.828 iot/fan-01/rpc/response {"data":{"success":true,"fan_on":true}}
+16:02:00.430 iot/fan-01/rpc/request  {"method":"setFan","params":{"on":false}, ...}
+16:02:01.244 iot/fan-01/rpc/response {"data":{"success":true,"fan_on":false}}
+```
+
+**Giới hạn.** Khi nhiệt độ thật vượt ngưỡng, cả CoreIOT lẫn ThingsBoard local đều gửi lệnh quạt, nên quạt nhận hai lệnh giống nhau; lệnh thứ hai không đổi trạng thái. Notification rule `Room overheat` chưa được dựng trên bản local. Log của tiến trình thứ hai vẫn ghi chữ "CoreIOT" vì dùng chung mã.
+
+### 3.7.2. Các tính năng nâng cao khác
 
 Không thực hiện. `[CẦN CHỐT]` xem ghi chú N06 ở Bảng B.
 

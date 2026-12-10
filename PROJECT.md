@@ -314,7 +314,7 @@ Trạng thái tính đến 02/12/2026. Chưa mã nào có minh chứng trong rep
 | T02 | Cảm biến Modbus RS485 | 1,0 | Cảm biến RS485 và bộ chuyển đổi; repo chưa có mã Modbus |
 | T03 | Cảm biến kết nối BLE | 1,5 | Thiết bị BLE (ví dụ đai nhịp tim, mục 13); repo chưa có mã BLE. Quạt Xiaomi dùng Wi-Fi (miIO), không phải BLE |
 | T01 | Cảm biến I2C trên Tasmota | 0,5 | Không áp dụng: DHT20 dùng I2C nhưng firmware là Arduino, không phải Tasmota |
-| N07 | Tự triển khai ThingsBoard trên máy local | 1,0 (nâng cao) | Docker |
+| N07 | Tự triển khai ThingsBoard trên máy local | 1,0 (nâng cao) | **Đã làm 10/12/2026**: `thingsboard/` (Docker, `provision.py`), connector thứ hai chạy với `CoreIOT-Integrate/config.thingsboard-local.json`; minh chứng ở `docs/evidence/N07/` |
 | N05 | Ứng dụng mobile riêng | 1,0 (nâng cao) | React Native |
 
 **Rủi ro:** T06, T08, T11, T12, T07, T13, T10, T09 cho 8,0 điểm, đủ mức tối đa mà không cần T15; T15 (2,0) là dự phòng. Mỗi mã vẫn cần minh chứng mới được tính. T07 còn phải chạy được trên mạch thật và giảng viên phải chấp nhận webserver đặt trên Master. T15 phụ thuộc tiêu chí của giảng viên. Phương án dự phòng ít rủi ro nhất là T09 (+1,0); T14 (+2,0) rủi ro kỹ thuật cao nhất.
