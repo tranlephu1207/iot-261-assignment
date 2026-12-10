@@ -74,7 +74,7 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | Hạng mục | Đường dẫn / Thông tin |
 |---|---|
 | Kho mã nguồn GitHub | https://github.com/tranlephu1207/iot-261-assignment |
-| Video demo | `docs/evidence/video-demo.mp4` trong repo (3 phút 55 giây); `[ĐIỀN]` link nếu tải lên YouTube hoặc Drive |
+| Video demo | `docs/evidence/video-demo.mp4` trong repo (4 phút 28 giây); `[ĐIỀN]` link nếu tải lên YouTube hoặc Drive |
 | Dashboard CoreIOT (public link, nếu có) | `[ĐIỀN]` (dashboard `BTL Room Monitor`; phải bật chia sẻ công khai trên CoreIOT mới có link) |
 | Ngày nộp | `[ĐIỀN]` |
 
@@ -126,7 +126,7 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | N04 | AI chạy bằng GPU của thiết bị | 1.0 | Không | — | — |
 | N05 | Ứng dụng mobile riêng | 1.0 | Không | — | — |
 | N06 | Dashboard thiết kế riêng, phát hiện và ghi nhận sự kiện | 1.0 | `[CẦN CHỐT]` | 3.7 | Xem ghi chú |
-| N07 | Tự triển khai ThingsBoard local | 1.0 | Có | 3.7 | Hình 3.14–3.16; `docs/evidence/N07/deploy.log`, `connector.log`, `fan-rpc-bus.log`; `thingsboard/docker-compose.yml`, `thingsboard/provision.py` |
+| N07 | Tự triển khai ThingsBoard local | 1.0 | Có | 3.7 | Hình 3.14–3.16; video demo 03:55; `docs/evidence/N07/deploy.log`, `connector.log`, `fan-rpc-bus.log`; `thingsboard/docker-compose.yml`, `thingsboard/provision.py` |
 
 > N06: trang `web_ui` của gateway là giao diện tự viết, hiển thị kết quả phát hiện bất thường và ghi nhật ký sự kiện. Trang này đã được khai cho T10. Nếu muốn khai thêm N06 thì cần hỏi giảng viên xem một trang có được tính cho hai mã không; hiện báo cáo ghi "Không thực hiện" ở mục 3.7.
 
@@ -955,6 +955,8 @@ Script chạy lại được nhiều lần: đối tượng đã có thì bỏ q
 16:02:00.430 iot/fan-01/rpc/request  {"method":"setFan","params":{"on":false}, ...}
 16:02:01.244 iot/fan-01/rpc/response {"data":{"success":true,"fan_on":false}}
 ```
+
+Video demo có đoạn N07 từ 03:55: log triển khai, danh sách thiết bị, rule chain, và từ 04:16 là dashboard local lúc gửi một mẫu thử 32 °C thứ hai (16:18:23), alarm được tạo rồi xóa và quạt bật rồi tắt.
 
 **Giới hạn.** Khi nhiệt độ thật vượt ngưỡng, cả CoreIOT lẫn ThingsBoard local đều gửi lệnh quạt, nên quạt nhận hai lệnh giống nhau; lệnh thứ hai không đổi trạng thái. Notification rule `Room overheat` chưa được dựng trên bản local. Log của tiến trình thứ hai vẫn ghi chữ "CoreIOT" vì dùng chung mã.
 
