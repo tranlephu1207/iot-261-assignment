@@ -110,7 +110,7 @@ Giới hạn đã biết của firmware Master: chỉ định tuyến `NODE1` v�
 
 ### 5.2 Broker
 
-Mosquitto chạy trên Mac mini (`gateway/docker-compose.yml`), cổng 1883, chỉ dùng trong mạng nội bộ. Bật xác thực username/password.
+Mosquitto chạy trên Mac mini (`gateway/docker-compose.yml`), cổng 1883 chỉ nghe trên `127.0.0.1`. Bật xác thực username/password.
 
 ### 5.3 `serial-bridge` (T08, `gateway/serial_bridge/`)
 
@@ -233,7 +233,7 @@ Bảng chi tiết và cách chạy nằm ở `gateway/README.md` và mục 4 c�
 
 ## 7. Tích hợp CoreIOT
 
-CoreIOT dựa trên ThingsBoard, nên các topic dưới đây theo Gateway MQTT API của ThingsBoard. Máy chủ MQTT đang dùng: `app.coreiot.io`, cổng 1883, không mã hóa. **[CẦN XÁC NHẬN]** CoreIOT có endpoint MQTT TLS hay không.
+CoreIOT dựa trên ThingsBoard, nên các topic dưới đây theo Gateway MQTT API của ThingsBoard. Máy chủ MQTT đang dùng: `app.coreiot.io`, cổng 8883, TLS (chứng chỉ Let's Encrypt, đã dùng từ 10/12/2026). ESP-NOW giữa node và Master được mã hóa bằng PMK/LMK trong `Things/shared/espnow_keys.h` (không commit).
 
 **Thiết bị trên CoreIOT:**
 
@@ -397,7 +397,7 @@ Ví dụ module nhịp tim sau này: một node ESP32-S3 đọc đai Garmin qua 
 
 - [ ] Có bổ sung cảm biến CO₂ và ánh sáng không (hiện chỉ có DHT20).
 - [x] Model quạt Xiaomi: Mi Smart Standing Fan 2 Lite (`dmaker.fan.1c`), điều khiển bằng `python-miio`.
-- [ ] CoreIOT có endpoint MQTT TLS không; tài liệu OTA của môn học.
+- [ ] Tài liệu OTA của môn học.
 - [x] Tên thiết bị trên CoreIOT cho Node 2: `Room-Environment-2`.
 - [ ] Nhóm có định làm T02 (Modbus RS485) và T03 (BLE) không; repo chưa có mã cho cả hai.
 - [ ] Đề tài là "phòng ngủ" (file này) hay "phòng học" (`CoreIOT-Integrate/README.md`); thống nhất một tên.

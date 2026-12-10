@@ -228,7 +228,7 @@ Ngoài phạm vi:
 - Chưa có chế độ Auto/Manual: lệnh bật/tắt bằng tay bị luật tự động ghi đè ở số đo kế tiếp khi nhiệt độ nằm ngoài khoảng 29–30 °C.
 - Không có OTA, Modbus, BLE.
 - Node chạy bằng nguồn USB; chưa xét pin và tiết kiệm năng lượng.
-- Kết nối MQTT tới CoreIOT dùng cổng 1883, không mã hóa. Trang web của gateway không có đăng nhập và mặc định chỉ mở trên chính máy gateway.
+- Trang web của gateway không có đăng nhập và mặc định chỉ mở trên chính máy gateway. Broker MQTT nội bộ không dùng TLS vì chỉ nghe trên `127.0.0.1`.
 - Đây là hệ thống tiện nghi sinh hoạt, không phải thiết bị y tế.
 
 ## 1.6. Cấu trúc báo cáo
@@ -249,7 +249,7 @@ Nhóm chọn **mô hình kết nối qua IoT Gateway**. Lý do: các node dùng 
                 │ Dashboard · RuleChain · Cảnh báo     │
                 └───────▲──────────────┬───────────────┘
    v1/gateway/telemetry │              │ v1/gateway/rpc
-        (MQTT, 1883)    │              │ (MQTT, 1883)
+     (MQTT TLS, 8883)   │              │ (MQTT TLS, 8883)
 ┌───────────────────────┴──────────────▼────────────────┐
 │ Gateway trên máy Mac (mỗi module một tiến trình)     │
 │                                                       │
@@ -356,7 +356,7 @@ Gói tin là một cấu trúc cố định 22 byte dùng cho cả bốn loại 
 
 **Giữa Master và gateway:** USB Serial 115200 baud, mỗi bản tin một dòng văn bản. Chọn văn bản thay vì nhị phân để đọc được bằng Serial Monitor khi gỡ lỗi.
 
-**Giữa các module của gateway:** MQTT [7] qua broker Mosquitto [8] trên chính máy gateway, cổng 1883, có username và mật khẩu. Topic theo mẫu `iot/<thiết bị>/<loại>`, QoS 1, không retain. Payload là JSON phẳng.
+**Giữa các module của gateway:** MQTT [7] qua broker Mosquitto [8] trên chính máy gateway, cổng 1883 chỉ nghe trên `127.0.0.1`, có username và mật khẩu. Topic theo mẫu `iot/<thiết bị>/<loại>`, QoS 1, không retain. Payload là JSON phẳng.
 
 | Topic | Bên gửi | Bên nhận | Ví dụ payload |
 |---|---|---|---|
@@ -369,7 +369,7 @@ Gói tin là một cấu trúc cố định 22 byte dùng cho cả bốn loại 
 | `iot/env-01/cmd` | fan-adapter | serial-bridge | `{"command":"LED_ON"}` |
 | `sys/<module>/status` (retain, có Last Will) | mọi module | web-ui | `{"ts":1795000000000,"status":"online"}` |
 
-**Giữa gateway và CoreIOT:** MQTT tới `app.coreiot.io:1883`, dùng Gateway MQTT API của ThingsBoard [9], xác thực bằng access token của thiết bị gateway.
+**Giữa gateway và CoreIOT:** MQTT qua TLS tới `app.coreiot.io:8883`, dùng Gateway MQTT API của ThingsBoard [9], xác thực bằng access token của thiết bị gateway. Chứng chỉ của máy chủ được kiểm tra bằng kho chứng chỉ của hệ điều hành.
 
 | Topic | Chiều | Mục đích |
 |---|---|---|
@@ -529,7 +529,9 @@ Hạn chế: không có đăng nhập ngoài mật khẩu Wi-Fi; tối đa 4 má
 
 ## 3.3. Truyền thông giữa các thiết bị (T06)
 
-**Ghép cặp.** Không có bước ghép động. Master thêm hai node làm peer bằng địa chỉ MAC khai sẵn; mỗi node thêm Master làm peer. Peer dùng `channel = 0` (kênh hiện tại của radio) và không mã hóa.
+**Ghép cặp.** Không có bước ghép động. Master thêm hai node làm peer bằng địa chỉ MAC khai sẵn; mỗi node thêm Master làm peer. Peer dùng `channel = 0` (kênh hiện tại của radio).
+
+**Mã hóa.** Cả ba mạch đặt chung một khóa chính (PMK) bằng `esp_now_set_pmk` và khai peer với `encrypt = true` cùng một khóa cục bộ (LMK); ESP-NOW khi đó mã hóa gói bằng CCMP. Hai khóa 16 byte nằm trong `Things/shared/espnow_keys.h`, file này không đưa lên git. Hàm nhận còn bỏ mọi gói có địa chỉ MAC nguồn không phải peer đã khai, vì ESP-NOW vẫn giao gói không mã hóa từ thiết bị lạ cho ứng dụng. Thử ngày 10/12/2026: khi chỉ Master chạy bản mã hóa còn hai node chạy bản cũ, Master không nhận được số đo hay PONG nào (`docs/evidence/bao-mat/espnow-master-ma-hoa-node-chua-ma-hoa.log`); sau khi nạp cả ba mạch, số đo, PONG và lệnh LED chạy lại bình thường (`docs/evidence/bao-mat/espnow-ca-ba-mach-ma-hoa.log`).
 
 **Cấu trúc gói tin.** Mọi bản tin dùng chung một cấu trúc 22 byte:
 
@@ -1047,7 +1049,7 @@ Trạng thái ngày 03/12/2026. "Hoàn thành" ở đây nghĩa là có mã và 
 - Luật chỉ chạy trên CoreIOT: mất Internet thì quạt không tự bật/tắt, dù giám sát và điều khiển tay tại chỗ vẫn chạy.
 - Alarm xét từng mẫu, chưa có điều kiện "quá ngưỡng liên tục N giây"; mất dữ liệu không sinh cảnh báo.
 - Mô hình AI chỉ bắt bước nhảy đột ngột, và mới được đánh giá trên dữ liệu mô phỏng có bất thường rất lộ.
-- Bảo mật: MQTT tới CoreIOT không mã hóa; ESP-NOW không mã hóa; trang web trên Master chỉ được bảo vệ bằng mật khẩu Wi-Fi; trang gateway không có đăng nhập.
+- Bảo mật: trang web trên Master chỉ được bảo vệ bằng mật khẩu Wi-Fi và dùng HTTP thường; trang gateway không có đăng nhập; ba mạch dùng chung một khóa ESP-NOW nằm trong firmware, nên lộ một mạch là lộ khóa của cả ba.
 - Quy mô thử nghiệm: một phòng, thời gian ngắn, `[ĐIỀN]` sau khi đo.
 
 ## 5.3. Hướng mở rộng
@@ -1060,7 +1062,7 @@ Trạng thái ngày 03/12/2026. "Hoàn thành" ở đây nghĩa là có mã và 
 - Thêm node đọc đai nhịp tim qua BLE (T03) dưới dạng một module mới, không sửa module cũ.
 - Điều khiển mức gió của quạt; thêm adapter cho máy lọc không khí và máy lạnh.
 - Cảnh báo mất cảm biến khi không có số đo quá 2 phút.
-- Dùng MQTT TLS nếu CoreIOT có endpoint; bật mã hóa ESP-NOW.
+- Dùng khóa ESP-NOW riêng cho từng node và thêm số thứ tự gói để chống phát lại ở tầng ứng dụng.
 
 ---
 
@@ -1127,6 +1129,7 @@ Tài khoản CoreIOT tại https://app.coreiot.io.
 1. Nạp `Things/GetMacAdd` lên từng mạch để đọc địa chỉ MAC.
 2. Ghi MAC của hai node vào `Things/Master/include/global.h` (`node1Mac`, `node2Mac`); ghi MAC của Master vào `masterMac` trong `src/global.cpp` của `Node_1` và `Node_2`.
 3. Chép `Things/Master/include/web_config.example.h` thành `web_config.h`, đặt tên Wi-Fi và mật khẩu ít nhất 8 ký tự. File này không đưa lên git.
+4. Chép `Things/shared/espnow_keys.example.h` thành `espnow_keys.h` và thay hai khóa 16 byte (ví dụ lấy từ `openssl rand -hex 16`). Ba mạch phải nạp cùng một file khóa. File này không đưa lên git.
 
 **Gateway.**
 
@@ -1172,7 +1175,7 @@ Trong `config.json`, khai các thiết bị:
 }
 ```
 
-Đặt token trong `CoreIOT-Integrate/.env` dạng `export COREIOT_GATEWAY_TOKEN=...`. Các file `.env`, `config.json`, `web_config.h` đều nằm trong `.gitignore`; repo chỉ chứa file mẫu.
+Đặt token trong `CoreIOT-Integrate/.env` dạng `export COREIOT_GATEWAY_TOKEN=...`. Các file `.env`, `config.json`, `web_config.h`, `espnow_keys.h` đều nằm trong `.gitignore`; repo chỉ chứa file mẫu.
 
 ## 6.4. Biên dịch, nạp và vận hành
 

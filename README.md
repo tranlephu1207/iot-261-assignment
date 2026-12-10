@@ -26,7 +26,7 @@ Node_1 / Node_2 ─ESP-NOW─> Master ─USB─> serial_bridge ─┐
 
 Cần Python 3.10 trở lên, Docker (cho Mosquitto) và PlatformIO.
 
-1. Nạp firmware: trong từng thư mục `Things/Node_1`, `Things/Node_2`, `Things/Master`, chạy `pio run -t upload`. Với Master, trước đó chép `include/web_config.example.h` thành `include/web_config.h` và đặt mật khẩu Wi-Fi.
+1. Nạp firmware: trong từng thư mục `Things/Node_1`, `Things/Node_2`, `Things/Master`, chạy `pio run -t upload`. Với Master, trước đó chép `include/web_config.example.h` thành `include/web_config.h` và đặt mật khẩu Wi-Fi. Trước khi nạp cả ba mạch, chép `Things/shared/espnow_keys.example.h` thành `Things/shared/espnow_keys.h` và thay hai khóa ESP-NOW; ba mạch phải dùng cùng một file.
 2. Cài gateway:
 
    ```sh
