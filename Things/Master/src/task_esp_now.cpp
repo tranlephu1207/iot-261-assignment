@@ -1,5 +1,6 @@
 #include "task_esp_now.h"
 #include "global.h"
+#include "espnow_keys.h"
 #include <WiFi.h>
 #include <esp_now.h>
 
@@ -16,7 +17,6 @@ void onDataSent(const uint8_t *macAddr, esp_now_send_status_t status)
 
 void onDataReceived(const uint8_t *macAddr, const uint8_t *incomingData, int length)
 {
-    (void)macAddr;
     if (length != sizeof(EspNowMessage))
     {
         Serial.printf("onDataReceived: wrong data length %d\n", length);
@@ -27,6 +27,11 @@ void onDataReceived(const uint8_t *macAddr, const uint8_t *incomingData, int len
     memcpy(&msg, incomingData, sizeof(msg));
 
     if (!isSupportDevice(msg.deviceID))
+    {
+        return;
+    }
+
+    if (memcmp(macAddr, getDeviceMAC(msg.deviceID), 6) != 0)
     {
         return;
     }
@@ -63,7 +68,8 @@ bool addPeer(const uint8_t *macAddress)
     esp_now_peer_info_t peer = {};
     memcpy(peer.peer_addr, macAddress, 6);
     peer.channel = 0;
-    peer.encrypt = false;
+    peer.encrypt = true;
+    memcpy(peer.lmk, ESPNOW_LMK, ESP_NOW_KEY_LEN);
     
     return (esp_now_add_peer(&peer) == ESP_OK);
 }
@@ -75,6 +81,11 @@ bool initESPNow()
 
     esp_now_deinit();
     if (esp_now_init() != ESP_OK)
+    {
+        return false;
+    }
+
+    if (esp_now_set_pmk(ESPNOW_PMK) != ESP_OK)
     {
         return false;
     }

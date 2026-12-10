@@ -11,7 +11,7 @@ Independent PlatformIO firmware project for the YoloUNO ESP-NOW coordinator.
 
 ## Current implementation
 
-- ESP-NOW peers: Node_1 and Node_2.
+- ESP-NOW peers: Node_1 and Node_2, encrypted. Copy `../shared/espnow_keys.example.h` to `../shared/espnow_keys.h` and replace both 16-byte keys before building; all three boards must be flashed with the same file, which is ignored by git. Packets from any other MAC address are dropped.
 - PING command: bare `PING`, `NODE1 PING`, or `NODE2 PING`.
 - LED commands: bare broadcast `LED_ON`, `LED_OFF`, `NEO_ON`, or `NEO_OFF`; or `NODE1` / `NODE2` followed by the action.
 - RGB command: `ALL RGB R G B`, `NODE1 RGB R G B`, or `NODE2 RGB R G B`.

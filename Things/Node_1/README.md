@@ -13,6 +13,7 @@ Independent PlatformIO firmware project for the first YoloUNO slave node.
 - DHT20 reads run in the `task_read_dht20` FreeRTOS task.
 - Latest DHT20 data is shared with `task_publish_telemetry` through `latestReading` and a mutex.
 - Publishes telemetry every 2 seconds.
+- ESP-NOW is encrypted with the keys in `../shared/espnow_keys.h` (copy `espnow_keys.example.h`; same file on all three boards).
 
 ## Sensor implementation
 
