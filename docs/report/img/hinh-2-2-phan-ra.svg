@@ -45,7 +45,7 @@
     <rect class="leaf" x="416" y="170" width="170" height="70" rx="4"/>
     <text class="t" x="501" y="195">Dòng Serial thành</text><text class="t" x="501" y="212">bản tin JSON</text><text class="t f" x="501" y="230">F05</text>
     <rect class="leaf" x="416" y="260" width="170" height="70" rx="4"/>
-    <text class="t" x="501" y="285">Phát hiện</text><text class="t" x="501" y="302">bất thường</text><text class="t f" x="501" y="320">F08</text>
+    <text class="t" x="501" y="285">Phát hiện</text><text class="t" x="501" y="302">bất thường</text><text class="t f" x="501" y="320">F08, F13</text>
     <rect class="leaf" x="416" y="350" width="170" height="70" rx="4"/>
     <text class="t" x="501" y="375">Luật bật/tắt quạt,</text><text class="t" x="501" y="392">vùng trễ 29–30 °C</text><text class="t f" x="501" y="410">F10</text>
   </g>

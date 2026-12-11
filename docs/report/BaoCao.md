@@ -1,49 +1,33 @@
-# Báo cáo Bài tập lớn IoT HK261 (bản nháp theo mẫu)
+# Báo cáo Bài tập lớn IoT HK261
 
-Bản nháp này đi theo đúng thứ tự mục của `BaoCaoMau_BaiTapLon_IoT.docx`. Viết và sửa ở đây, khi xong thì chép từng mục sang file Word.
+File này là nguồn của `BaoCao_BaiTapLon_IoT.docx`. Sau khi sửa, chạy `python3 docs/report/build_docx.py <đường dẫn BaoCaoMau_BaiTapLon_IoT.docx>` để tạo lại file Word. Phần đứng trước dấu `---` đầu tiên không vào file Word.
 
-Ba loại đánh dấu cần xử lý trước khi nộp:
+## Việc còn mở (10/12/2026)
 
-| Đánh dấu | Nghĩa | Ai làm |
-|---|---|---|
-| `[ĐIỀN]` | Thông tin chỉ nhóm biết (họ tên, MSSV, lớp, link video, ngày nộp) | Nhóm |
-| `[MINH CHỨNG]` | Cần ảnh, log hoặc video; kèm tên file đề xuất trong `docs/evidence/` | Nhóm, phần lớn phải cắm mạch thật |
-| `[CẦN CHỐT]` | Nội dung phụ thuộc một quyết định chưa có (tên đề tài, tiêu chí T15, ngưỡng mục tiêu) | Nhóm hoặc hỏi giảng viên |
+Nhóm cần điền, tìm `[ĐIỀN]` trong file:
 
-## Bảng theo dõi tiến độ
+- Trang bìa: lớp, nhóm.
+- Thông tin nộp bài: link video nếu tải lên YouTube hoặc Drive, link dashboard public, ngày nộp.
+- Bảng phân công: tỉ lệ đóng góp của ba người, tổng 100 %. Phần việc trong bảng suy ra từ tác giả commit, nhóm cần xác nhận.
+- Mục 4.1: mô tả phòng thử, khoảng cách từ node đến Master, router.
+- Phụ lục A: phạm vi dùng công cụ AI.
 
-Trạng thái ngày 03/12/2026. Cập nhật cột cuối khi làm xong.
+Đã chốt ngày 11/12/2026: T15 và N06 khai "Không".
 
-| Mục | Nội dung chữ | Còn thiếu | Xong |
-|---|---|---|---|
-| Trang bìa, thông tin nộp bài | Khung | Tên đề tài, lớp, nhóm, thành viên, link video, ngày nộp | ☐ |
-| Bảng phân công | Đề xuất theo lịch sử commit | Nhóm xác nhận, điền tỉ lệ | ☐ |
-| Bảng tự đánh giá | Đã điền | Link minh chứng cho cả 8 mã | ☐ |
-| Từ viết tắt | Đã viết | — | ☐ |
-| Chương 1 | Đã viết | Số liệu thống kê có trích dẫn cho 1.1; chốt ngưỡng ở 1.3 | ☐ |
-| Chương 2 | Đã viết | Vẽ lại Hình 2.1, 2.2 thành ảnh | ☐ |
-| 3.1 Phần cứng | Đã viết | Ảnh chụp mạch thật | ☐ |
-| 3.2 Firmware, 3.2.2 Webserver (T07) | Đã viết | Nạp Master, chụp trang web, video bật LED | ☐ |
-| 3.3 ESP-NOW (T06) | Đã viết, có log Master với node thật | Log Serial phía Node 1 | ☐ |
-| 3.4 Gateway (T08, T10) | Đã viết, có ảnh trang gateway với node thật | Log gateway, video lệnh xuống quạt | ☐ |
-| 3.5 AI (T09) | Đã viết với số liệu node thật | Ảnh `Room-AI` trên CoreIOT, bất thường tự tạo cho Node 1 | ☐ |
-| 3.6 CoreIOT (T11, T12, T13) | Đã viết | Ảnh dashboard, rule chain, alarm, thông báo | ☐ |
-| Chương 4 | Kịch bản và cách đo | Toàn bộ số đo | ☐ |
-| Chương 5 | Đã viết | Cập nhật sau khi đo | ☐ |
-| Chương 6 | Đã viết | Đối chiếu lại với `README.md` ở gốc repo (đã tạo 03/12/2026) | ☐ |
-| Tài liệu tham khảo | 12 tài liệu | Mở từng đường dẫn, ghi ngày truy cập | ☐ |
-| Phụ lục | Khung | Khai báo phạm vi dùng AI | ☐ |
+Chưa có trong báo cáo, cần thông tin từ nhóm:
 
-Minh chứng đã có trong `docs/evidence/` (03/12/2026): T10 ảnh trang gateway; T08 ảnh và GIF bật/tắt quạt thật từ dashboard; đo độ trễ 20 lệnh quạt (Bảng 4.1 dòng 4, 5, Hình 4.2); `T07/pio-build-master.log`; Hình 2.1, 2.2; T12 sơ đồ RuleChain; T13 alarm, cấu hình rule, hộp thư thông báo (từ số đo giả ngày 02/12); T08 danh sách thiết bị; T11 ảnh dashboard với số đo cũ 17 giờ (`T11/hinh-3-10-dashboard-so-cu.jpg`, chỉ để tham khảo bố cục, cần chụp lại khi có số đo); `kiem-thu/pytest.log`. Ảnh chụp CoreIOT rộng 934 px; nếu in ra bị mờ thì chụp lại ở độ phân giải cao hơn.
+- T11: đề ghi "sử dụng template". Mục 3.6.1 chưa nói dashboard bắt đầu từ template nào của CoreIOT hay dựng từ đầu bằng widget có sẵn.
+- T07: webserver chạy trên Master, không phải trên node cảm biến; chưa hỏi giảng viên.
+- Mục 1.1: mẫu yêu cầu số liệu minh chứng; hiện chỉ có kết luận định tính từ [1].
+- Tên đề tài dùng "phòng ngủ"; `CoreIOT-Integrate/README.md` còn ghi "phòng học".
 
-Bổ sung tối 03/12/2026 với ba mạch thật: `T06/master-serial-espnow.log`; `T09/train-report.log`; `T10/hinh-3-7-trang-gateway.png` (giao diện tiếng Anh, số đo node thật; ảnh cũ tiếng Việt giữ ở `T10/hinh-3-7-trang-gateway-ban-cu-tieng-viet.png`); `T09/hinh-3-9-bat-thuong-gateway.png`; `T10/video-trang-gateway-bam-nut-quat.mp4`; `T08/gateway-modules.log`; `T09/ai-engine.log`; `do-dac/mat-mang-coreiot.log`.
+Chưa đo: G3 (độ trễ node → gateway), mất số đo theo khoảng cách và qua tường (Bảng 4.1 dòng 11), chạy qua đêm, K6, K7; G5 mới có 2 lần đo.
 
-Hai vấn đề lộ ra khi chạy với node thật (03/12/2026), đã sửa trong ngày:
+Video demo dài 4 phút 28 giây, chưa có đoạn T04 và T05.
 
-- Khi phòng dưới 29 °C, RuleChain gửi `setFan off` ở mỗi số đo, nên lệnh bật tay trên trang gateway bị thay thế gần như ngay. Đã sửa: lệnh quạt chỉ phát khi alarm `ROOM_OVERHEAT` được tạo hoặc được xóa (mục 3.6.2). Clip T10 quay sau khi sửa.
-- `cloud_connector` gửi lên CoreIOT từng số đo một, khoảng 80 số đo mỗi phút, xấp xỉ tốc độ số đo đi vào. Sau lần mất mạng 16 phút (21:17–21:33), hàng đợi giữ khoảng 3.000 số đo và không vơi đi, nên CoreIOT trễ khoảng 25 phút. Đã sửa: gửi gộp tối đa 50 số đo mỗi bản tin; hàng đợi 3.181 số đo gửi hết trong khoảng 30 giây sau khi khởi động lại.
+Ảnh yếu: Hình 3.6 chỉ 526×369; Hình 3.11 cắt mất hai node cuối; Hình 3.10a dùng số đo cũ 17 giờ.
 
-Việc ngoài báo cáo nhưng chặn việc nộp: ghép các clip thành video demo 5–10 phút và ghi mốc thời gian vào Bảng A.
+Trước khi nộp: repo GitHub phải public hoặc đã mời giảng viên, và nhánh `master` phải chứa bài làm.
 
 ---
 
@@ -54,8 +38,6 @@ Việc ngoài báo cáo nhưng chặn việc nộp: ghép các clip thành video
 BÁO CÁO BÀI TẬP LỚN · MÔN HỌC: INTERNET OF THINGS (IoT)
 
 ĐỀ TÀI: **HỆ THỐNG ĐIỀU KHIỂN QUẠT PHÒNG NGỦ THÔNG MINH**
-
-> `PROJECT.md` gọi là "phòng ngủ", `CoreIOT-Integrate/README.md` gọi là "phòng học". Báo cáo này dùng "phòng ngủ"; nếu nhóm chọn "phòng học" thì phải sửa mục 1.1 và 1.2.
 
 Giảng viên hướng dẫn: TS. Lê Trọng Nhân
 
@@ -78,17 +60,13 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | Dashboard CoreIOT (public link, nếu có) | `[ĐIỀN]` (dashboard `BTL Room Monitor`; phải bật chia sẻ công khai trên CoreIOT mới có link) |
 | Ngày nộp | `[ĐIỀN]` |
 
-> Kiểm tra repo để ở chế độ public hoặc đã mời giảng viên trước khi nộp.
-
 ## Bảng phân công công việc
-
-Đề xuất dưới đây suy ra từ lịch sử commit (ba tác giả), không phải thông tin nhóm cung cấp. Nhóm sửa lại cho đúng thực tế; tổng đóng góp phải bằng 100 %.
 
 | STT | Họ và tên | MSSV | Công việc phụ trách | Đóng góp |
 |---|---|---|---|---|
 | 1 | Đàm Quang Phục | 2570483 | Firmware hai node và Master, giao tiếp ESP-NOW (T06), công cụ Serial `Things/Gateway` | `[ĐIỀN]` % |
 | 2 | Trần Hữu Lý | 2370502 | `cloud_connector` nối bus nội bộ với CoreIOT (T08), RuleChain (T12) | `[ĐIỀN]` % |
-| 3 | Trần Lê Phú | 2470307 | Gateway: `serial_bridge`, `xiaomi_fan`, `web_ui` (T08, T10); AI (T09); webserver trên Master (T07); dashboard (T11); cảnh báo (T13) | `[ĐIỀN]` % |
+| 3 | Trần Lê Phú | 2470307 | Gateway: `serial_bridge`, `xiaomi_fan`, `web_ui` (T08, T10); AI (T09); webserver trên Master (T07); dashboard (T11); cảnh báo (T13); TinyML trên Node 1 và công cụ huấn luyện (T04, T05); ThingsBoard local (N07) | `[ĐIỀN]` % |
 
 ## Bảng tự đánh giá các yếu tố công nghệ
 
@@ -110,11 +88,7 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | T12 | RuleChain | 1.0 | Có | 3.6.2 | Hình 3.11; video demo 02:36; `CoreIOT-Integrate/room_environment_rule_chain.json` |
 | T13 | Cảnh báo notification khi vượt ngưỡng | 0.5 | Có | 3.6.2 | Hình 3.12, 3.13; video demo 03:38 |
 | T14 | Cập nhật firmware OTA | 2.0 | Không | 3.6.3 | — |
-| T15 | IoT Gateway trên CoreIOT đồng bộ với Gateway local | 2.0 | `[CẦN CHỐT]` | 3.4 | Xem ghi chú |
-
-> T15: `cloud_connector` đã dùng Gateway MQTT API (đăng ký thiết bị con, gửi telemetry, nhận RPC, hàng đợi gửi bù khi mất mạng). Tiêu chí "đồng bộ" của giảng viên chưa rõ. Tám mã còn lại đã đủ 8,0 điểm, nên khai T15 là "Không" thì an toàn; khai "Có" thì cần hỏi giảng viên trước và thêm ảnh thiết bị con cùng log gửi bù.
->
-> T07: webserver chạy trên mạch Master (ESP32-S3), không phải trên node cảm biến. Đề ghi "trên thiết bị", nên nhiều khả năng được chấp nhận, nhưng chưa hỏi giảng viên.
+| T15 | IoT Gateway trên CoreIOT đồng bộ với Gateway local | 2.0 | Không | 2.3.3, 3.4 | — |
 
 ### Bảng B. Các tính năng nâng cao (tối đa 1 điểm)
 
@@ -125,12 +99,10 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | N03 | Màn hình LVGL | 1.0 | Không | — | — |
 | N04 | AI chạy bằng GPU của thiết bị | 1.0 | Không | — | — |
 | N05 | Ứng dụng mobile riêng | 1.0 | Không | — | — |
-| N06 | Dashboard thiết kế riêng, phát hiện và ghi nhận sự kiện | 1.0 | `[CẦN CHỐT]` | 3.7 | Xem ghi chú |
+| N06 | Dashboard thiết kế riêng, phát hiện và ghi nhận sự kiện | 1.0 | Không | 3.7.2 | — |
 | N07 | Tự triển khai ThingsBoard local | 1.0 | Có | 3.7 | Hình 3.14–3.16; video demo 03:55; `docs/evidence/N07/deploy.log`, `connector.log`, `fan-rpc-bus.log`; `thingsboard/docker-compose.yml`, `thingsboard/provision.py` |
 
-> N06: trang `web_ui` của gateway là giao diện tự viết, hiển thị kết quả phát hiện bất thường và ghi nhật ký sự kiện. Trang này đã được khai cho T10. Nếu muốn khai thêm N06 thì cần hỏi giảng viên xem một trang có được tính cho hai mã không; hiện báo cáo ghi "Không thực hiện" ở mục 3.7.
-
-**Tổng điểm tự đánh giá:** Công nghệ: 8/8 (T06 1,5 + T07 1,0 + T08 1,0 + T09 1,0 + T10 1,0 + T11 1,0 + T12 1,0 + T13 0,5) – Nâng cao: 1/1 (N07 1,0)
+**Tổng điểm tự đánh giá:** Công nghệ: 8/8 (tổng các mã đã hiện thực là 10,0, tính tối đa 8,0: T04 1,0 + T05 1,0 + T06 1,5 + T07 1,0 + T08 1,0 + T09 1,0 + T10 1,0 + T11 1,0 + T12 1,0 + T13 0,5) – Nâng cao: 1/1 (N07 1,0)
 
 ## Danh mục từ viết tắt
 
@@ -161,8 +133,6 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 
 Nhiệt độ phòng là yếu tố môi trường ảnh hưởng trực tiếp đến giấc ngủ. Tổng quan của Okamoto-Mizuno và Mizuno cho thấy phòng quá nóng làm tăng thời gian thức và giảm thời lượng giấc ngủ sâu lẫn giấc ngủ REM [1]. Ở khí hậu nóng ẩm như TP. Hồ Chí Minh, nhiệt độ trong phòng thay đổi suốt đêm, trong khi người đang ngủ không thể tự điều chỉnh quạt.
 
-> `[CẦN CHỐT]` Mẫu yêu cầu "nên có số liệu minh chứng". Đoạn trên mới có kết luận định tính từ [1]. Nếu muốn có con số (ví dụ nhiệt độ ban đêm trung bình tại TP.HCM, tỉ lệ hộ dùng quạt), nhóm cần tìm nguồn thống kê và thêm trích dẫn; tôi không tự đặt số.
-
 Quạt thông thường chỉ có hẹn giờ. Quạt thông minh thương mại điều khiển được qua ứng dụng của hãng, nhưng luật tự động chạy trên đám mây của hãng, chỉ dùng được với thiết bị cùng hệ sinh thái và người dùng không xem được dữ liệu thô. Khi nhà có thiết bị của nhiều hãng (quạt Xiaomi, máy lọc Dyson, máy lạnh LG), mỗi thiết bị nằm trong một ứng dụng riêng và không dùng chung được số đo của một cảm biến.
 
 Đối tượng sử dụng là người ở phòng trọ hoặc hộ gia đình muốn: xem nhiệt độ, độ ẩm trong phòng từ xa; để quạt tự bật khi phòng nóng và tự tắt khi phòng mát; được báo khi phòng quá nóng hoặc cảm biến trả số đo bất thường; thêm thiết bị mới sau này mà không phải viết lại hệ thống.
@@ -187,14 +157,12 @@ Mục tiêu cụ thể, kiểm chứng ở Chương 4:
 |---|---|---|
 | G1 | Hệ thống gồm 2 node cảm biến, 1 mạch Master, 1 gateway và 1 quạt cùng hoạt động | Đủ 5 thành phần |
 | G2 | Chu kỳ đo của mỗi node | 2 giây |
-| G3 | Độ trễ từ lúc node gửi số đo đến lúc số đo có trên bus của gateway | `[CẦN CHỐT]` đề xuất < 1 giây |
-| G4 | Tỉ lệ số đo bị mất giữa node và gateway | `[CẦN CHỐT]` đề xuất < 5 % |
-| G5 | Thời gian từ lúc nhiệt độ vượt 30 °C đến lúc quạt xác nhận đã bật | `[CẦN CHỐT]` đề xuất < 10 giây |
+| G3 | Độ trễ từ lúc node gửi số đo đến lúc số đo có trên bus của gateway | < 1 giây |
+| G4 | Tỉ lệ số đo bị mất giữa node và gateway | < 5 % |
+| G5 | Thời gian từ lúc nhiệt độ vượt 30 °C đến lúc quạt xác nhận đã bật | < 10 giây |
 | G6 | Thời gian từ lúc bấm nút trên giao diện gateway đến lúc quạt xác nhận | < 6 giây (bằng `FAN_CONFIRM_TIMEOUT_S`) |
-| G7 | Mô hình phát hiện bất thường: tỉ lệ bắt được (recall) và tỉ lệ báo sai trên số đo bình thường | `[CẦN CHỐT]` đề xuất recall > 90 %, báo sai < 5 % |
+| G7 | Mô hình phát hiện bất thường: tỉ lệ bắt được (recall) và tỉ lệ báo sai trên số đo bình thường | Recall > 90 %, báo sai < 5 % |
 | G8 | Khi mất kết nối CoreIOT, số đo được giữ lại và gửi bù khi có mạng | Không mất mẫu nào trong giới hạn 10.000 mẫu |
-
-> Các ngưỡng G3, G4, G5, G7 là đề xuất của tôi, chưa có số đo nào để biết hệ thống đạt hay không. Nhóm nên đo thử một lần rồi mới chốt.
 
 ## 1.4. Đề xuất tính năng hệ thống
 
@@ -214,6 +182,7 @@ Mục tiêu cụ thể, kiểm chứng ở Chương 4:
 | F10 | RuleChain tự bật quạt khi nhiệt độ Node 1 trên 30 °C, tắt khi dưới 29 °C, giữ nguyên trong khoảng 29–30 °C | CoreIOT | Bắt buộc |
 | F11 | Tạo cảnh báo `ROOM_OVERHEAT` và gửi thông báo web khi nhiệt độ trên 30 °C; xóa cảnh báo khi dưới 29 °C | CoreIOT | Bắt buộc |
 | F12 | Cập nhật firmware OTA cho node | Node, CoreIOT | Mở rộng (chưa thực hiện) |
+| F13 | Node 1 tự phát hiện số đo bất thường bằng mô hình TensorFlow Lite Micro và gửi kết quả kèm số đo | Node 1 | Mở rộng (đã thực hiện) |
 
 ## 1.5. Phạm vi và giới hạn
 
@@ -225,7 +194,7 @@ Trong phạm vi:
 Ngoài phạm vi:
 - Node 2 không có cảm biến thật; số đo của nó là dữ liệu cài sẵn trong firmware.
 - Không điều khiển mức gió hay chế độ xoay của quạt.
-- Chưa có chế độ Auto/Manual: lệnh bật/tắt bằng tay bị luật tự động ghi đè ở số đo kế tiếp khi nhiệt độ nằm ngoài khoảng 29–30 °C.
+- Chưa có chế độ Auto/Manual: lệnh bật/tắt bằng tay giữ nguyên cho tới lần nhiệt độ vượt qua ngưỡng 30 °C hoặc 29 °C kế tiếp, khi đó luật tự động thay thế nó.
 - Không có OTA, Modbus, BLE.
 - Node chạy bằng nguồn USB; chưa xét pin và tiết kiệm năng lượng.
 - Trang web của gateway không có đăng nhập và mặc định chỉ mở trên chính máy gateway. Broker MQTT nội bộ không dùng TLS vì chỉ nghe trên `127.0.0.1`.
@@ -233,7 +202,7 @@ Ngoài phạm vi:
 
 ## 1.6. Cấu trúc báo cáo
 
-Chương 2 phân tích kiến trúc hệ thống theo từng lớp và ánh xạ các tính năng F01–F12 vào các yếu tố công nghệ. Chương 3 trình bày phần hiện thực của firmware, giao tiếp ESP-NOW, gateway, mô hình AI và cấu hình CoreIOT, kèm minh chứng. Chương 4 mô tả kịch bản thử nghiệm và kết quả đo so với các mục tiêu G1–G8. Chương 5 tổng kết kết quả, hạn chế và hướng mở rộng. Chương 6 hướng dẫn cài đặt và chạy lại hệ thống từ mã nguồn.
+Chương 2 phân tích kiến trúc hệ thống theo từng lớp và ánh xạ các tính năng F01–F13 vào các yếu tố công nghệ. Chương 3 trình bày phần hiện thực của firmware, giao tiếp ESP-NOW, gateway, mô hình AI và cấu hình CoreIOT, kèm minh chứng. Chương 4 mô tả kịch bản thử nghiệm và kết quả đo so với các mục tiêu G1–G8. Chương 5 tổng kết kết quả, hạn chế và hướng mở rộng. Chương 6 hướng dẫn cài đặt và chạy lại hệ thống từ mã nguồn.
 
 ---
 
@@ -301,7 +270,7 @@ Hệ thống phòng ngủ thông minh
 │   └── Gateway ⇄ CoreIOT bằng Gateway MQTT API (F05, F06)
 ├── Xử lý
 │   ├── Phân tích dòng Serial thành bản tin JSON (F05)
-│   ├── Phát hiện bất thường (F08)
+│   ├── Phát hiện bất thường trên gateway (F08) và trên node (F13)
 │   └── Luật bật/tắt quạt có vùng trễ 29–30 °C (F10)
 ├── Lưu trữ
 │   ├── Hàng đợi gửi bù SQLite khi mất CoreIOT (F05)
@@ -338,8 +307,6 @@ Yêu cầu: đo nhiệt độ và độ ẩm phòng với chu kỳ vài giây, s
 
 Node 1 đọc DHT20 qua I2C (SDA = GPIO 11, SCL = GPIO 12, 100 kHz) mỗi 2 giây. Firmware viết trên Arduino framework, không dùng Tasmota, nên không tính T01. Khi đọc lỗi, node gửi đúng 0.0 °C và 0.0 %; gateway coi cặp giá trị này là "không có số đo" và không đăng telemetry.
 
-> Kiểm tra lại sai số ±0,5 °C và ±3 %RH trong datasheet DHT20 trước khi nộp.
-
 Node 2 không có cảm biến. Nó phát vòng lặp 15 mẫu, trong đó có ba mẫu bất thường: 48,5 °C / 22,1 % (nhiệt độ vọt lên), 26,95 °C / 98,8 % (độ ẩm vọt lên), 5,2 °C / 12,4 % (cảm biến lỗi). Mục đích là có nguồn bất thường lặp lại được để kiểm tra F08.
 
 ### 2.3.2. Lớp giao tiếp
@@ -352,7 +319,7 @@ Node 2 không có cảm biến. Nó phát vòng lặp 15 mẫu, trong đó có b
 | BLE | Tầm ngắn hơn, lập trình ghép nối phức tạp hơn |
 | ESP-NOW (chọn, T06) | Không cần router và không cần bắt tay kết nối; gói tối đa 250 byte; có xác nhận ở tầng MAC [6] |
 
-Gói tin là một cấu trúc cố định 22 byte dùng cho cả bốn loại bản tin (mục 3.3).
+Gói tin là một cấu trúc cố định 27 byte dùng cho cả bốn loại bản tin (mục 3.3).
 
 **Giữa Master và gateway:** USB Serial 115200 baud, mỗi bản tin một dòng văn bản. Chọn văn bản thay vì nhị phân để đọc được bằng Serial Monitor khi gỡ lỗi.
 
@@ -393,7 +360,7 @@ Nền tảng: máy Mac, Python 3.10. Chọn PC thay vì Raspberry Pi vì máy c�
 | `logger` | Ghi mọi bản tin trên bus vào SQLite | phục vụ T09 và Chương 4 |
 | `ai_engine` | Phát hiện số đo bất thường | T09 |
 
-Cơ chế đồng bộ với Gateway trên CoreIOT (T15): `cloud_connector` kết nối bằng một thiết bị có cờ **Is gateway**, đăng ký các thiết bị con qua `v1/gateway/connect` và giữ số đo trong hàng đợi SQLite khi mất kết nối. `[CẦN CHỐT]` có khai T15 hay không.
+Cơ chế đồng bộ với Gateway trên CoreIOT (T15): `cloud_connector` kết nối bằng một thiết bị có cờ **Is gateway**, đăng ký các thiết bị con qua `v1/gateway/connect` và giữ số đo trong hàng đợi SQLite khi mất kết nối. Nhóm không khai T15 trong bảng tự đánh giá vì chưa đối chiếu được với tiêu chí "đồng bộ" của đề.
 
 ### 2.3.4. Lớp trí tuệ nhân tạo
 
@@ -456,7 +423,7 @@ Vị trí chạy: có hai mô hình. Mô hình chính chạy trên gateway (T09)
 | 2 | YoloUNO (ESP32-S3) | ESP-NOW, USB Serial, Wi-Fi AP | 1 | Master: nhận ESP-NOW, nối gateway, phục vụ trang web |
 | 3 | Cảm biến DHT20 | I2C (0x38) | 1 | Đo nhiệt độ, độ ẩm trên Node 1 |
 | 4 | LED đơn (GPIO 48) và NeoPixel (GPIO 45) trên mạch | GPIO | 3 | Hiển thị trạng thái; LED Node 1 thay quạt khi không có quạt thật |
-| 5 | Máy Mac | USB, Ethernet/Wi-Fi | 1 | IoT Gateway |
+| 5 | Máy Mac | USB, Wi-Fi | 1 | IoT Gateway |
 | 6 | Mi Smart Standing Fan 2 Lite (`dmaker.fan.1c`) | Wi-Fi (miIO) | 1 | Thiết bị chấp hành |
 | 7 | Cáp USB-C | USB | 3 | Nguồn cho node, dữ liệu cho Master |
 
@@ -533,7 +500,7 @@ Hạn chế: không có đăng nhập ngoài mật khẩu Wi-Fi; tối đa 4 má
 
 **Mã hóa.** Cả ba mạch đặt chung một khóa chính (PMK) bằng `esp_now_set_pmk` và khai peer với `encrypt = true` cùng một khóa cục bộ (LMK); ESP-NOW khi đó mã hóa gói bằng CCMP. Hai khóa 16 byte nằm trong `Things/shared/espnow_keys.h`, file này không đưa lên git. Hàm nhận còn bỏ mọi gói có địa chỉ MAC nguồn không phải peer đã khai, vì ESP-NOW vẫn giao gói không mã hóa từ thiết bị lạ cho ứng dụng. Thử ngày 10/12/2026: khi chỉ Master chạy bản mã hóa còn hai node chạy bản cũ, Master không nhận được số đo hay PONG nào (`docs/evidence/bao-mat/espnow-master-ma-hoa-node-chua-ma-hoa.log`); sau khi nạp cả ba mạch, số đo, PONG và lệnh LED chạy lại bình thường (`docs/evidence/bao-mat/espnow-ca-ba-mach-ma-hoa.log`).
 
-**Cấu trúc gói tin.** Mọi bản tin dùng chung một cấu trúc 22 byte:
+**Cấu trúc gói tin.** Mọi bản tin dùng chung một cấu trúc 27 byte:
 
 ```cpp
 enum MessageType : uint8_t { MSG_PING = 1, MSG_PONG = 2, MSG_SET_LED = 3, MSG_TELEMETRY = 4 };
@@ -547,14 +514,16 @@ struct EspNowMessage {
     uint8_t  neoRed, neoGreen, neoBlue;
     float    temperature;
     float    humidity;
+    uint8_t  inferenceState;
+    float    inferenceScore;
 } __attribute__((packed));
 ```
 
-Bên nhận bỏ gói có độ dài khác `sizeof(EspNowMessage)`. Master bỏ gói có `deviceID` không phải 1 hoặc 2.
+Hai trường cuối mang kết quả của mô hình chạy trên Node 1 (mục 3.5.4); Node 2 để chúng bằng 0. Bên nhận bỏ gói có độ dài khác `sizeof(EspNowMessage)`. Master bỏ gói có `deviceID` không phải 1 hoặc 2.
 
 | Loại | Chiều | Ý nghĩa |
 |---|---|---|
-| `MSG_TELEMETRY` | Node → Master | Số đo và trạng thái LED, mỗi 2 giây |
+| `MSG_TELEMETRY` | Node → Master | Số đo, trạng thái LED và kết quả mô hình trên node, mỗi 2 giây |
 | `MSG_SET_LED` | Master → Node | Đặt LED đơn, NeoPixel và màu |
 | `MSG_PING` / `MSG_PONG` | Master → Node / Node → Master | Kiểm tra node còn sống; PONG mang cùng `sequence` |
 
@@ -563,7 +532,7 @@ Bên nhận bỏ gói có độ dài khác `sizeof(EspNowMessage)`. Master bỏ 
 **Giao thức dòng trên Serial (Master ⇄ gateway).**
 
 ```
-TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 26.5 °C, humidity: 65.1 %
+TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 26.5 °C, humidity: 65.1 %, tinyml: 0, score: 0.015
 ACK QUEUE_OK CMD = LED, NODE = 1, ACTION = LED_ON, SEQUENCE = 12
 SEND_STATUS SUCCESS, MAC = 28:84:85:82:F4:F4
 PONG NODE = 1, SEQUENCE = 13
@@ -573,7 +542,7 @@ Lệnh từ gateway: `NODE1 LED_ON`, `NODE1 LED_OFF`, `NODE2 NEO_ON`, `NODE1 RGB
 
 Hạn chế đã biết: dòng `TELEMETRY` không in số thứ tự gói, nên gateway không đếm trực tiếp được gói mất (cách ước lượng ở mục 4.2); lệnh có đích không hợp lệ bị Master phát tới mọi node, nên `serial_bridge` từ chối gửi lệnh cho node khác 1 và 2.
 
-Log Serial của Master khi chạy với hai node thật (03/12/2026, trích từ `docs/evidence/T06/master-serial-espnow.log`; dòng có `>>>` là lệnh gateway gửi xuống):
+Log Serial của Master khi chạy với hai node thật (03/12/2026, trích từ `docs/evidence/T06/master-serial-espnow.log`; dòng có `>>>` là lệnh gateway gửi xuống). Log này ghi trước khi thêm mô hình trên node, nên dòng `TELEMETRY` chưa có hai trường `tinyml` và `score`:
 
 ```
 20:33:38.499 TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 28.0 °C, humidity: 53.2 %
@@ -604,7 +573,7 @@ Log Serial phía Node 1 (chiều gửi, 03/12/2026, `docs/evidence/T06/node1-ser
 
 ## 3.4. IoT Gateway (T08, T10)
 
-Ngôn ngữ: Python 3.10. Thư viện: `paho-mqtt`, `pyserial`, `python-miio`, `python-dotenv`, `scikit-learn`; broker Mosquitto chạy bằng Docker Compose. Mỗi module chạy bằng `python -m <tên module>` trong thư mục `gateway/`. Bộ kiểm thử tự động có 180 test, chạy bằng `pytest`, tất cả đều qua (chạy ngày 03/12/2026).
+Ngôn ngữ: Python 3.10. Thư viện: `paho-mqtt`, `pyserial`, `python-miio`, `python-dotenv`, `scikit-learn`; broker Mosquitto chạy bằng Docker Compose. Mỗi module chạy bằng `python -m <tên module>` trong thư mục `gateway/`. Bộ kiểm thử tự động của `gateway/` có 214 test chạy bằng `pytest`: 213 test qua và 1 test bị bỏ qua vì cần TensorFlow, thư viện chỉ cài trong môi trường riêng của công cụ TinyML (chạy ngày 10/12/2026, `docs/evidence/kiem-thu/pytest.log`). `cloud_connector` có thêm 5 test, đều qua.
 
 **Tổng hợp dữ liệu và gửi lên CoreIOT.** `serial_bridge` đọc từng dòng `TELEMETRY`, tách các trường bằng biểu thức chính quy, ánh xạ số node sang ID thiết bị theo `NODE_MAP` (`1:env-01,2:env-02`), rồi đăng `iot/<thiết bị>/telemetry` và `iot/<thiết bị>/state`. Dòng hỏng bị bỏ qua; khi rút cáp, module tự mở lại cổng. `cloud_connector` đăng ký các topic telemetry của những thiết bị khai trong `config.json`, ghi từng mẫu vào hàng đợi SQLite, gửi lên `v1/gateway/telemetry` và chỉ xóa mẫu khỏi hàng đợi sau khi CoreIOT xác nhận (PUBACK). Hàng đợi chứa tối đa 10.000 mẫu.
 
@@ -642,7 +611,7 @@ INFO fan-adapter RPC fd7292bb172c4f53903d8e66afc05ed6 -> {'success': True, 'fan_
 
 ![Thiết bị trên CoreIOT](../evidence/T08/danh-sach-thiet-bi.jpg)
 
-**Hình 3.5b. Danh sách thiết bị trên CoreIOT**: `BTL Room Gateway` có cờ Is gateway; `Room-Environment`, `Room-Environment-2`, `Room-Fan` là thiết bị con do gateway đăng ký (chụp 03/12/2026).
+**Hình 3.5b. Danh sách thiết bị trên CoreIOT**: `BTL Room Gateway` có cờ Is gateway; `Room-Environment`, `Room-Environment-2`, `Room-Fan` là thiết bị con do gateway đăng ký (chụp 03/12/2026). Thiết bị con thứ tư, `Room-AI`, được đăng ký sau lúc chụp (Hình 3.9b).
 
 ![Hình 3.6a](../evidence/T08/hinh-3-6a-latest-telemetry-room-environment.png)
 
@@ -834,7 +803,7 @@ Trang gateway hiện kết quả của node ở dòng **On-device** trên thẻ 
 
 Thiết bị `Room-Environment` dùng device profile `BTL Room Environment`; profile này đặt RuleChain cùng tên làm Default rule chain. Các thiết bị con được tạo tự động khi gateway gửi `v1/gateway/connect`.
 
-Dashboard `BTL Room Monitor` (file xuất `CoreIOT-Integrate/dashboard_room_monitor.json`) gồm 9 widget lấy từ thư viện widget của CoreIOT, dùng ba alias `Node 1`, `Node 2`, `Fan`:
+Dashboard `BTL Room Monitor` (file xuất `CoreIOT-Integrate/dashboard_room_monitor.json`) gồm 10 widget lấy từ thư viện widget của CoreIOT, dùng bốn alias `Node 1`, `Node 2`, `Fan`, `AI`:
 
 | Widget | Loại | Nguồn dữ liệu |
 |---|---|---|
@@ -845,10 +814,9 @@ Dashboard `BTL Room Monitor` (file xuất `CoreIOT-Integrate/dashboard_room_moni
 | Temperature · Node 1, Humidity · Node 1 | Time series chart | `Room-Environment` |
 | Temperature · Node 2 | Time series chart | `Room-Environment-2` |
 | Alarms · Node 1 | Alarms table | `Room-Environment` |
+| AI anomaly score · Node 1 and Node 2 | Time series chart | `Room-AI`, khóa `env_01_score` và `env_02_score` (Hình 3.9c) |
 
 Phần nhóm tự chỉnh: nút Power button mặc định gửi một giá trị boolean trần, nhóm sửa tham số thành `{"on": value}` cho khớp hợp đồng `setFan`; cấu hình đọc lại trạng thái từ telemetry `fan_on`, nên nút chỉ đổi khi quạt thật đã đổi.
-
-> `[CẦN CHỐT]` T11 ghi "sử dụng template". Tôi không xác định được từ repo là dashboard này bắt đầu từ template nào của CoreIOT. Nhóm cần ghi rõ: tên template gốc (nếu có) và những gì đã thêm hoặc sửa. Nếu dashboard dựng từ đầu bằng widget có sẵn thì viết đúng như vậy.
 
 ![Dashboard quạt tắt](../evidence/T08/hinh-3-5-dashboard-quat-tat.jpg)
 ![Dashboard quạt bật](../evidence/T08/hinh-3-5-dashboard-quat-bat.jpg)
@@ -962,13 +930,13 @@ Video demo có đoạn N07 từ 03:55: log triển khai, danh sách thiết bị
 
 ### 3.7.2. Các tính năng nâng cao khác
 
-Không thực hiện. `[CẦN CHỐT]` xem ghi chú N06 ở Bảng B.
+Không thực hiện. Trang `web_ui` của gateway là giao diện tự viết, có hiển thị kết quả phát hiện bất thường và nhật ký sự kiện, nhưng đã được khai cho T10 nên nhóm không khai N06.
 
 ---
 
 # Chương 4. Đo đạc và thử nghiệm hệ thống
 
-> Chương này chưa có số đo nào từ phần cứng thật. Dưới đây là kịch bản và cách lấy số liệu; mọi ô kết quả để trống cho đến khi nhóm chạy. Số liệu duy nhất đang có là kết quả AI trên dữ liệu mô phỏng, và được ghi rõ như vậy.
+Số đo trong chương này lấy từ ba mạch thật và quạt Xiaomi thật, phần lớn trong buổi tối 03/12/2026; dòng nào dùng dữ liệu mô phỏng thì ghi rõ. Các kịch bản K1 (chạy dài), K6, K7 và K9 chưa được thực hiện.
 
 ## 4.1. Môi trường và kịch bản thử nghiệm
 
@@ -978,7 +946,7 @@ Thiết bị: 2 node, 1 Master cắm USB vào máy Mac, 1 quạt Xiaomi cùng m�
 
 | Mã | Kịch bản | Cách thực hiện | Mục tiêu kiểm chứng |
 |---|---|---|---|
-| K1 | Vận hành liên tục | Để hệ thống chạy `[ĐIỀN]` giờ (đề xuất tối thiểu 1 giờ, tốt hơn là qua đêm) | G1, G2, G4 |
+| K1 | Vận hành liên tục | Để hệ thống chạy liên tục và đếm số đo trong `logger`; đã chạy 42,6 phút (03/12/2026, 21:43–22:25), chưa chạy qua đêm | G1, G2, G4 |
 | K2 | Vượt ngưỡng nhiệt | Làm nóng DHT20 (máy sấy tóc ở xa, hoặc áp tay) cho vượt 30 °C, rồi để nguội dưới 29 °C; lặp 5–10 lần | G5 |
 | K3 | Điều khiển tay | Bấm nút trên trang gateway 10–20 lần, ghi thời gian đến khi có `rpc/response` | G6 |
 | K4 | Điều khiển từ dashboard | Bấm nút Power trên CoreIOT 10–20 lần | G6 |
@@ -1019,7 +987,7 @@ sqlite3 gateway/data/bus.sqlite3 \
 | 8 | AI, dữ liệu mô phỏng Node 2: recall / tỉ lệ báo sai | 1 lần huấn luyện, 170 mẫu kiểm tra | 100 % / 0 % | — | G7 |
 | 9 | AI, Node 2 thật: recall / tỉ lệ báo sai | 1 lần huấn luyện, 196 mẫu kiểm tra (03/12/2026) | 100 % / 0 % | — | G7 |
 | 10 | AI, Node 1 thật: tỉ lệ báo trong lúc làm nóng / tỉ lệ báo sai lúc phòng yên | 360 và 599 số đo (03/12/2026, sau huấn luyện) | 69 % / 7,2 % | — | G7 |
-| 11 | Tỉ lệ mất số đo theo khoảng cách (1 m / 5 m / 10 m / qua tường) | `[MINH CHỨNG]` | | | G4 |
+| 11 | Tỉ lệ mất số đo theo khoảng cách (1 m / 5 m / 10 m / qua tường) | Chưa đo | — | — | G4 |
 
 Mẫu yêu cầu chỉ số "Thời gian cập nhật OTA"; nhóm không làm OTA nên bỏ dòng này.
 
@@ -1031,7 +999,7 @@ Cách tính dòng 1–3 của Bảng 4.1: bản tin `TELEMETRY` không có số 
 
 ![Hình 4.2](../evidence/do-dac/hinh-4-2-do-tre-lenh-quat.png)
 
-**Hình 4.2. Độ trễ 20 lệnh `setFan` với quạt Xiaomi thật (K3, K4)**, tính từ `rpc/request` đến `rpc/response` trong `bus.sqlite3`; số liệu gốc ở `docs/evidence/do-dac/do-tre-lenh-quat.csv`. Cả 20 lệnh đều thành công. Dòng 4 đo trọn đường đi (thời gian HTTP của `POST /api/fan` là 0,62–0,82 s). Dòng 5 chỉ đo chặng gateway → quạt: chặng trình duyệt → CoreIOT → gateway không có dấu thời gian nên chưa đo; trên dashboard, nút đổi trạng thái trong vòng 5 s sau khi bấm. `[MINH CHỨNG]` muốn có con số trọn đường thì quay video màn hình và đếm khung hình.
+**Hình 4.2. Độ trễ 20 lệnh `setFan` với quạt Xiaomi thật (K3, K4)**, tính từ `rpc/request` đến `rpc/response` trong `bus.sqlite3`; số liệu gốc ở `docs/evidence/do-dac/do-tre-lenh-quat.csv`. Cả 20 lệnh đều thành công. Dòng 4 đo trọn đường đi (thời gian HTTP của `POST /api/fan` là 0,62–0,82 s). Dòng 5 chỉ đo chặng gateway → quạt: chặng trình duyệt → CoreIOT → gateway không có dấu thời gian nên chưa đo; trên dashboard, nút đổi trạng thái trong vòng 5 s sau khi bấm. Con số trọn đường của lệnh từ dashboard chưa được đo.
 
 ## 4.3. Đánh giá
 
@@ -1042,8 +1010,8 @@ Cách tính dòng 1–3 của Bảng 4.1: bản tin `TELEMETRY` không có số 
 | G1 | Hai node, Master, gateway và quạt cùng chạy (Hình 3.2, 3.7) | Đạt |
 | G2 | Khoảng cách trung vị giữa hai số đo là 2,0 s ở cả hai node | Đạt; Node 2 gửi không đều nhịp (0–4 s) |
 | G3 | Chưa đo: bản tin không mang thời điểm gửi của node | Chưa có số liệu |
-| G4 | Node 1 mất 0 %, Node 2 khoảng 0,2 % trong 42,6 phút | Đạt so với ngưỡng đề xuất 5 %, mới đo ở khoảng cách gần |
-| G5 | 1,18 và 1,31 s | Đạt so với ngưỡng đề xuất 10 s, mới có 2 lần đo |
+| G4 | Node 1 mất 0 %, Node 2 khoảng 0,2 % trong 42,6 phút | Đạt so với ngưỡng 5 %, mới đo ở khoảng cách gần |
+| G5 | 1,18 và 1,31 s | Đạt so với ngưỡng 10 s, mới có 2 lần đo |
 | G6 | Trung bình 0,68 s (trang gateway) và 0,61 s (chặng gateway của lệnh từ dashboard) | Đạt |
 | G7 | Node 2: recall 100 %, báo sai 0 %. Node 1: báo sai 7,2 % lúc phòng yên | Node 2 đạt; Node 1 chưa đạt mức báo sai 5 % |
 | G8 | Không mất số đo nào sau 16 phút mất mạng | Đạt, nhưng xem ghi chú dưới |
@@ -1054,7 +1022,7 @@ Ba điểm cần đọc cùng bảng trên:
 - Kết quả AI của Node 2 là bài toán dễ vì bất thường cài sẵn lệch rất xa. Kết quả của Node 1 cho thấy mô hình huấn luyện trên 15 phút dữ liệu phẳng chưa dùng được cho cảm biến thật.
 - Chưa đo: vận hành qua đêm, tỉ lệ mất số đo theo khoảng cách và qua tường (dòng 11), độ trễ node → gateway (G3).
 
-Các điểm đã biết trước, cần xác nhận lại bằng số đo:
+Ghi chú về thiết kế và các lỗi đã gặp:
 
 - Độ trễ điều khiển quạt có sàn do thiết kế: module quạt đọc lại trạng thái sau khi gửi lệnh, và miIO qua Wi-Fi mất thêm thời gian. Độ trễ vượt ngưỡng còn cộng thêm tối đa 2 giây chờ mẫu kế tiếp.
 - Lỗi đã gặp khi phát triển và cách xử lý:
@@ -1069,22 +1037,23 @@ Các điểm đã biết trước, cần xác nhận lại bằng số đo:
 
 ## 5.1. Kết quả đạt được
 
-Trạng thái ngày 03/12/2026. "Hoàn thành" ở đây nghĩa là có mã và đã chạy; cột cuối ghi mức độ đã kiểm chứng với thiết bị thật. Cập nhật lại sau khi thu minh chứng.
+Trạng thái ngày 10/12/2026. "Hoàn thành" ở đây nghĩa là có mã và đã chạy; cột cuối ghi minh chứng với thiết bị thật.
 
 | Tính năng | Trạng thái | Đã kiểm chứng với thiết bị thật |
 |---|---|---|
-| F01 Node 1 đo và gửi ESP-NOW | Hoàn thành | Đã nạp và chạy; chưa lưu log |
-| F02 Node 2 dữ liệu giả | Hoàn thành | Đã nạp và chạy; chưa lưu log |
-| F03 Master chuyển tiếp | Hoàn thành | Đã chạy; chưa lưu log |
-| F04 Trang web trên Master | Một phần | Mới biên dịch, chưa nạp |
-| F05 Tổng hợp và gửi lên CoreIOT | Hoàn thành | Đã chạy với số đo giả; chưa chạy trọn với node thật |
-| F06 Điều khiển quạt từ CoreIOT | Hoàn thành | Đã chạy với quạt Xiaomi thật |
-| F07 Trang gateway | Hoàn thành | Đã chạy với quạt thật; chưa có số đo node thật |
-| F08 Phát hiện bất thường | Một phần | Chỉ với dữ liệu mô phỏng; chưa lên CoreIOT |
-| F09 Dashboard | Hoàn thành | Chưa có widget AI |
-| F10 Tự bật/tắt quạt | Hoàn thành | Đã chạy với số đo giả và quạt thật |
-| F11 Cảnh báo quá nóng | Hoàn thành | Đã chạy với số đo giả |
+| F01 Node 1 đo và gửi ESP-NOW | Hoàn thành | DHT20 thật; log `docs/evidence/T06/node1-serial.log` |
+| F02 Node 2 dữ liệu giả | Hoàn thành | Mạch thật; log `docs/evidence/T06/node2-serial.log` |
+| F03 Master chuyển tiếp | Hoàn thành | Hình 3.4 |
+| F04 Trang web trên Master | Hoàn thành | Hình 3.3 và clip bật LED |
+| F05 Tổng hợp và gửi lên CoreIOT | Hoàn thành | Số đo node thật trên CoreIOT (Hình 3.6); gửi bù đủ sau 16 phút mất mạng (Bảng 4.1 dòng 7) |
+| F06 Điều khiển quạt từ CoreIOT | Hoàn thành | Quạt Xiaomi thật (Hình 3.10a, Hình 4.2) |
+| F07 Trang gateway | Hoàn thành | Hai node thật và quạt thật (Hình 3.7) |
+| F08 Phát hiện bất thường | Hoàn thành, Node 1 chưa đạt mục tiêu | Hai node thật, kết quả lên CoreIOT (Hình 3.9, 3.9b, 3.9c); Node 1 báo sai 7,2 % lúc phòng yên |
+| F09 Dashboard | Hoàn thành | Số đo node thật, có biểu đồ AI (Hình 3.10, 3.9c) |
+| F10 Tự bật/tắt quạt | Hoàn thành | Hai đợt làm nóng DHT20 thật, quạt thật (Hình 4.1) |
+| F11 Cảnh báo quá nóng | Hoàn thành | Hai alarm từ nhiệt độ thật (Hình 3.12, 3.13) |
 | F12 OTA | Chưa thực hiện | — |
+| F13 Phát hiện bất thường trên node | Hoàn thành | Node 1 thật, hai lần thử (Hình 3.9d) |
 
 ## 5.2. Hạn chế
 
@@ -1092,12 +1061,12 @@ Trạng thái ngày 03/12/2026. "Hoàn thành" ở đây nghĩa là có mã và 
 - Số đo không có số thứ tự gói khi tới gateway, nên tỉ lệ mất gói chỉ ước lượng được.
 - Firmware không gửi lại số đo bị mất; Master phát lệnh có đích không hợp lệ tới mọi node.
 - Dấu thời gian của số đo là lúc gateway nhận, không phải lúc node đo.
-- Không có chế độ Auto/Manual: lệnh tay bị luật tự động ghi đè ở số đo kế tiếp.
+- Không có chế độ Auto/Manual: lệnh tay chỉ giữ được tới lần nhiệt độ vượt ngưỡng kế tiếp.
 - Luật chỉ chạy trên CoreIOT: mất Internet thì quạt không tự bật/tắt, dù giám sát và điều khiển tay tại chỗ vẫn chạy.
 - Alarm xét từng mẫu, chưa có điều kiện "quá ngưỡng liên tục N giây"; mất dữ liệu không sinh cảnh báo.
-- Mô hình AI chỉ bắt bước nhảy đột ngột, và mới được đánh giá trên dữ liệu mô phỏng có bất thường rất lộ.
+- Hai mô hình AI chỉ bắt bước nhảy đột ngột. Mô hình trên gateway báo sai 7,2 % với Node 1 lúc phòng yên; bất thường của Node 2 là dữ liệu cài sẵn, lệch rất xa nên dễ bắt. Dữ liệu huấn luyện của cả hai mô hình chỉ gồm một buổi tối.
 - Bảo mật: trang web trên Master chỉ được bảo vệ bằng mật khẩu Wi-Fi và dùng HTTP thường; trang gateway không có đăng nhập; ba mạch dùng chung một khóa ESP-NOW nằm trong firmware, nên lộ một mạch là lộ khóa của cả ba.
-- Quy mô thử nghiệm: một phòng, thời gian ngắn, `[ĐIỀN]` sau khi đo.
+- Quy mô thử nghiệm: một phòng, các mạch đặt cách nhau dưới 1 m, số đo lấy trong một buổi tối; chưa thử qua đêm, ở khoảng cách xa hay qua tường.
 
 ## 5.3. Hướng mở rộng
 
@@ -1115,7 +1084,7 @@ Trạng thái ngày 03/12/2026. "Hoàn thành" ở đây nghĩa là có mã và 
 
 # Chương 6. Hướng dẫn sử dụng mã nguồn
 
-> Mẫu yêu cầu chương này đồng bộ với `README.md` trên GitHub. `README.md` ở gốc repo đã được tạo ngày 03/12/2026, tóm tắt chương này.
+`README.md` ở gốc repo tóm tắt chương này.
 
 ## 6.1. Đường dẫn và cấu trúc thư mục
 
@@ -1125,11 +1094,12 @@ Kho mã nguồn: https://github.com/tranlephu1207/iot-261-assignment
 iot-261-assignment/
 ├── Things/                     # firmware (PlatformIO)
 │   ├── Master/                 # ESP-NOW ⇄ USB Serial, webserver (T06, T07)
-│   ├── Node_1/                 # node DHT20 (T06)
+│   ├── Node_1/                 # node DHT20, mô hình TFLite Micro (T06, T04)
 │   ├── Node_2/                 # node dữ liệu giả (T06)
+│   ├── shared/                 # khóa ESP-NOW dùng chung cho ba mạch
 │   ├── GetMacAdd/              # đọc địa chỉ MAC của mạch
 │   └── Gateway/                # công cụ gõ lệnh Serial bằng tay
-├── gateway/                    # IoT Gateway trên PC (T08, T09, T10)
+├── gateway/                    # IoT Gateway trên PC (T08, T09, T10, T05)
 │   ├── docker-compose.yml      # broker Mosquitto
 │   ├── common/                 # client MQTT và cấu hình dùng chung
 │   ├── serial_bridge/          # Master ⇄ bus
@@ -1138,14 +1108,17 @@ iot-261-assignment/
 │   ├── web_ui/                 # trang giám sát và điều khiển (T10)
 │   ├── logger/                 # ghi bus vào SQLite
 │   ├── ai_engine/              # huấn luyện và chạy phát hiện bất thường (T09)
+│   ├── tinyml/                 # huấn luyện và xuất mô hình cho Node 1 (T05)
 │   ├── tools/fake_master.py    # giả lập Master khi không có mạch
 │   └── tests/
 ├── CoreIOT-Integrate/          # bus ⇄ CoreIOT và cấu hình CoreIOT (T08, T11, T12, T13)
 │   ├── cloud_connector.py
 │   ├── dashboard_room_monitor.json
-│   ├── room_environment_rule_chain.json, room_fan_rule_chain.json
+│   ├── room_environment_rule_chain.json   # RuleChain đang dùng
+│   ├── room_fan_rule_chain.json           # bản đầu, không còn dùng
 │   ├── rulechain/              # script của các node RuleChain
 │   └── README.md, RULECHAIN.md, OTA.md
+├── thingsboard/                # ThingsBoard local: docker-compose.yml, provision.py (N07)
 ├── docs/                       # báo cáo và minh chứng
 └── PROJECT.md                  # tài liệu thiết kế
 ```
@@ -1158,9 +1131,10 @@ Phần mềm:
 
 | Thành phần | Phiên bản |
 |---|---|
-| PlatformIO (VS Code extension hoặc CLI) | `[ĐIỀN]` phiên bản đang dùng |
+| PlatformIO Core (VS Code extension hoặc CLI) | 6.2.0 |
 | Python | 3.10 trở lên |
-| Docker Desktop | để chạy Mosquitto 2 |
+| Docker Desktop | để chạy Mosquitto 2 và ThingsBoard 4.2.1.1 (N07) |
+| `tensorflow` (chỉ cho công cụ `tinyml`, cài trong `.venv-tinyml`) | ≥ 2.16, < 3 |
 | `paho-mqtt` | ≥ 2.1, < 3 |
 | `pyserial` | ≥ 3.5, < 4 |
 | `python-miio` | ≥ 0.5.12, < 0.6 |
@@ -1249,6 +1223,27 @@ Thứ tự khởi động, mỗi dòng một cửa sổ terminal:
 
 Bước 8 cần `logger` đã ghi vài phút số đo bình thường (ít nhất 40 số đo mỗi node sau khi tách tập kiểm tra).
 
+Huấn luyện lại mô hình trên Node 1 (T05, T04), chỉ cần khi muốn đổi mô hình; file `anomaly_model.h` trong repo đã dùng được:
+
+```sh
+cd gateway
+python3 -m venv .venv-tinyml
+.venv-tinyml/bin/python -m pip install -r requirements-tinyml.txt
+.venv-tinyml/bin/python -m tinyml.train
+cd ../Things/Node_1 && pio run -e yolo_uno -t upload
+```
+
+ThingsBoard local (N07), chạy song song với CoreIOT; chi tiết ở `thingsboard/README.md`:
+
+```sh
+cd thingsboard
+docker compose up -d
+python3 provision.py
+cd ../CoreIOT-Integrate
+set -a; . ../gateway/.env; . ../thingsboard/.env; set +a
+../gateway/.venv/bin/python cloud_connector.py --config config.thingsboard-local.json
+```
+
 Kiểm tra hệ thống chạy đúng:
 1. Trên CoreIOT, `Room-Environment → Latest telemetry` có `temperature`, `humidity` mới; `Room-Fan` có `fan_on`.
 2. Bấm nút trên dashboard: quạt đổi trạng thái và `fan_on` đổi theo.
@@ -1271,25 +1266,23 @@ Xử lý sự cố thường gặp: xem bảng "When it does not work" trong `ga
 
 # Tài liệu tham khảo
 
-Đánh số theo thứ tự xuất hiện. Trước khi nộp: mở từng đường dẫn để chắc nó còn sống và thay `[ĐIỀN]` bằng ngày truy cập. Tôi chưa mở các đường dẫn này trong lúc soạn.
-
 [1] K. Okamoto-Mizuno and K. Mizuno, "Effects of thermal environment on sleep and circadian rhythm," *Journal of Physiological Anthropology*, vol. 31, no. 14, 2012.
 
-[2] T. Rytilahti et al., "python-miio: Python library and CLI for interfacing with Xiaomi smart appliances." [Online]. Available: https://python-miio.readthedocs.io/ (truy cập: `[ĐIỀN]`).
+[2] T. Rytilahti et al., "python-miio: Python library and CLI for interfacing with Xiaomi smart appliances." [Online]. Available: https://python-miio.readthedocs.io/ (truy cập: 10/12/2026).
 
-[3] Home Assistant, "Home Assistant Documentation." [Online]. Available: https://www.home-assistant.io/docs/ (truy cập: `[ĐIỀN]`).
+[3] Home Assistant, "Home Assistant Documentation." [Online]. Available: https://www.home-assistant.io/docs/ (truy cập: 10/12/2026).
 
-[4] ThingsBoard, "ThingsBoard IoT Gateway Documentation." [Online]. Available: https://thingsboard.io/docs/iot-gateway/ (truy cập: `[ĐIỀN]`).
+[4] ThingsBoard, "ThingsBoard IoT Gateway Documentation." [Online]. Available: https://thingsboard.io/docs/iot-gateway/ (truy cập: 10/12/2026).
 
-[5] Aosong Electronics, "DHT20 Humidity and Temperature Module Data Sheet." [Online]. Available: `[ĐIỀN]` đường dẫn datasheet nhóm dùng (truy cập: `[ĐIỀN]`).
+[5] Aosong Electronics, "DHT20 Humidity and Temperature Module Data Sheet." [Online]. Available: https://cdn.sparkfun.com/assets/8/a/1/5/0/DHT20.pdf (truy cập: 10/12/2026).
 
-[6] Espressif Systems, "ESP-NOW," *ESP-IDF Programming Guide*. [Online]. Available: https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/network/esp_now.html (truy cập: `[ĐIỀN]`).
+[6] Espressif Systems, "ESP-NOW," *ESP-IDF Programming Guide*. [Online]. Available: https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/network/esp_now.html (truy cập: 10/12/2026).
 
-[7] A. Banks and R. Gupta, Eds., "MQTT Version 3.1.1," OASIS Standard, Oct. 2014. [Online]. Available: https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html (truy cập: `[ĐIỀN]`).
+[7] A. Banks and R. Gupta, Eds., "MQTT Version 3.1.1," OASIS Standard, Oct. 2014. [Online]. Available: https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html (truy cập: 10/12/2026).
 
 [8] R. A. Light, "Mosquitto: server and client implementation of the MQTT protocol," *Journal of Open Source Software*, vol. 2, no. 13, p. 265, 2017.
 
-[9] ThingsBoard, "MQTT Gateway API Reference." [Online]. Available: https://thingsboard.io/docs/reference/gateway-mqtt-api/ (truy cập: `[ĐIỀN]`).
+[9] ThingsBoard, "MQTT Gateway API Reference." [Online]. Available: https://thingsboard.io/docs/reference/gateway-mqtt-api/ (truy cập: 10/12/2026).
 
 [10] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," *Journal of Machine Learning Research*, vol. 12, pp. 2825–2830, 2011.
 
@@ -1305,42 +1298,14 @@ Tài liệu của CoreIOT đã dùng khi cấu hình, có thể thêm vào danh 
 
 ## A. Khai báo phạm vi sử dụng công cụ AI
 
-Đề bài cho phép dùng AI nhưng yêu cầu ghi rõ phạm vi, và mỗi thành viên phải giải thích được phần mình làm. Nhóm tự điền bảng này cho đúng thực tế.
+Đề bài cho phép dùng AI nhưng yêu cầu ghi rõ phạm vi, và mỗi thành viên phải giải thích được phần mình làm.
 
 | Phần việc | Công cụ AI | AI đã làm gì | Thành viên kiểm tra và chịu trách nhiệm |
 |---|---|---|---|
 | `[ĐIỀN]` | `[ĐIỀN]` | `[ĐIỀN]` | `[ĐIỀN]` |
 
-## B. Danh sách minh chứng cần thu
-
-Gom từ các đánh dấu `[MINH CHỨNG]` ở trên, xếp theo buổi làm việc để thu một lượt. Đường dẫn tính từ `docs/evidence/`.
-
-**Buổi 1, có đủ ba mạch và quạt (cần nhất):**
-
-| File | Nội dung | Mã |
-|---|---|---|
-| `T06/hinh-3-1-node1.jpg`, `T06/hinh-3-2-he-thong.jpg` | Ảnh phần cứng | T06 |
-| `T06/master-serial-espnow.log` (đã có), `T06/node1-serial.log` | Log Serial Master và Node 1 | T06 |
-| `T07/hinh-3-3-trang-master.png` | Trang web trên Master (phải nạp Master trước) | T07 |
-| `T08/hinh-3-5-log-gateway.png`, `T08/hinh-3-6-latest-telemetry.png` | Log gateway, Latest telemetry | T08 |
-| `T10/hinh-3-7-trang-gateway.png` (đã có) | Trang gateway với số đo thật | T10 |
-| `T11/hinh-3-10-dashboard.png` | Dashboard với số đo thật | T11 |
-| `T12/hinh-3-11-rulechain.png` | Sơ đồ RuleChain | T12 |
-| `T13/hinh-3-12-alarm.png`, `T13/hinh-3-12b-rule.png`, `T13/hinh-3-13-thong-bao.png` | Alarm, cấu hình rule, thông báo | T13 |
-| `gateway/data/bus.sqlite3` (không commit) | `logger` chạy suốt buổi, dùng cho Chương 4 và huấn luyện | T09 |
-
-**Buổi 2, sau khi có dữ liệu:**
-
-| File | Nội dung | Mã |
-|---|---|---|
-| `T09/train-report.log` (đã có) | Kết quả huấn luyện trên dữ liệu thật | T09 |
-| `T09/hinh-3-9-bat-thuong-gateway.png` (đã có), `T09/hinh-3-9b-room-ai.png` | Trang gateway báo bất thường, `Room-AI` trên CoreIOT | T09 |
-| `do-dac/hinh-4-1-nhiet-do-quat.png`, `do-dac/hinh-4-2-do-tre.png` | Biểu đồ Chương 4 | — |
-
-**Video demo 5–10 phút**, nên có đủ các cảnh sau và ghi mốc thời gian vào Bảng A: phần cứng và log ESP-NOW (T06); trang Master bật LED (T07); lệnh từ CoreIOT xuống quạt (T08); trang gateway bấm nút quạt (T10); thẻ node báo bất thường và `Room-AI` (T09); dashboard (T11); làm nóng cảm biến, quạt tự bật (T12); alarm và thông báo (T13).
-
-## C. Các tệp cấu hình xuất từ CoreIOT
+## B. Các tệp cấu hình xuất từ CoreIOT
 
 - `CoreIOT-Integrate/dashboard_room_monitor.json`
 - `CoreIOT-Integrate/room_environment_rule_chain.json`
-- `CoreIOT-Integrate/room_fan_rule_chain.json`
+- `CoreIOT-Integrate/room_fan_rule_chain.json` (bản đầu của RuleChain, gửi lệnh quạt ở mỗi số đo; không còn dùng, giữ để đối chiếu)

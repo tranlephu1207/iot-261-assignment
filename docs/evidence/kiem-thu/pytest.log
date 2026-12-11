@@ -1,10 +1,16 @@
-........................................................................ [ 40%]
-........................................................................ [ 80%]
-....................................                                     [100%]
+........................................................................ [ 33%]
+................................s....................................... [ 67%]
+......................................................................   [100%]
 =============================== warnings summary ===============================
 .venv/lib/python3.10/site-packages/miio/click_common.py:154
-  /Users/phutran/Documents/PhuTran/Projects/BachKhoa/LaptrinhIOT/iot-261-assignment/gateway/.venv/lib/python3.10/site-packages/miio/click_common.py:154: DeprecationWarning: 'MultiCommand' is deprecated and will be removed in Click 9.0. Use 'Group' instead.
+  .venv/lib/python3.10/site-packages/miio/click_common.py:154: DeprecationWarning: 'MultiCommand' is deprecated and will be removed in Click 9.0. Use 'Group' instead.
     class DeviceGroup(click.MultiCommand):
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-180 passed, 1 warning in 9.64s
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_tinyml_train.py:56: could not import 'tensorflow': No module named 'tensorflow'
+213 passed, 1 skipped, 1 warning in 9.99s
+
+CoreIOT-Integrate/test_cloud_connector.py
+.....                                                                    [100%]
+5 passed in 0.03s
