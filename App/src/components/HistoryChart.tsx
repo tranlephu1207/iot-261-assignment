@@ -1,63 +1,32 @@
-import { useEffect, useId, useState } from 'react';
+import { useId } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from '@expo/vector-icons/Feather';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Polyline, Stop } from 'react-native-svg';
-import { Metric, Session, SessionExpired } from '../../coreiot';
-import {
-  cardShadow,
-  errorMessage,
-  formatNumber,
-  formatTime,
-  metrics,
-  palette,
-} from '../theme/tokens';
+import { Metric, NodeKey, Session } from '../../coreiot';
+import { useHistory } from '../hooks/useHistory';
+import { cardShadow, formatNumber, formatTime, metrics, palette } from '../theme/tokens';
 import { Banner } from './Banner';
 
-export function HistoryChart({
-  session,
-  metric,
-  hours,
-  onHoursChange,
-  expire,
-}: {
+const RANGES = [
+  { h: 1, label: '1 hour' },
+  { h: 24, label: '24 hours' },
+  { h: 168, label: '7 days' },
+];
+
+type Props = {
   session: Session;
+  node: NodeKey;
   metric: Metric;
   hours: number;
   onHoursChange: (h: number) => void;
   expire: () => void;
-}) {
-  const [points, setPoints] = useState<Awaited<ReturnType<Session['history']>>>([]);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [endTime, setEndTime] = useState(Date.now);
+};
+
+export function HistoryChart({ session, node, metric, hours, onHoursChange, expire }: Props) {
+  const { points, error, loading, endTime } = useHistory(session, node, metric, hours, expire);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const info = metrics.find((m) => m.key === metric)!;
-
-  useEffect(() => {
-    let active = true;
-    async function fetchData() {
-      try {
-        const data = await session.history(metric, hours);
-        if (active) {
-          setPoints(data);
-          setEndTime(Date.now());
-          setError('');
-        }
-      } catch (e) {
-        if (!active) return;
-        if (e instanceof SessionExpired) expire();
-        else setError(errorMessage(e));
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void fetchData();
-    const timer = setInterval(fetchData, 60000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, [session, metric, hours, expire]);
+  const rangeLabel = RANGES.find((r) => r.h === hours)?.label ?? hours + ' hours';
 
   const values = points.map((p) => Number(p.value));
   const low = values.length ? Math.min(...values) : 0;
@@ -83,23 +52,21 @@ export function HistoryChart({
           </View>
           <View style={s.titleWrap}>
             <Text style={s.heading} numberOfLines={1}>
-              Biểu đồ {info.label.toLowerCase()}
+              {info.label} history
             </Text>
             <Text style={s.caption} numberOfLines={1}>
-              Trung bình theo khoảng đo ({points.length} điểm)
+              Averaged per interval ({points.length} points)
             </Text>
           </View>
         </View>
         <View style={s.segmentTrack}>
-          {[
-            { h: 1, label: '1 giờ' },
-            { h: 24, label: '24 giờ' },
-            { h: 168, label: '7 ngày' },
-          ].map(({ h, label }) => {
+          {RANGES.map(({ h, label }) => {
             const active = hours === h;
             return (
               <Pressable
                 key={h}
+                accessibilityRole="button"
+                accessibilityLabel={`Show the last ${label}`}
                 onPress={() => onHoursChange(h)}
                 style={[s.segmentItem, active && s.segmentActive]}
               >
@@ -113,34 +80,34 @@ export function HistoryChart({
       {loading ? (
         <View style={s.placeholder}>
           <ActivityIndicator color={palette.primary} />
-          <Text style={s.caption}>Đang tải dữ liệu lịch sử…</Text>
+          <Text style={s.caption}>Loading history…</Text>
         </View>
       ) : error ? (
         <Banner tone="danger" icon="alert-circle" text={error} />
       ) : !last ? (
         <View style={s.placeholder}>
           <Icon name="bar-chart-2" size={24} color={palette.muted} />
-          <Text style={s.sub}>Chưa có số đo trong khoảng này.</Text>
+          <Text style={s.sub}>No readings in this range.</Text>
         </View>
       ) : (
         <>
           <View style={s.statStrip}>
             <View style={s.statCell}>
-              <Text style={s.statLabel}>Thấp nhất</Text>
+              <Text style={s.statLabel}>Lowest</Text>
               <Text style={s.statValue}>
                 {formatNumber(low)} <Text style={s.statUnit}>{info.unit}</Text>
               </Text>
             </View>
             <View style={s.statDivider} />
             <View style={s.statCell}>
-              <Text style={s.statLabel}>Gần nhất</Text>
+              <Text style={s.statLabel}>Latest</Text>
               <Text style={[s.statValue, { color: info.color }]}>
                 {formatNumber(last.value)} <Text style={s.statUnit}>{info.unit}</Text>
               </Text>
             </View>
             <View style={s.statDivider} />
             <View style={s.statCell}>
-              <Text style={s.statLabel}>Cao nhất</Text>
+              <Text style={s.statLabel}>Highest</Text>
               <Text style={s.statValue}>
                 {formatNumber(high)} <Text style={s.statUnit}>{info.unit}</Text>
               </Text>
@@ -179,7 +146,13 @@ export function HistoryChart({
                     strokeLinecap="round"
                   />
                 )}
-                <Circle cx={chart.at(-1)!.x} cy={chart.at(-1)!.y} r="7" fill={info.color} opacity="0.2" />
+                <Circle
+                  cx={chart.at(-1)!.x}
+                  cy={chart.at(-1)!.y}
+                  r="7"
+                  fill={info.color}
+                  opacity="0.2"
+                />
                 <Circle
                   cx={chart.at(-1)!.x}
                   cy={chart.at(-1)!.y}
@@ -191,8 +164,8 @@ export function HistoryChart({
               </Svg>
             </View>
             <View style={s.between}>
-              <Text style={s.caption}>{hours === 168 ? '7 ngày' : hours + ' giờ'} trước</Text>
-              <Text style={s.caption}>Cập nhật {formatTime(last.ts)}</Text>
+              <Text style={s.caption}>{rangeLabel} ago</Text>
+              <Text style={s.caption}>Updated {formatTime(last.ts)}</Text>
             </View>
           </View>
         </>

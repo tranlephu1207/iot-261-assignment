@@ -1,9 +1,26 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from '@expo/vector-icons/Feather';
-import { blueGradientBg, cardShadow, formatShortDateTime, palette } from '../theme/tokens';
+import { Point } from '../../coreiot';
+import {
+  blueGradientBg,
+  cardShadow,
+  formatShortDateTime,
+  palette,
+  STALE_AFTER_MS,
+} from '../theme/tokens';
 import { Banner } from './Banner';
 
 export type FanFeedback = { tone: 'success' | 'danger'; text: string } | null;
+
+export type FanStatus = {
+  fan?: Point;
+  fanOn: boolean;
+  fanOff: boolean;
+  fanSimulated: boolean;
+  now: number;
+  sending: boolean;
+  feedback: FanFeedback;
+};
 
 export function FanQuickCard({
   fanId,
@@ -15,15 +32,8 @@ export function FanQuickCard({
   sending,
   feedback,
   onControl,
-}: {
+}: FanStatus & {
   fanId?: string;
-  fan?: { ts: number; value: string | number | boolean };
-  fanOn: boolean;
-  fanOff: boolean;
-  fanSimulated: boolean;
-  now: number;
-  sending: boolean;
-  feedback: FanFeedback;
   onControl: (on: boolean) => void;
 }) {
   return (
@@ -34,13 +44,13 @@ export function FanQuickCard({
             <Icon name="wind" size={22} color={fanOn ? '#FFFFFF' : palette.sub} />
           </View>
           <View style={{ gap: 2 }}>
-            <Text style={s.heading}>Quạt phòng</Text>
+            <Text style={s.heading}>Room fan</Text>
             <Text style={s.caption}>
               {!fanId
-                ? 'Chưa tìm thấy Room-Fan'
+                ? 'Room-Fan was not found'
                 : fan
-                  ? 'Cập nhật ' + formatShortDateTime(fan.ts)
-                  : 'Chờ trạng thái từ thiết bị'}
+                  ? 'Updated ' + formatShortDateTime(fan.ts)
+                  : 'Waiting for the fan to report'}
             </Text>
           </View>
         </View>
@@ -63,21 +73,27 @@ export function FanQuickCard({
               ]}
             />
             <Text style={[s.statusText, { color: fanOn ? palette.titleBlue : palette.sub }]}>
-              {fanOn ? 'Đang bật' : fanOff ? 'Đang tắt' : 'Chưa rõ'}
+              {fanOn ? 'On' : fanOff ? 'Off' : 'Unknown'}
             </Text>
           </View>
         )}
       </View>
 
-      {fan && now - fan.ts > 60000 && (
-        <Banner tone="warn" icon="clock" text="Trạng thái đã cũ. Chờ Gateway cập nhật." />
+      {fan && now - fan.ts > STALE_AFTER_MS && (
+        <Banner tone="warn" icon="clock" text="This state is old. Waiting for the gateway." />
       )}
       {fanSimulated && (
-        <Banner tone="danger" icon="alert-triangle" text="Trạng thái này thuộc mẫu mô phỏng." />
+        <Banner
+          tone="danger"
+          icon="alert-triangle"
+          text="This state comes from a simulated sample."
+        />
       )}
 
       <View style={s.row}>
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Turn the fan on"
           disabled={sending || !fanId}
           onPress={() => onControl(true)}
           style={({ pressed }) => [
@@ -87,10 +103,12 @@ export function FanQuickCard({
           ]}
         >
           <Icon name="power" size={16} color="#FFFFFF" />
-          <Text style={s.btnOnText}>Bật quạt</Text>
+          <Text style={s.btnOnText}>Turn on</Text>
         </Pressable>
 
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Turn the fan off"
           disabled={sending || !fanId}
           onPress={() => onControl(false)}
           style={({ pressed }) => [
@@ -101,7 +119,7 @@ export function FanQuickCard({
           ]}
         >
           <Icon name="power" size={16} color={palette.ink} />
-          <Text style={s.btnOffText}>Tắt quạt</Text>
+          <Text style={s.btnOffText}>Turn off</Text>
         </Pressable>
       </View>
 
@@ -116,7 +134,7 @@ export function FanQuickCard({
       <View style={[s.row, { gap: 6 }]}>
         <Icon name="info" size={13} color={palette.muted} />
         <Text style={[s.caption, { flex: 1 }]}>
-          RuleChain tự động có thể đổi trạng thái ở lần đo tiếp theo.
+          The rule chain may change the fan again when the temperature crosses a threshold.
         </Text>
       </View>
     </View>

@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from '@expo/vector-icons/Feather';
-import { isSimulatedSample, Metric, Series, Session } from '../../../coreiot';
+import { isSimulatedSample, Metric, NodeKey, nodes, Series, Session } from '../../../coreiot';
 import { Banner } from '../../components/Banner';
 import { HistoryChart } from '../../components/HistoryChart';
+import { NodeSwitch } from '../../components/NodeSwitch';
 import { SectionHeading } from '../../components/SectionHeading';
 import {
   blueGradientBg,
@@ -13,23 +14,30 @@ import {
   palette,
 } from '../../theme/tokens';
 
-export function ChartsTab({
-  session,
-  env,
-  metric,
-  hours,
-  onSelectMetric,
-  onHoursChange,
-  expire,
-}: {
+type Props = {
   session: Session;
   env: Series;
+  node: NodeKey;
   metric: Metric;
   hours: number;
+  onSelectNode: (node: NodeKey) => void;
   onSelectMetric: (m: Metric) => void;
   onHoursChange: (h: number) => void;
   expire: () => void;
-}) {
+};
+
+export function ChartsTab({
+  session,
+  env,
+  node,
+  metric,
+  hours,
+  onSelectNode,
+  onSelectMetric,
+  onHoursChange,
+  expire,
+}: Props) {
+  const nodeInfo = nodes.find((n) => n.key === node)!;
   const activeInfo = metrics.find((m) => m.key === metric)!;
   const activePoint = env[metric]?.[0];
   const activeSimulated = isSimulatedSample(env, metric);
@@ -39,18 +47,22 @@ export function ChartsTab({
       <View style={s.hero}>
         <View style={s.between}>
           <View style={{ gap: 3, flex: 1 }}>
-            <Text style={s.heroTitle}>Phân tích lịch sử</Text>
-            <Text style={s.heroSub}>Dữ liệu cảm biến Room-Environment</Text>
+            <Text style={s.heroTitle}>History</Text>
+            <Text style={s.heroSub}>
+              {nodeInfo.label} · {nodeInfo.device}
+            </Text>
           </View>
           <View style={s.valueBox}>
             <Text style={s.valueText}>
               {formatNumber(activeSimulated ? undefined : activePoint?.value)}
               <Text style={s.unitText}> {activeInfo.unit}</Text>
             </Text>
-            <Text style={s.valueLabel}>{activeInfo.label} hiện tại</Text>
+            <Text style={s.valueLabel}>{activeInfo.label} now</Text>
           </View>
         </View>
       </View>
+
+      <NodeSwitch node={node} nodeIds={session.nodeIds} onChange={onSelectNode} />
 
       <View style={s.pillsRow}>
         {metrics.map((m) => {
@@ -58,6 +70,8 @@ export function ChartsTab({
           return (
             <Pressable
               key={m.key}
+              accessibilityRole="button"
+              accessibilityLabel={`Chart ${m.label}`}
               onPress={() => onSelectMetric(m.key)}
               style={[s.pill, active && s.pillActive]}
             >
@@ -68,21 +82,22 @@ export function ChartsTab({
         })}
       </View>
 
-      {session.envId ? (
+      {session.nodeIds[node] ? (
         <HistoryChart
-          key={`${metric}-${hours}`}
+          key={`${node}-${metric}-${hours}`}
           session={session}
+          node={node}
           metric={metric}
           hours={hours}
           onHoursChange={onHoursChange}
           expire={expire}
         />
       ) : (
-        <Banner tone="danger" icon="alert-circle" text="Chưa tìm thấy thiết bị Room-Environment." />
+        <Banner tone="danger" icon="alert-circle" text={`${nodeInfo.device} was not found.`} />
       )}
 
       <View style={s.card}>
-        <SectionHeading title="Thông số hiện tại" />
+        <SectionHeading title="Current readings" />
         <View style={{ gap: 10 }}>
           {metrics.map((m) => {
             const point = env[m.key]?.[0];
@@ -97,10 +112,10 @@ export function ChartsTab({
                     <Text style={s.rowTitle}>{m.label}</Text>
                     <Text style={s.caption}>
                       {simulated
-                        ? 'Mẫu mô phỏng'
+                        ? 'Simulated sample'
                         : point
-                          ? 'Đo lúc ' + formatShortDateTime(point.ts)
-                          : 'Chưa có dữ liệu'}
+                          ? 'Measured ' + formatShortDateTime(point.ts)
+                          : 'No data yet'}
                     </Text>
                   </View>
                 </View>

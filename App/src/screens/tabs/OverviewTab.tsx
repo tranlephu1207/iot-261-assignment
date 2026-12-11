@@ -1,59 +1,93 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from '@expo/vector-icons/Feather';
-import { isSimulatedSample, Metric, Series } from '../../../coreiot';
+import {
+  isSimulatedSample,
+  Metric,
+  newestSampleTs,
+  NodeKey,
+  nodes,
+  Session,
+  Snapshot,
+  verdict,
+} from '../../../coreiot';
+import { AnomalyCard, Detector } from '../../components/AnomalyCard';
 import { Banner } from '../../components/Banner';
-import { FanFeedback, FanQuickCard } from '../../components/FanQuickCard';
+import { FanQuickCard, FanStatus } from '../../components/FanQuickCard';
 import { Landscape } from '../../components/Landscape';
+import { NodeSwitch } from '../../components/NodeSwitch';
 import { SectionHeading } from '../../components/SectionHeading';
 import {
   blueGradientBg,
   cardShadow,
   formatNumber,
   formatTime,
-  getAirQualityBadge,
   metrics,
   palette,
+  STALE_AFTER_MS,
   TabKey,
 } from '../../theme/tokens';
 
+const OVERHEAT_ALARM = 'ROOM_OVERHEAT';
+
+type Props = {
+  session: Session;
+  data: Snapshot;
+  node: NodeKey;
+  metric: Metric;
+  fanStatus: FanStatus;
+  onSelectNode: (node: NodeKey) => void;
+  onSelectMetric: (metric: Metric) => void;
+  onNavigate: (tab: TabKey) => void;
+  onControlFan: (on: boolean) => void;
+};
+
 export function OverviewTab({
-  env,
-  envId,
-  fanId,
-  fan,
-  fanOn,
-  fanOff,
-  fanSimulated,
-  latest,
-  envFresh,
-  now,
+  session,
+  data,
+  node,
   metric,
-  sending,
-  feedback,
+  fanStatus,
+  onSelectNode,
   onSelectMetric,
   onNavigate,
   onControlFan,
-}: {
-  env: Series;
-  envId?: string;
-  fanId?: string;
-  fan?: { ts: number; value: string | number | boolean };
-  fanOn: boolean;
-  fanOff: boolean;
-  fanSimulated: boolean;
-  latest: number;
-  envFresh: boolean;
-  now: number;
-  metric: Metric;
-  sending: boolean;
-  feedback: FanFeedback;
-  onSelectMetric: (m: Metric) => void;
-  onNavigate: (tab: TabKey) => void;
-  onControlFan: (on: boolean) => void;
-}) {
+}: Props) {
+  const info = nodes.find((n) => n.key === node)!;
+  const env = data.env[node];
+  const hasNode = !!session.nodeIds[node];
+  const latest = newestSampleTs(env);
+  const envFresh = latest > 0 && fanStatus.now - latest <= STALE_AFTER_MS;
+  const alarm = data.alarms[node];
   const simulatedMetrics = metrics.filter((m) => isSimulatedSample(env, m.key));
-  const pm25Value = isSimulatedSample(env, 'pm25') ? undefined : env.pm25?.[0]?.value;
-  const aqi = getAirQualityBadge(pm25Value);
+  const statusColor = envFresh ? '#4ADE80' : latest ? '#FBBF24' : '#CBD5E1';
+  const statusLabel = envFresh ? 'Live' : latest ? 'Waiting for a new sample' : 'Not connected';
+  const alarmText =
+    alarm?.type === OVERHEAT_ALARM
+      ? `Overheat alarm on ${info.label} since ${formatTime(alarm.createdTime)}.`
+      : `Alarm ${alarm?.type} is active on ${info.label}.`;
+
+  const detectors: Detector[] = [
+    {
+      key: 'gateway',
+      title: 'Gateway detector',
+      model: 'One-Class SVM',
+      icon: 'server',
+      verdict: verdict(data.ai, info.aiPrefix + '_anomaly'),
+      score: data.ai[info.aiPrefix + '_score']?.[0]?.value,
+    },
+    ...(env.tinyml_anomaly
+      ? [
+          {
+            key: 'device',
+            title: 'On-device TinyML',
+            model: 'TensorFlow Lite Micro',
+            icon: 'cpu' as const,
+            verdict: verdict(env, 'tinyml_anomaly'),
+            score: env.tinyml_score?.[0]?.value,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <>
@@ -62,52 +96,45 @@ export function OverviewTab({
         <View style={s.heroContent}>
           <View style={s.between}>
             <View style={s.statusPill}>
-              <View
-                style={[
-                  s.statusDot,
-                  { backgroundColor: envFresh ? '#4ADE80' : latest ? '#FBBF24' : '#CBD5E1' },
-                ]}
-              />
-              <Text style={s.statusPillText}>
-                {envFresh ? 'Đang cập nhật' : latest ? 'Chờ mẫu mới' : 'Chờ kết nối'}
-              </Text>
+              <View style={[s.statusDot, { backgroundColor: statusColor }]} />
+              <Text style={s.statusPillText}>{statusLabel}</Text>
             </View>
-            {aqi && (
-              <View style={[s.aqiPill, { backgroundColor: aqi.bg }]}>
-                <Text style={[s.aqiText, { color: aqi.color }]}>{aqi.label}</Text>
-              </View>
-            )}
           </View>
           <View style={{ gap: 2 }}>
-            <Text style={s.heroTitle}>Phòng học</Text>
+            <Text style={s.heroTitle}>Bedroom · {info.label}</Text>
             <Text style={s.heroSub}>
-              {latest ? 'Mẫu gần nhất lúc ' + formatTime(latest) : 'Chưa nhận được số đo từ cảm biến'}
+              {latest ? 'Last sample at ' + formatTime(latest) : 'No readings from this node yet'}
             </Text>
           </View>
         </View>
       </View>
 
+      <NodeSwitch node={node} nodeIds={session.nodeIds} onChange={onSelectNode} />
+
+      {!!alarm && <Banner tone="danger" icon="alert-octagon" text={alarmText} />}
       {simulatedMetrics.length > 0 && (
         <Banner
           tone="warn"
           icon="alert-triangle"
-          text={`${simulatedMetrics.map((m) => m.label).join(', ')} đang lưu mẫu mô phỏng. Chờ cảm biến gửi số đo mới.`}
+          text={`${simulatedMetrics.map((m) => m.label).join(', ')}: the last sample was simulated. Waiting for the sensor.`}
         />
       )}
-      {!envId && (
-        <Banner tone="danger" icon="alert-circle" text="Chưa tìm thấy thiết bị Room-Environment." />
+      {!hasNode && (
+        <Banner tone="danger" icon="alert-circle" text={`${info.device} was not found.`} />
       )}
 
       <View style={{ gap: 10 }}>
         <SectionHeading
-          title="Môi trường"
+          title="Environment"
           right={
-            envId ? (
+            hasNode ? (
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="View charts"
                 onPress={() => onNavigate('charts')}
                 style={({ pressed }) => [s.linkPill, pressed && { opacity: 0.72 }]}
               >
-                <Text style={s.linkPillText}>Xem biểu đồ</Text>
+                <Text style={s.linkPillText}>View charts</Text>
                 <Icon name="chevron-right" size={14} color={palette.primary} />
               </Pressable>
             ) : null
@@ -118,11 +145,13 @@ export function OverviewTab({
           {metrics.map((m) => {
             const point = env[m.key]?.[0];
             const simulated = isSimulatedSample(env, m.key);
-            const stale = !simulated && !!point && now - point.ts > 60000;
+            const stale = !simulated && !!point && fanStatus.now - point.ts > STALE_AFTER_MS;
             const selected = metric === m.key;
             return (
               <Pressable
                 key={m.key}
+                accessibilityRole="button"
+                accessibilityLabel={m.label}
                 onPress={() => onSelectMetric(m.key)}
                 style={({ pressed }) => [
                   s.metricCard,
@@ -151,13 +180,13 @@ export function OverviewTab({
                 {simulated ? (
                   <View style={[s.microBadge, { backgroundColor: palette.dangerBg }]}>
                     <Text style={[s.microBadgeText, { color: palette.danger }]} numberOfLines={1}>
-                      Mô phỏng
+                      Simulated
                     </Text>
                   </View>
                 ) : stale ? (
                   <View style={[s.microBadge, { backgroundColor: palette.warnBg }]}>
                     <Text style={[s.microBadgeText, { color: palette.warn }]} numberOfLines={1}>
-                      Mẫu cũ
+                      Old sample
                     </Text>
                   </View>
                 ) : (
@@ -174,29 +203,26 @@ export function OverviewTab({
       </View>
 
       <View style={{ gap: 10 }}>
+        <SectionHeading title="Anomaly detection" />
+        <AnomalyCard detectors={detectors} />
+      </View>
+
+      <View style={{ gap: 10 }}>
         <SectionHeading
-          title="Điều khiển nhanh"
+          title="Quick control"
           right={
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Fan details"
               onPress={() => onNavigate('devices')}
               style={({ pressed }) => [s.linkPill, pressed && { opacity: 0.72 }]}
             >
-              <Text style={s.linkPillText}>Chi tiết</Text>
+              <Text style={s.linkPillText}>Details</Text>
               <Icon name="chevron-right" size={14} color={palette.primary} />
             </Pressable>
           }
         />
-        <FanQuickCard
-          fanId={fanId}
-          fan={fan}
-          fanOn={fanOn}
-          fanOff={fanOff}
-          fanSimulated={fanSimulated}
-          now={now}
-          sending={sending}
-          feedback={feedback}
-          onControl={onControlFan}
-        />
+        <FanQuickCard fanId={session.fanId} {...fanStatus} onControl={onControlFan} />
       </View>
     </>
   );
@@ -230,8 +256,6 @@ const s = StyleSheet.create({
   },
   statusDot: { width: 7, height: 7, borderRadius: 99 },
   statusPillText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF' },
-  aqiPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
-  aqiText: { fontSize: 12, fontWeight: '700' },
   heroTitle: { fontSize: 25, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.6 },
   heroSub: { fontSize: 13.5, color: '#D7ECFF', fontWeight: '500' },
   linkPill: {
@@ -250,7 +274,7 @@ const s = StyleSheet.create({
     minWidth: 0,
     backgroundColor: palette.surface,
     borderRadius: 20,
-    paddingHorizontal: 11,
+    paddingHorizontal: 14,
     paddingTop: 12,
     paddingBottom: 14,
     gap: 6,
@@ -270,14 +294,14 @@ const s = StyleSheet.create({
   metricLabel: { fontSize: 12.5, fontWeight: '600', color: palette.sub, marginTop: 2 },
   valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 3 },
   metricNumber: {
-    fontSize: 21,
+    fontSize: 26,
     fontWeight: '800',
     color: palette.ink,
     letterSpacing: -0.6,
     fontVariant: ['tabular-nums'],
     flexShrink: 1,
   },
-  metricUnit: { fontSize: 11.5, fontWeight: '600', color: palette.muted },
+  metricUnit: { fontSize: 13, fontWeight: '600', color: palette.muted },
   metricTime: { fontSize: 11, color: palette.muted, fontVariant: ['tabular-nums'] },
   microBadge: {
     alignSelf: 'flex-start',

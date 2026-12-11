@@ -1,9 +1,6 @@
-import { ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Keyboard,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,63 +9,37 @@ import {
   View,
 } from 'react-native';
 import Icon from '@expo/vector-icons/Feather';
-import { login, Session } from '../../coreiot';
+import { serverHost, Session } from '../../coreiot';
 import { Banner } from '../components/Banner';
 import { Brand } from '../components/Brand';
 import { Landscape } from '../components/Landscape';
-import { blueGradientBg, cardShadow, errorMessage, palette } from '../theme/tokens';
+import { useSignInForm } from '../hooks/useSignInForm';
+import { blueGradientBg, cardShadow, palette } from '../theme/tokens';
 
-export function SignInScreen({
-  onLogin,
-  notice,
-}: {
+type Props = {
   onLogin: (session: Session) => void;
   notice: string;
-}) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [show, setShow] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(notice);
-  const [focused, setFocused] = useState<'email' | 'password' | null>(null);
-  const [keyboardOpen, setKeyboardOpen] = useState(false);
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
+};
 
-  useEffect(() => {
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const showSub = Keyboard.addListener(showEvent, () => {
-      setKeyboardOpen(true);
-      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
-    });
-    const hideSub = Keyboard.addListener(hideEvent, () => {
-      setKeyboardOpen(false);
-    });
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, []);
-
-  function focusScroll() {
-    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
-  }
-
-  async function submit() {
-    if (busy) return;
-    if (!email.trim() || !password) return setError('Điền email và mật khẩu CoreIOT để tiếp tục.');
-    Keyboard.dismiss();
-    setBusy(true);
-    setError('');
-    try {
-      onLogin(await login(email.trim(), password));
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  }
+export function SignInScreen({ onLogin, notice }: Props) {
+  const {
+    email,
+    setEmail,
+    password,
+    setPassword,
+    isPasswordVisible,
+    togglePasswordVisible,
+    busy,
+    error,
+    focused,
+    focus,
+    blur,
+    keyboardOpen,
+    scrollRef,
+    passwordRef,
+    focusPassword,
+    submit,
+  } = useSignInForm(onLogin, notice);
 
   return (
     <KeyboardAvoidingView style={s.flex} behavior="padding">
@@ -95,8 +66,8 @@ export function SignInScreen({
                 <Text style={s.heroPillText}>CoreIOT Cloud</Text>
               </View>
               <View style={{ gap: 4 }}>
-                <Text style={s.heroTitle}>Không khí{'\n'}phòng học</Text>
-                <Text style={s.heroSub}>Theo dõi cảm biến & điều khiển quạt theo thời gian thực</Text>
+                <Text style={s.heroTitle}>Bedroom{'\n'}climate</Text>
+                <Text style={s.heroSub}>Watch the sensors and control the fan in real time</Text>
               </View>
             </View>
           </View>
@@ -106,9 +77,9 @@ export function SignInScreen({
           <View style={{ gap: 5 }}>
             <View style={[s.row, { gap: 8 }]}>
               <View style={s.accent} />
-              <Text style={s.cardTitle}>Đăng nhập</Text>
+              <Text style={s.cardTitle}>Sign in</Text>
             </View>
-            <Text style={s.sub}>Dùng tài khoản CoreIOT của bạn để kết nối thiết bị</Text>
+            <Text style={s.sub}>Use your CoreIOT account to reach the room devices</Text>
           </View>
 
           <View style={s.field}>
@@ -123,11 +94,8 @@ export function SignInScreen({
                 accessibilityLabel="Email"
                 value={email}
                 onChangeText={setEmail}
-                onFocus={() => {
-                  setFocused('email');
-                  focusScroll();
-                }}
-                onBlur={() => setFocused((f) => (f === 'email' ? null : f))}
+                onFocus={() => focus('email')}
+                onBlur={() => blur('email')}
                 style={s.input}
                 keyboardType="email-address"
                 autoCapitalize="none"
@@ -137,13 +105,13 @@ export function SignInScreen({
                 placeholderTextColor="#8AA0BD"
                 returnKeyType="next"
                 blurOnSubmit={false}
-                onSubmitEditing={() => passwordRef.current?.focus()}
+                onSubmitEditing={focusPassword}
               />
             </View>
           </View>
 
           <View style={s.field}>
-            <Text style={s.label}>Mật khẩu</Text>
+            <Text style={s.label}>Password</Text>
             <View style={[s.inputBox, focused === 'password' && s.inputBoxFocused]}>
               <Icon
                 name="lock"
@@ -152,29 +120,27 @@ export function SignInScreen({
               />
               <TextInput
                 ref={passwordRef}
-                accessibilityLabel="Mật khẩu"
+                accessibilityLabel="Password"
                 value={password}
                 onChangeText={setPassword}
-                onFocus={() => {
-                  setFocused('password');
-                  focusScroll();
-                }}
-                onBlur={() => setFocused((f) => (f === 'password' ? null : f))}
-                secureTextEntry={!show}
+                onFocus={() => focus('password')}
+                onBlur={() => blur('password')}
+                secureTextEntry={!isPasswordVisible}
                 style={s.input}
                 autoCapitalize="none"
                 autoComplete="current-password"
-                placeholder="Nhập mật khẩu CoreIOT"
+                placeholder="Your CoreIOT password"
                 placeholderTextColor="#8AA0BD"
                 returnKeyType="go"
                 onSubmitEditing={submit}
               />
               <Pressable
                 hitSlop={10}
-                accessibilityLabel={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                onPress={() => setShow(!show)}
+                accessibilityRole="button"
+                accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
+                onPress={togglePasswordVisible}
               >
-                <Icon name={show ? 'eye-off' : 'eye'} color={palette.sub} size={19} />
+                <Icon name={isPasswordVisible ? 'eye-off' : 'eye'} color={palette.sub} size={19} />
               </Pressable>
             </View>
           </View>
@@ -183,6 +149,7 @@ export function SignInScreen({
 
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Sign in"
             disabled={busy}
             onPress={submit}
             style={({ pressed }) => [s.primaryBtn, (pressed || busy) && { opacity: 0.85 }]}
@@ -191,7 +158,7 @@ export function SignInScreen({
               <ActivityIndicator color="#FFFFFF" />
             ) : (
               <>
-                <Text style={s.primaryBtnText}>Đăng nhập</Text>
+                <Text style={s.primaryBtnText}>Sign in</Text>
                 <Icon name="arrow-right" size={18} color="#FFFFFF" />
               </>
             )}
@@ -200,7 +167,7 @@ export function SignInScreen({
 
         <View style={[s.row, { justifyContent: 'center', gap: 6 }]}>
           <Icon name="shield" color={palette.muted} size={13} />
-          <Text style={s.footerNote}>Kết nối bảo mật tới app.coreiot.io</Text>
+          <Text style={s.footerNote}>Connecting to {serverHost}</Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

@@ -32,13 +32,12 @@ export const blueGradient = {
   to: '#1C9BF6',
 } as const;
 
-export const blueGradientBg =
-  'linear-gradient(135deg, #093BB0 0%, #136AE8 55%, #1C9BF6 100%)';
+export const blueGradientBg = 'linear-gradient(135deg, #093BB0 0%, #136AE8 55%, #1C9BF6 100%)';
 
 export const metrics = [
   {
     key: 'temperature',
-    label: 'Nhiệt độ',
+    label: 'Temperature',
     icon: 'thermometer',
     unit: '°C',
     color: '#E06724',
@@ -46,21 +45,15 @@ export const metrics = [
   },
   {
     key: 'humidity',
-    label: 'Độ ẩm',
+    label: 'Humidity',
     icon: 'droplet',
     unit: '%',
     color: '#1570EF',
     tint: '#E8F2FF',
   },
-  {
-    key: 'pm25',
-    label: 'PM2.5',
-    icon: 'wind',
-    unit: 'µg/m³',
-    color: '#0B8A80',
-    tint: '#E6F7F5',
-  },
 ] as const;
+
+export const STALE_AFTER_MS = 60000;
 
 export type TabKey = 'overview' | 'charts' | 'devices';
 
@@ -91,17 +84,17 @@ export const navShadow = Platform.select({
 });
 
 export const errorMessage = (error: unknown) =>
-  error instanceof Error ? error.message : 'Hãy thử lại.';
+  error instanceof Error ? error.message : 'Please try again.';
 
 export const formatTime = (ts: number) =>
-  new Date(ts).toLocaleTimeString('vi-VN', {
+  new Date(ts).toLocaleTimeString('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
   });
 
 export const formatShortDateTime = (ts: number) =>
-  new Date(ts).toLocaleString('vi-VN', {
+  new Date(ts).toLocaleString('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
     day: '2-digit',
@@ -111,12 +104,4 @@ export const formatShortDateTime = (ts: number) =>
 export const formatNumber = (value: unknown) =>
   value == null || value === '' || !Number.isFinite(Number(value))
     ? '—'
-    : String(Math.round(Number(value) * 10) / 10).replace('.', ',');
-
-export function getAirQualityBadge(pm25: unknown) {
-  const n = Number(pm25);
-  if (pm25 == null || pm25 === '' || !Number.isFinite(n)) return null;
-  if (n <= 12) return { label: 'Không khí tốt', bg: '#FFFFFF', color: '#0A7A5B' };
-  if (n <= 35) return { label: 'Trung bình', bg: '#FFFFFF', color: '#B06509' };
-  return { label: 'Cần thông gió', bg: '#FFFFFF', color: '#C83428' };
-}
+    : String(Math.round(Number(value) * 10) / 10);

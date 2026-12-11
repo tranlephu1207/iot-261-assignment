@@ -1,8 +1,17 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from '@expo/vector-icons/Feather';
-import { isSimulatedSample, Series, Session } from '../../../coreiot';
+import {
+  isSimulatedSample,
+  newestSampleTs,
+  NodeKey,
+  nodes,
+  Series,
+  serverHost,
+  Session,
+  Snapshot,
+} from '../../../coreiot';
 import { Banner } from '../../components/Banner';
-import { FanFeedback } from '../../components/FanQuickCard';
+import { FanStatus } from '../../components/FanQuickCard';
 import { SectionHeading } from '../../components/SectionHeading';
 import {
   blueGradientBg,
@@ -11,53 +20,123 @@ import {
   formatShortDateTime,
   formatTime,
   palette,
-  TabKey,
+  STALE_AFTER_MS,
 } from '../../theme/tokens';
+
+type Props = {
+  session: Session;
+  data: Snapshot;
+  fanStatus: FanStatus;
+  onControlFan: (on: boolean) => void;
+  onOpenCharts: (node: NodeKey) => void;
+  onLogout: () => void;
+};
+
+type ChipTone = { bg: string; fg: string; label: string };
+
+function reading(env: Series, key: string): string {
+  return formatNumber(isSimulatedSample(env, key) ? undefined : env[key]?.[0]?.value);
+}
+
+function StatusChip({ tone }: { tone: ChipTone }) {
+  return (
+    <View style={[s.tileChip, { backgroundColor: tone.bg }]}>
+      <View style={[s.tileDot, { backgroundColor: tone.fg }]} />
+      <Text style={[s.tileChipText, { color: tone.fg }]}>{tone.label}</Text>
+    </View>
+  );
+}
+
+type NodeTileProps = {
+  label: string;
+  device: string;
+  found: boolean;
+  env: Series;
+  now: number;
+  onPress: () => void;
+};
+
+function NodeTile({ label, device, found, env, now, onPress }: NodeTileProps) {
+  const latest = newestSampleTs(env);
+  const fresh = latest > 0 && now - latest <= STALE_AFTER_MS;
+  const tone: ChipTone = !found
+    ? { bg: palette.dangerBg, fg: palette.danger, label: 'Missing' }
+    : fresh
+      ? { bg: palette.successBg, fg: palette.success, label: 'Live' }
+      : { bg: palette.warnBg, fg: palette.warn, label: 'Stale' };
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label} charts`}
+      disabled={!found}
+      onPress={onPress}
+      style={({ pressed }) => [s.tile, pressed && { opacity: 0.86 }]}
+    >
+      <View style={s.between}>
+        <View style={[s.tileIconBox, s.tileIconGradient]}>
+          <Icon name="cpu" size={19} color="#FFFFFF" />
+        </View>
+        <StatusChip tone={tone} />
+      </View>
+
+      <View style={{ gap: 2 }}>
+        <Text style={s.tileTitle}>{label}</Text>
+        <Text style={s.tileSub} numberOfLines={1}>
+          {device}
+        </Text>
+      </View>
+
+      <View style={s.tileDivider} />
+
+      <View style={s.between}>
+        <Text style={s.tileMeta} numberOfLines={1}>
+          {reading(env, 'temperature')}°C • {reading(env, 'humidity')}%
+        </Text>
+        <Icon name="chevron-right" size={15} color={palette.primary} />
+      </View>
+    </Pressable>
+  );
+}
 
 export function DevicesTab({
   session,
-  env,
-  envFresh,
-  fan,
-  fanOn,
-  fanOff,
-  fanSimulated,
-  now,
-  sending,
-  feedback,
+  data,
+  fanStatus,
   onControlFan,
-  onNavigate,
+  onOpenCharts,
   onLogout,
-}: {
-  session: Session;
-  env: Series;
-  envFresh: boolean;
-  fan?: { ts: number; value: string | number | boolean };
-  fanOn: boolean;
-  fanOff: boolean;
-  fanSimulated: boolean;
-  now: number;
-  sending: boolean;
-  feedback: FanFeedback;
-  onControlFan: (on: boolean) => void;
-  onNavigate: (tab: TabKey) => void;
-  onLogout: () => void;
-}) {
-  const connectedCount = (session.envId ? 1 : 0) + (session.fanId ? 1 : 0);
+}: Props) {
+  const { fan, fanOn, fanOff, fanSimulated, now, sending, feedback } = fanStatus;
+  const hasFan = !!session.fanId;
+  const controlDisabled = sending || !hasFan;
+  const foundCount = nodes.filter((n) => session.nodeIds[n.key]).length + (hasFan ? 1 : 0);
+  const fanStateLabel = fanOn ? 'On' : fanOff ? 'Off' : 'Unknown';
+  const fanSubtitle = !hasFan
+    ? 'Room-Fan was not found'
+    : fan
+      ? 'Room-Fan • ' + formatShortDateTime(fan.ts)
+      : 'Room-Fan • Waiting for a report';
+  const dialHint = sending
+    ? 'Sending the command to the gateway…'
+    : !hasFan
+      ? 'No fan to control'
+      : fanOn
+        ? 'Tap the dial to turn the fan off'
+        : 'Tap the dial to turn the fan on';
+  const fanTone: ChipTone = !hasFan
+    ? { bg: palette.dangerBg, fg: palette.danger, label: 'Missing' }
+    : fanOn
+      ? { bg: palette.primarySoft, fg: palette.titleBlue, label: 'On' }
+      : { bg: palette.surfaceMuted, fg: palette.sub, label: fanOff ? 'Off' : 'Unknown' };
 
   return (
     <>
       <View style={[s.console, fanOn ? s.consoleOn : s.consoleOff]}>
         <View style={s.between}>
           <View style={{ gap: 2 }}>
-            <Text style={[s.consoleTitle, !fanOn && { color: palette.titleBlue }]}>Quạt phòng</Text>
-            <Text style={[s.consoleSub, !fanOn && { color: palette.sub }]}>
-              {!session.fanId
-                ? 'Chưa tìm thấy Room-Fan'
-                : fan
-                  ? 'Room-Fan • ' + formatShortDateTime(fan.ts)
-                  : 'Room-Fan • Chờ tín hiệu'}
-            </Text>
+            <Text style={[s.consoleTitle, !fanOn && { color: palette.titleBlue }]}>Room fan</Text>
+            <Text style={[s.consoleSub, !fanOn && { color: palette.sub }]}>{fanSubtitle}</Text>
           </View>
 
           <View
@@ -69,13 +148,11 @@ export function DevicesTab({
             <View
               style={[
                 s.statusDot,
-                {
-                  backgroundColor: fanOn ? '#4ADE80' : fanOff ? palette.muted : '#F59E0B',
-                },
+                { backgroundColor: fanOn ? '#4ADE80' : fanOff ? palette.muted : '#F59E0B' },
               ]}
             />
             <Text style={[s.consoleBadgeText, !fanOn && { color: palette.titleBlue }]}>
-              {fanOn ? 'Đang bật' : fanOff ? 'Đang tắt' : 'Chưa rõ'}
+              {fanStateLabel}
             </Text>
           </View>
         </View>
@@ -83,14 +160,14 @@ export function DevicesTab({
         <View style={s.dialSection}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={fanOn ? 'Tắt quạt phòng' : 'Bật quạt phòng'}
-            disabled={sending || !session.fanId}
+            accessibilityLabel={fanOn ? 'Turn the room fan off' : 'Turn the room fan on'}
+            disabled={controlDisabled}
             onPress={() => onControlFan(!fanOn)}
             style={({ pressed }) => [
               s.dialOuter,
               fanOn ? s.dialOuterOn : s.dialOuterOff,
               pressed && { transform: [{ scale: 0.96 }] },
-              (!session.fanId || sending) && { opacity: 0.72 },
+              controlDisabled && { opacity: 0.72 },
             ]}
           >
             <View style={[s.dialMiddle, fanOn ? s.dialMiddleOn : s.dialMiddleOff]}>
@@ -108,54 +185,54 @@ export function DevicesTab({
             </View>
           </Pressable>
 
-          <Text style={[s.dialHint, !fanOn && { color: palette.sub }]}>
-            {sending
-              ? 'Đang gửi lệnh tới Gateway…'
-              : !session.fanId
-                ? 'Không có thiết bị điều khiển'
-                : fanOn
-                  ? 'Chạm nút trung tâm để tắt quạt'
-                  : 'Chạm nút trung tâm để bật quạt'}
-          </Text>
+          <Text style={[s.dialHint, !fanOn && { color: palette.sub }]}>{dialHint}</Text>
         </View>
 
         <View style={[s.switchTrack, !fanOn && s.switchTrackOff]}>
           <Pressable
-            disabled={sending || !session.fanId}
+            accessibilityRole="button"
+            accessibilityLabel="Fan on"
+            disabled={controlDisabled}
             onPress={() => onControlFan(true)}
             style={({ pressed }) => [
               s.switchBtn,
               fanOn && s.switchBtnWhite,
-              (pressed || sending || !session.fanId) && { opacity: 0.75 },
+              (pressed || controlDisabled) && { opacity: 0.75 },
             ]}
           >
             <Icon name="wind" size={15} color={fanOn ? palette.primary : palette.titleBlue} />
             <Text style={[s.switchText, { color: fanOn ? palette.primary : palette.titleBlue }]}>
-              Bật quạt
+              Turn on
             </Text>
           </Pressable>
 
           <Pressable
-            disabled={sending || !session.fanId}
+            accessibilityRole="button"
+            accessibilityLabel="Fan off"
+            disabled={controlDisabled}
             onPress={() => onControlFan(false)}
             style={({ pressed }) => [
               s.switchBtn,
               fanOff && s.switchBtnDark,
-              (pressed || sending || !session.fanId) && { opacity: 0.75 },
+              (pressed || controlDisabled) && { opacity: 0.75 },
             ]}
           >
             <Icon name="power" size={15} color={fanOn || fanOff ? '#FFFFFF' : palette.sub} />
             <Text style={[s.switchText, { color: fanOn || fanOff ? '#FFFFFF' : palette.sub }]}>
-              Tắt quạt
+              Turn off
             </Text>
           </Pressable>
         </View>
 
-        {fan && now - fan.ts > 60000 && (
-          <Banner tone="warn" icon="clock" text="Trạng thái đã cũ. Chờ Gateway cập nhật." />
+        {fan && now - fan.ts > STALE_AFTER_MS && (
+          <Banner tone="warn" icon="clock" text="This state is old. Waiting for the gateway." />
         )}
         {fanSimulated && (
-          <Banner tone="danger" icon="alert-triangle" text="Trạng thái này thuộc mẫu mô phỏng." />
+          <Banner
+            tone="danger"
+            icon="alert-triangle"
+            text="This state comes from a simulated sample."
+          />
         )}
         {!!feedback && (
           <Banner
@@ -168,136 +245,43 @@ export function DevicesTab({
         <View style={[s.row, { gap: 6, justifyContent: 'center' }]}>
           <Icon name="info" size={12} color={fanOn ? '#CBE4FF' : palette.muted} />
           <Text style={[s.footnote, !fanOn && { color: palette.muted }]}>
-            RuleChain có thể tự đổi trạng thái ở lần đo tới
+            The rule chain may change the fan again
           </Text>
         </View>
       </View>
 
       <View style={{ gap: 10 }}>
         <SectionHeading
-          title="Thiết bị kết nối"
-          right={<Text style={s.caption}>{connectedCount}/2 thiết bị</Text>}
+          title="Connected devices"
+          right={
+            <Text style={s.caption}>
+              {foundCount}/{nodes.length + 1} devices
+            </Text>
+          }
         />
         <View style={s.tileGrid}>
-          <Pressable
-            onPress={() => session.envId && onNavigate('charts')}
-            style={({ pressed }) => [s.tile, pressed && { opacity: 0.86 }]}
-          >
-            <View style={s.between}>
-              <View style={[s.tileIconBox, s.tileIconGradient]}>
-                <Icon name="cpu" size={19} color="#FFFFFF" />
-              </View>
-              <View
-                style={[
-                  s.tileChip,
-                  {
-                    backgroundColor: !session.envId
-                      ? palette.dangerBg
-                      : envFresh
-                        ? palette.successBg
-                        : palette.warnBg,
-                  },
-                ]}
-              >
-                <View
-                  style={[
-                    s.tileDot,
-                    {
-                      backgroundColor: !session.envId
-                        ? palette.danger
-                        : envFresh
-                          ? palette.success
-                          : palette.warn,
-                    },
-                  ]}
-                />
-                <Text
-                  style={[
-                    s.tileChipText,
-                    {
-                      color: !session.envId
-                        ? palette.danger
-                        : envFresh
-                          ? palette.success
-                          : palette.warn,
-                    },
-                  ]}
-                >
-                  {!session.envId ? 'Lỗi' : envFresh ? 'Live' : 'Cũ'}
-                </Text>
-              </View>
-            </View>
+          {nodes.map((n) => (
+            <NodeTile
+              key={n.key}
+              label={n.label}
+              device={n.device}
+              found={!!session.nodeIds[n.key]}
+              env={data.env[n.key]}
+              now={now}
+              onPress={() => onOpenCharts(n.key)}
+            />
+          ))}
 
-            <View style={{ gap: 2 }}>
-              <Text style={s.tileTitle}>Cảm biến phòng</Text>
-              <Text style={s.tileSub} numberOfLines={1}>
-                Room-Environment
-              </Text>
-            </View>
-
-            <View style={s.tileDivider} />
-
-            <View style={s.between}>
-              <Text style={s.tileMeta} numberOfLines={1}>
-                {formatNumber(isSimulatedSample(env, 'temperature') ? undefined : env.temperature?.[0]?.value)}°C •{' '}
-                {formatNumber(isSimulatedSample(env, 'humidity') ? undefined : env.humidity?.[0]?.value)}%
-              </Text>
-              <Icon name="chevron-right" size={15} color={palette.primary} />
-            </View>
-          </Pressable>
-
-          <Pressable
-            disabled={sending || !session.fanId}
-            onPress={() => onControlFan(!fanOn)}
-            style={({ pressed }) => [s.tile, pressed && { opacity: 0.86 }]}
-          >
+          <View style={s.tile}>
             <View style={s.between}>
               <View style={[s.tileIconBox, fanOn ? s.tileIconGradient : s.tileIconSoft]}>
                 <Icon name="wind" size={19} color={fanOn ? '#FFFFFF' : palette.primary} />
               </View>
-              <View
-                style={[
-                  s.tileChip,
-                  {
-                    backgroundColor: !session.fanId
-                      ? palette.dangerBg
-                      : fanOn
-                        ? palette.primarySoft
-                        : palette.surfaceMuted,
-                  },
-                ]}
-              >
-                <View
-                  style={[
-                    s.tileDot,
-                    {
-                      backgroundColor: !session.fanId
-                        ? palette.danger
-                        : fanOn
-                          ? palette.primary
-                          : palette.muted,
-                    },
-                  ]}
-                />
-                <Text
-                  style={[
-                    s.tileChipText,
-                    {
-                      color: !session.fanId
-                        ? palette.danger
-                        : fanOn
-                          ? palette.titleBlue
-                          : palette.sub,
-                    },
-                  ]}
-                >
-                  {!session.fanId ? 'Lỗi' : fanOn ? 'Bật' : fanOff ? 'Tắt' : 'Chờ'}
-                </Text>
-              </View>
+              <StatusChip tone={fanTone} />
             </View>
 
             <View style={{ gap: 2 }}>
-              <Text style={s.tileTitle}>Quạt thông gió</Text>
+              <Text style={s.tileTitle}>Ventilation fan</Text>
               <Text style={s.tileSub} numberOfLines={1}>
                 Room-Fan
               </Text>
@@ -305,13 +289,10 @@ export function DevicesTab({
 
             <View style={s.tileDivider} />
 
-            <View style={s.between}>
-              <Text style={s.tileMeta} numberOfLines={1}>
-                {fan ? formatTime(fan.ts) : 'RPC 2 chiều'}
-              </Text>
-              <Icon name="power" size={14} color={fanOn ? palette.primary : palette.muted} />
-            </View>
-          </Pressable>
+            <Text style={s.tileMeta} numberOfLines={1}>
+              {fan ? 'Reported at ' + formatTime(fan.ts) : 'Two-way RPC'}
+            </Text>
+          </View>
         </View>
       </View>
 
@@ -325,15 +306,17 @@ export function DevicesTab({
           </Text>
           <View style={[s.row, { gap: 5 }]}>
             <Icon name="shield" size={12} color={palette.primary} />
-            <Text style={s.caption}>CoreIOT • app.coreiot.io</Text>
+            <Text style={s.caption}>CoreIOT • {serverHost}</Text>
           </View>
         </View>
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Sign out of this account"
           onPress={onLogout}
           style={({ pressed }) => [s.logoutChip, pressed && { opacity: 0.72 }]}
         >
           <Icon name="log-out" size={14} color={palette.danger} />
-          <Text style={s.logoutChipText}>Thoát</Text>
+          <Text style={s.logoutChipText}>Sign out</Text>
         </Pressable>
       </View>
     </>
@@ -434,9 +417,10 @@ const s = StyleSheet.create({
   switchText: { fontSize: 14.5, fontWeight: '700' },
   footnote: { fontSize: 11.5, color: '#CBE4FF' },
 
-  tileGrid: { flexDirection: 'row', gap: 12 },
+  tileGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tile: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '45%',
     backgroundColor: palette.surface,
     borderRadius: 22,
     padding: 14,

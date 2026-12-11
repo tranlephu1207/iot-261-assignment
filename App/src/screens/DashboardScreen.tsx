@@ -1,97 +1,47 @@
-import { useCallback, useEffect, useState } from 'react';
-import { AppState, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import Icon from '@expo/vector-icons/Feather';
-import { isSimulatedSample, Metric, Series, Session, SessionExpired } from '../../coreiot';
+import { isSimulatedSample, Session } from '../../coreiot';
 import { Banner } from '../components/Banner';
 import { BottomNav } from '../components/BottomNav';
 import { Brand } from '../components/Brand';
-import { FanFeedback } from '../components/FanQuickCard';
-import { errorMessage, metrics, palette, TabKey } from '../theme/tokens';
+import { useDashboardView } from '../hooks/useDashboardView';
+import { useFanControl } from '../hooks/useFanControl';
+import { useLatestTelemetry } from '../hooks/useLatestTelemetry';
+import { palette } from '../theme/tokens';
 import { ChartsTab } from './tabs/ChartsTab';
 import { DevicesTab } from './tabs/DevicesTab';
 import { OverviewTab } from './tabs/OverviewTab';
 
-export function DashboardScreen({
-  session,
-  logout,
-}: {
+type Props = {
   session: Session;
   logout: (reason?: string) => void;
-}) {
-  const [tab, setTab] = useState<TabKey>('overview');
-  const [data, setData] = useState<{ env: Series; motor: Series }>({ env: {}, motor: {} });
-  const [metric, setMetric] = useState<Metric>('temperature');
-  const [hours, setHours] = useState(1);
-  const [error, setError] = useState('');
-  const [feedback, setFeedback] = useState<FanFeedback>(null);
-  const [sending, setSending] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-  const [refresh, setRefresh] = useState(0);
-  const [now, setNow] = useState(Date.now);
-  const expire = useCallback(() => logout('Phiên đã hết hạn. Vui lòng đăng nhập lại.'), [logout]);
+};
 
-  useEffect(() => {
-    let active = true;
-    let loading = false;
-    async function load() {
-      if (loading || AppState.currentState === 'background') return;
-      loading = true;
-      setNow(Date.now());
-      try {
-        const result = await session.latest();
-        if (active) {
-          setData(result);
-          setError('');
-        }
-      } catch (e) {
-        if (!active) return;
-        if (e instanceof SessionExpired) expire();
-        else setError(errorMessage(e));
-      } finally {
-        loading = false;
-        if (active) setRefreshing(false);
-      }
-    }
-    void load();
-    const timer = setInterval(load, 5000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, [session, refresh, expire]);
+export function DashboardScreen({ session, logout }: Props) {
+  const expire = useCallback(
+    () => logout('Your session has expired. Please sign in again.'),
+    [logout],
+  );
+  const view = useDashboardView(session.nodeIds.node1 ? 'node1' : 'node2');
+  const { data, error, refreshing, now, reload, pullToRefresh } = useLatestTelemetry(
+    session,
+    expire,
+  );
+  const { sending, feedback, controlFan } = useFanControl(session, expire, reload);
 
-  function triggerRefresh() {
-    setRefreshing(true);
-    setRefresh((n) => n + 1);
-  }
-
-  async function controlFan(on: boolean) {
-    if (sending) return;
-    setSending(true);
-    setFeedback(null);
-    try {
-      await session.setFan(on);
-      setFeedback({
-        tone: 'success',
-        text: 'Gateway đã xác nhận lệnh ' + (on ? 'bật' : 'tắt') + ' quạt.',
-      });
-    } catch (e) {
-      if (e instanceof SessionExpired) expire();
-      else setFeedback({ tone: 'danger', text: errorMessage(e) });
-    } finally {
-      setSending(false);
-      setRefresh((n) => n + 1);
-    }
-  }
-
-  const { env, motor } = data;
-  const latest = Math.max(...metrics.map((m) => env[m.key]?.[0]?.ts ?? 0));
-  const envFresh = latest > 0 && now - latest <= 60000;
-  const fan = motor.fan_on?.[0];
-  const fanSimulated = isSimulatedSample(motor, 'fan_on');
+  const fan = data.motor.fan_on?.[0];
+  const fanSimulated = isSimulatedSample(data.motor, 'fan_on');
   const fanState = fanSimulated ? '' : String(fan?.value);
-  const fanOn = fanState === 'true';
-  const fanOff = fanState === 'false';
+  const fanStatus = {
+    fan,
+    fanOn: fanState === 'true',
+    fanOff: fanState === 'false',
+    fanSimulated,
+    now,
+    sending,
+    feedback,
+  };
 
   return (
     <View style={s.flex}>
@@ -99,15 +49,17 @@ export function DashboardScreen({
         <Brand subtitle="CoreIOT Monitor" />
         <View style={s.actions}>
           <Pressable
-            onPress={triggerRefresh}
-            accessibilityLabel="Cập nhật số đo"
+            onPress={pullToRefresh}
+            accessibilityRole="button"
+            accessibilityLabel="Refresh readings"
             style={({ pressed }) => [s.iconBtn, pressed && { opacity: 0.7 }]}
           >
             <Icon name="refresh-cw" color={palette.primary} size={17} />
           </Pressable>
           <Pressable
             onPress={() => logout()}
-            accessibilityLabel="Đăng xuất"
+            accessibilityRole="button"
+            accessibilityLabel="Sign out"
             style={({ pressed }) => [s.iconBtn, pressed && { opacity: 0.7 }]}
           >
             <Icon name="log-out" color={palette.sub} size={17} />
@@ -122,67 +74,58 @@ export function DashboardScreen({
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={triggerRefresh}
+            onRefresh={pullToRefresh}
             tintColor={palette.primary}
             colors={[palette.primary]}
           />
         }
       >
-        {!!error && <Banner tone="danger" icon="wifi-off" text={`${error} Đang thử lại…`} />}
+        {!!error && <Banner tone="danger" icon="wifi-off" text={`${error} Retrying…`} />}
 
-        {tab === 'overview' && (
+        {view.tab === 'overview' && (
           <OverviewTab
-            env={env}
-            envId={session.envId}
-            fanId={session.fanId}
-            fan={fan}
-            fanOn={fanOn}
-            fanOff={fanOff}
-            fanSimulated={fanSimulated}
-            latest={latest}
-            envFresh={envFresh}
-            now={now}
-            metric={metric}
-            sending={sending}
-            feedback={feedback}
-            onSelectMetric={setMetric}
-            onNavigate={setTab}
+            session={session}
+            data={data}
+            node={view.node}
+            metric={view.metric}
+            fanStatus={fanStatus}
+            onSelectNode={view.setNode}
+            onSelectMetric={view.setMetric}
+            onNavigate={view.setTab}
             onControlFan={controlFan}
           />
         )}
 
-        {tab === 'charts' && (
+        {view.tab === 'charts' && (
           <ChartsTab
             session={session}
-            env={env}
-            metric={metric}
-            hours={hours}
-            onSelectMetric={setMetric}
-            onHoursChange={setHours}
+            env={data.env[view.node]}
+            node={view.node}
+            metric={view.metric}
+            hours={view.hours}
+            onSelectNode={view.setNode}
+            onSelectMetric={view.setMetric}
+            onHoursChange={view.setHours}
             expire={expire}
           />
         )}
 
-        {tab === 'devices' && (
+        {view.tab === 'devices' && (
           <DevicesTab
             session={session}
-            env={env}
-            envFresh={envFresh}
-            fan={fan}
-            fanOn={fanOn}
-            fanOff={fanOff}
-            fanSimulated={fanSimulated}
-            now={now}
-            sending={sending}
-            feedback={feedback}
+            data={data}
+            fanStatus={fanStatus}
             onControlFan={controlFan}
-            onNavigate={setTab}
+            onOpenCharts={(node) => {
+              view.setNode(node);
+              view.setTab('charts');
+            }}
             onLogout={() => logout()}
           />
         )}
       </ScrollView>
 
-      <BottomNav tab={tab} onChange={setTab} />
+      <BottomNav tab={view.tab} onChange={view.setTab} />
     </View>
   );
 }

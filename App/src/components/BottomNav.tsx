@@ -4,9 +4,9 @@ import Icon from '@expo/vector-icons/Feather';
 import { blueGradientBg, navShadow, palette, TabKey } from '../theme/tokens';
 
 const tabs: { key: TabKey; label: string; icon: ComponentProps<typeof Icon>['name'] }[] = [
-  { key: 'overview', label: 'Tổng quan', icon: 'grid' },
-  { key: 'charts', label: 'Biểu đồ', icon: 'trending-up' },
-  { key: 'devices', label: 'Thiết bị', icon: 'sliders' },
+  { key: 'overview', label: 'Overview', icon: 'grid' },
+  { key: 'charts', label: 'Charts', icon: 'trending-up' },
+  { key: 'devices', label: 'Devices', icon: 'sliders' },
 ];
 
 export function BottomNav({ tab, onChange }: { tab: TabKey; onChange: (next: TabKey) => void }) {
@@ -19,6 +19,7 @@ export function BottomNav({ tab, onChange }: { tab: TabKey; onChange: (next: Tab
             <Pressable
               key={item.key}
               accessibilityRole="tab"
+              accessibilityLabel={item.label}
               accessibilityState={{ selected: active }}
               onPress={() => onChange(item.key)}
               style={({ pressed }) => [s.item, pressed && { opacity: 0.8 }]}
