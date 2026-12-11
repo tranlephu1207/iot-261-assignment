@@ -1,0 +1,3 @@
+env-01: 450 readings, trained on 312 normal | test: TP 0, FP 0, FN 0, TN 133 | precision n/a, recall n/a
+env-02: 451 readings, trained on 250 normal | test: TP 89, FP 0, FN 0, TN 107 | precision 100.0%, recall 100.0%
+Saved detectors for env-01, env-02 to /Users/phutran/Documents/PhuTran/Projects/BachKhoa/LaptrinhIOT/iot-261-assignment/gateway/data/anomaly_model.joblib

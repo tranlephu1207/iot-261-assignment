@@ -8,14 +8,16 @@
   },
   "cloud": {
     "host": "app.coreiot.io",
-    "port": 1883,
-    "tls": false,
+    "port": 8883,
+    "tls": true,
     "token_env": "COREIOT_GATEWAY_TOKEN"
   },
   "topic_prefix": "iot",
   "devices": {
     "env-01": "Room-Environment",
-    "fan-01": "Room-Fan"
+    "env-02": "Room-Environment-2",
+    "fan-01": "Room-Fan",
+    "ai-01": "Room-AI"
   },
   "rpc_timeout_seconds": 10,
   "outbox_path": "outbox.sqlite3",

@@ -17,6 +17,7 @@ import paho.mqtt.client as mqtt
 
 
 LOG = logging.getLogger("cloud-connector")
+FLUSH_BATCH_ROWS = 50
 
 
 def encode(value):
@@ -31,6 +32,14 @@ def decode(payload):
     # Also catch numeric overflow such as 1e999, including nested values.
     encode(value)
     return value
+
+
+def merge_telemetry(payloads):
+    merged = {}
+    for payload in payloads:
+        for device, samples in json.loads(payload).items():
+            merged[device] = [*merged.get(device, []), *samples]
+    return encode(merged)
 
 
 def load_config(path):
@@ -81,15 +90,26 @@ class Outbox:
                 "INSERT INTO outbox(topic, payload) VALUES (?, ?)", (topic, encode(payload))
             )
 
-    def first(self):
+    def batch(self, limit):
         with self.lock:
-            return self.connection.execute(
-                "SELECT id, topic, payload FROM outbox ORDER BY id LIMIT 1"
-            ).fetchone()
+            rows = self.connection.execute(
+                "SELECT id, topic, payload FROM outbox ORDER BY id LIMIT ?", (limit,)
+            ).fetchall()
+        if not rows:
+            return None
+        topic = rows[0][1]
+        same_topic = []
+        for row in rows:
+            if row[1] != topic:
+                break
+            same_topic.append(row)
+        return [row[0] for row in same_topic], topic, [row[2] for row in same_topic]
 
-    def remove(self, row_id):
+    def remove(self, row_ids):
         with self.lock, self.connection:
-            self.connection.execute("DELETE FROM outbox WHERE id = ?", (row_id,))
+            self.connection.executemany(
+                "DELETE FROM outbox WHERE id = ?", [(row_id,) for row_id in row_ids]
+            )
 
     def close(self):
         self.connection.close()
@@ -278,11 +298,11 @@ class Connector:
         if self.telemetry_in_flight is None:
             if not self.cloud_ready.is_set():
                 return
-            row = self.outbox.first()
-            if row is None:
+            batch = self.outbox.batch(FLUSH_BATCH_ROWS)
+            if batch is None:
                 return
-            row_id, topic, payload = row
-            info = self.cloud.publish(topic, payload, qos=1)
+            row_ids, topic, payloads = batch
+            info = self.cloud.publish(topic, merge_telemetry(payloads), qos=1)
             # Paho retains QoS 1 publications when a connection drops.
             if info.rc not in (mqtt.MQTT_ERR_SUCCESS, mqtt.MQTT_ERR_NO_CONN):
                 return
@@ -290,13 +310,13 @@ class Connector:
                 # Paho queued the QoS 1 message but leaves this immediate send
                 # error on the receipt, which would make is_published() raise.
                 info.rc = mqtt.MQTT_ERR_SUCCESS
-            self.telemetry_in_flight = (row_id, info)
-        row_id, info = self.telemetry_in_flight
+            self.telemetry_in_flight = (row_ids, info)
+        row_ids, info = self.telemetry_in_flight
         # Let Paho retry the same publish without building a queue of duplicates.
         if info.is_published():
-            self.outbox.remove(row_id)
+            self.outbox.remove(row_ids)
             self.telemetry_in_flight = None
-            LOG.info("Telemetry acknowledged by cloud broker")
+            LOG.info("Telemetry acknowledged by cloud broker (%d samples)", len(row_ids))
 
     def run(self, stop):
         clients = ((self.local, self.config["local"]), (self.cloud, self.config["cloud"]))

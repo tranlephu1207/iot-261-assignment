@@ -1,0 +1,27 @@
+Processing yolo_uno (platform: espressif32; board: yolo_uno; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/yolo_uno.html
+PLATFORM: Espressif 32 (7.1.3) > Yolo_Uno_S3
+HARDWARE: ESP32S3 240MHz, 320KB RAM, 8MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-builtin, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - framework-arduinoespressif32 @ 4.20017.260907+sha.dcc1105b 
+ - tool-esptoolpy @ 2.41100.260830 (4.11.0) 
+ - toolchain-riscv32-esp @ 8.4.0+2021r2-patch5 
+ - toolchain-xtensa-esp32s3 @ 8.4.0+2021r2-patch5
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 34 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- Adafruit NeoPixel @ 1.15.6
+|-- WiFi @ 2.0.0
+|-- WebServer @ 2.0.0
+Building in release mode
+Retrieving maximum program size .pio/build/yolo_uno/firmware.elf
+Checking size .pio/build/yolo_uno/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]  13.7% (used 45024 bytes from 327680 bytes)
+Flash: [==        ]  22.3% (used 746465 bytes from 3342336 bytes)
+========================= [SUCCESS] Took 0.88 seconds =========================

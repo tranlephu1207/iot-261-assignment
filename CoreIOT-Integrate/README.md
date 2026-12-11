@@ -12,6 +12,10 @@ Trên tài khoản bài lớn, `BTL Room Gateway` đã có cờ **Is gateway** v
 
 Để nghiệm thu tích hợp, kiểm tra đủ ba số đo trong Latest telemetry của `Room-Environment`, rồi gửi 32 °C và 28 °C. Fan-adapter phải nhận lần lượt `setFan` với `on=true` và `on=false`, phản hồi với đúng `request_id`, và báo `fan_on` từ trạng thái quạt. Các bước đó cần chạy lại khi ghép broker và fan-adapter của nhóm.
 
+## Chạy cùng gateway của nhóm
+
+Khi đã có broker và các module trong `gateway/` (cảm biến thật và quạt Xiaomi), làm theo mục **Run everything** trong [gateway/README.md](../gateway/README.md). Mục đó có thứ tự khởi động, lệnh chạy `cloud_connector.py` với mật khẩu broker lấy từ `gateway/.env`, và cách kiểm tra từ CoreIOT xuống quạt.
+
 ## Theo dõi Gateway trên trình duyệt
 
 Sau khi cài thư viện theo phần dưới, chạy trong thư mục này.
@@ -20,9 +24,9 @@ Sau khi cài thư viện theo phần dưới, chạy trong thư mục này.
 .venv/bin/python gateway_ui.py
 ```
 
-Mở http://127.0.0.1:8765. Chọn **Chạy mô phỏng tại máy** để thử mà không cần token. Chọn một mức nhiệt mẫu rồi bấm **Gửi số đo**. Ở 32 °C quạt bật, ở 29,5 °C quạt giữ trạng thái, ở 28 °C quạt tắt. Nhật ký đánh dấu các bản tin mô phỏng. Bấm vào từng dòng để xem topic, thời điểm và nội dung JSON. Dùng bộ lọc để xem riêng bản tin gửi, nhận hoặc sự kiện hệ thống.
+Mở http://127.0.0.1:8765. Chọn **Run the local simulation** để thử mà không cần token. Chọn một mức nhiệt mẫu rồi bấm **Send reading**. Ở 32 °C quạt bật, ở 29,5 °C quạt giữ trạng thái, ở 28 °C quạt tắt. Nhật ký đánh dấu các bản tin mô phỏng. Bấm vào từng dòng để xem topic, thời điểm và nội dung JSON. Dùng bộ lọc để xem riêng bản tin gửi, nhận hoặc sự kiện hệ thống.
 
-Chọn **Kết nối CoreIOT** và nhập token Gateway khi muốn thử MQTT thật. Gateway gửi ba số đo cùng lúc và hiển thị RPC nhận được cùng bản tin phản hồi. Dòng **Gửi** ở chế độ này ghi bản tin Python đã xếp vào MQTT. Xem **Latest telemetry** trên CoreIOT để kiểm tra số đo đã đến server. Lệnh tự động cần Rule Chain được nối theo [RULECHAIN.md](RULECHAIN.md).
+Chọn **Connect to CoreIOT** và nhập token Gateway khi muốn thử MQTT thật. Gateway gửi ba số đo cùng lúc và hiển thị RPC nhận được cùng bản tin phản hồi. Dòng **Sent** ở chế độ này ghi bản tin Python đã xếp vào MQTT. Xem **Latest telemetry** trên CoreIOT để kiểm tra số đo đã đến server. Lệnh tự động cần Rule Chain được nối theo [RULECHAIN.md](RULECHAIN.md).
 
 Giao diện chỉ lắng nghe trên loopback và giữ tối đa 200 dòng nhật ký trong bộ nhớ. Dùng `--port` nếu cần đổi cổng giao diện. Dừng server bằng Ctrl+C.
 
@@ -37,7 +41,7 @@ python -m pip install -r requirements.txt
 python demo_gateway.py
 ```
 
-Nhập access token của thiết bị đã bật **Is gateway** tại lời nhắc. Dùng Gateway dành cho bài thử và chạy một client Gateway tại một thời điểm để kết quả phản ánh đúng chương trình đang thử. Script mặc định dùng cổng 1883 theo ví dụ CoreIOT. Nếu tài khoản có endpoint MQTT TLS, truyền `--tls --host HOST --port PORT` với thông số của server.
+Nhập access token của thiết bị đã bật **Is gateway** tại lời nhắc. Dùng Gateway dành cho bài thử và chạy một client Gateway tại một thời điểm để kết quả phản ánh đúng chương trình đang thử. Script mặc định dùng cổng 1883 theo ví dụ CoreIOT. Thêm `--tls` để dùng MQTT TLS ở cổng 8883 của `app.coreiot.io`.
 
 1. Nhập `32 65 42` (nhiệt độ °C, độ ẩm %RH và PM2.5 µg/m³). Trong `Room-Environment → Latest telemetry`, kiểm tra `temperature=32`, `humidity=65`, `pm25=42` và `simulated=true`. Khi chỉ nhập nhiệt độ, chương trình dùng số đo giả lập mặc định 65 %RH và 25 µg/m³.
 2. Khi script chạy, gửi RPC hai chiều `setFan` với params `{"on":true}` tới `Room-Fan` để thử thủ công. Terminal sẽ in trạng thái quạt và script trả `fan_on=true`.
@@ -66,7 +70,7 @@ cp config.example.json config.json
 python cloud_connector.py --check-config
 ```
 
-Nếu đã có Mosquitto của nhóm, cấu hình `local.host`, `local.port` và thông tin xác thực theo broker đó. Bản mặc định dùng `127.0.0.1:1883`. Khi dùng broker có TLS, bật `tls`, chọn đúng cổng của server và dùng chứng chỉ hệ thống. Ví dụ cấu hình cloud hiện theo cổng MQTT 1883 trong tài liệu CoreIOT, truyền không mã hóa. Nếu CoreIOT cấp MQTT TLS, đổi sang endpoint/cổng được nhà cung cấp xác nhận và bật TLS.
+Nếu đã có Mosquitto của nhóm, cấu hình `local.host`, `local.port` và thông tin xác thực theo broker đó. Bản mặc định dùng `127.0.0.1:1883`. Khi dùng broker có TLS, bật `tls`, chọn đúng cổng của server và dùng chứng chỉ hệ thống. Cấu hình cloud mẫu dùng MQTT TLS ở `app.coreiot.io:8883`.
 
 Nếu chưa có broker, có thể dùng Mosquitto qua Docker. Tạo file `mosquitto.local.conf` bên cạnh README với nội dung sau. Cấu hình này phục vụ bài thử trên loopback của máy.
 

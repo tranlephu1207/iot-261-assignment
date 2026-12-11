@@ -1,0 +1,22 @@
+15:43:08 TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 30.3 °C, humidity: 50.0 %, tinyml: 0, score: 0.000
+15:43:08 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 48.5 °C, humidity: 22.1 %, tinyml: 0, score: 0.000
+15:43:08 ACK QUEUE_OK CMD = PING, NODE = 1, SEQUENCE = 3
+15:43:08 SEND_STATUS SUCCESS, MAC = 28:84:85:82:F4:F4
+15:43:08 PONG NODE = 1, SEQUENCE = 3
+15:43:08 TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 30.2 °C, humidity: 50.0 %, tinyml: 0, score: 0.000
+15:43:08 ACK QUEUE_OK CMD = PING, NODE = 2, SEQUENCE = 4
+15:43:08 SEND_STATUS SUCCESS, MAC = 80:B5:4E:DF:FD:8C
+15:43:08 PONG NODE = 2, SEQUENCE = 4
+15:43:08 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 26.9 °C, humidity: 64.5 %, tinyml: 0, score: 0.000
+15:43:08 ACK QUEUE_OK CMD = LED, NODE = 2, ACTION = LED_ON, SEQUENCE = 5
+15:43:08 SEND_STATUS SUCCESS, MAC = 80:B5:4E:DF:FD:8C
+15:43:08 TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 30.2 °C, humidity: 49.9 %, tinyml: 0, score: 0.000
+15:43:08 TELEMETRY node: 2, Single LED: 1, Neo LED: 0, rgb: (0,0,255), temperature: 26.9 °C, humidity: 64.3 %, tinyml: 0, score: 0.000
+15:43:08 ACK QUEUE_OK CMD = LED, NODE = 2, ACTION = LED_OFF, SEQUENCE = 6
+15:43:08 SEND_STATUS SUCCESS, MAC = 80:B5:4E:DF:FD:8C
+15:43:08 TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 30.2 °C, humidity: 49.9 %, tinyml: 0, score: 0.000
+15:43:08 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 27.0 °C, humidity: 64.1 %, tinyml: 0, score: 0.000
+15:43:09 TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 30.2 °C, humidity: 49.9 %, tinyml: 0, score: 0.000
+15:43:10 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 27.1 °C, humidity: 63.9 %, tinyml: 0, score: 0.000
+15:43:11 TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 30.2 °C, humidity: 49.9 %, tinyml: 0, score: 0.000
+15:43:12 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 27.0 °C, humidity: 98.8 %, tinyml: 0, score: 0.000

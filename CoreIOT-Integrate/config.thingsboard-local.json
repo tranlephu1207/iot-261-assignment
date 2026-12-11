@@ -1,0 +1,25 @@
+{
+  "local": {
+    "host": "127.0.0.1",
+    "port": 1883,
+    "tls": false,
+    "username_env": "LOCAL_MQTT_USERNAME",
+    "password_env": "LOCAL_MQTT_PASSWORD"
+  },
+  "cloud": {
+    "host": "127.0.0.1",
+    "port": 1884,
+    "tls": false,
+    "token_env": "TB_LOCAL_GATEWAY_TOKEN"
+  },
+  "topic_prefix": "iot",
+  "devices": {
+    "env-01": "Room-Environment",
+    "env-02": "Room-Environment-2",
+    "fan-01": "Room-Fan",
+    "ai-01": "Room-AI"
+  },
+  "rpc_timeout_seconds": 10,
+  "outbox_path": "outbox-thingsboard-local.sqlite3",
+  "outbox_max_rows": 10000
+}

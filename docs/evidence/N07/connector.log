@@ -1,0 +1,17 @@
+# cloud_connector.py --config config.thingsboard-local.json (local ThingsBoard at 127.0.0.1:1884)
+2026-12-10 16:01:24,521 INFO Local broker connected
+2026-12-10 16:01:24,911 INFO CoreIOT connected; queued registration for 4 devices
+2026-12-10 16:01:25,121 INFO Telemetry acknowledged by cloud broker (2 samples)
+2026-12-10 16:01:26,465 INFO Telemetry acknowledged by cloud broker (2 samples)
+2026-12-10 16:01:26,672 INFO Telemetry acknowledged by cloud broker (2 samples)
+2026-12-10 16:01:28,420 INFO Telemetry acknowledged by cloud broker (2 samples)
+2026-12-10 16:01:28,733 INFO Telemetry acknowledged by cloud broker (2 samples)
+2026-12-10 16:01:30,385 INFO Telemetry acknowledged by cloud broker (2 samples)
+...
+2026-12-10 16:01:58,396 INFO Telemetry acknowledged by cloud broker (4 samples)
+2026-12-10 16:01:58,701 INFO Telemetry acknowledged by cloud broker (2 samples)
+2026-12-10 16:01:58,800 INFO Forwarded setFan to Room-Fan; waiting for adapter confirmation
+2026-12-10 16:01:59,937 INFO Telemetry acknowledged by cloud broker (1 samples)
+2026-12-10 16:02:00,429 INFO Forwarded setFan to Room-Fan; waiting for adapter confirmation
+2026-12-10 16:02:00,453 INFO Telemetry acknowledged by cloud broker (2 samples)
+2026-12-10 16:02:00,666 INFO Telemetry acknowledged by cloud broker (2 samples)

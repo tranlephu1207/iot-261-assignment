@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 
+bool sendLedCommand(uint32_t deviceID, const String &action);
 void task_serial(void *pvParameters);
 
 #endif //__TASK_SERIAL_H__

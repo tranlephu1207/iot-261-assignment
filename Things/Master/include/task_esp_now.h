@@ -25,6 +25,9 @@ struct EspNowMessage
 
     float temperature;
     float humidity;
+
+    uint8_t inferenceState;
+    float inferenceScore;
 } __attribute__((packed));
 
 bool initESPNow();

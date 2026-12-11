@@ -1,0 +1,41 @@
+{
+  "readings": 3157,
+  "windows": {
+    "training": 1470,
+    "validation": 471,
+    "test": 475
+  },
+  "model_bytes": 4392,
+  "error_threshold": 0.04001511074602604,
+  "self_test_error": 0.40017634630203247,
+  "test_normal": {
+    "windows": 475,
+    "flagged": 0
+  },
+  "disturbed": {
+    "windows": 651,
+    "flagged": 127
+  },
+  "synthetic": [
+    {
+      "fault": "temperature +1.0 C",
+      "windows": 475,
+      "flagged": 475
+    },
+    {
+      "fault": "temperature -1.0 C",
+      "windows": 475,
+      "flagged": 475
+    },
+    {
+      "fault": "humidity +5 %RH",
+      "windows": 475,
+      "flagged": 475
+    },
+    {
+      "fault": "humidity -5 %RH",
+      "windows": 475,
+      "flagged": 475
+    }
+  ]
+}

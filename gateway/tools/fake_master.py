@@ -13,8 +13,12 @@ import tty
 
 LOG = logging.getLogger("fake-master")
 NODES = (1, 2)
-NODE_2_TEMPERATURE = 26.8
-NODE_2_HUMIDITY = 64.5
+# The loop Things/Node_2 replays in place of a sensor; every fifth reading is an anomaly.
+NODE_2_READINGS = (
+    (26.50, 65.10), (26.62, 64.95), (26.75, 64.80), (26.80, 64.60), (48.50, 22.10),
+    (26.85, 64.50), (26.90, 64.35), (27.05, 64.10), (27.10, 63.90), (26.95, 98.80),
+    (27.15, 63.80), (27.20, 63.70), (27.10, 63.85), (27.00, 64.00), (5.20, 12.40),
+)
 
 
 def telemetry_line(node: int, led_on: bool, temperature: float, humidity: float) -> str:
@@ -70,6 +74,7 @@ def main() -> None:
     signal.signal(signal.SIGINT, signal.default_int_handler)
     leds = {node: False for node in NODES}
     temperature = args.temperature
+    node_2_step = 0
     watched = [master_fd, sys.stdin]
     received = b""
     next_send = time.monotonic()
@@ -97,7 +102,8 @@ def main() -> None:
             if time.monotonic() >= next_send:
                 next_send = time.monotonic() + args.interval
                 write_line(master_fd, telemetry_line(1, leds[1], temperature, args.humidity))
-                write_line(master_fd, telemetry_line(2, leds[2], NODE_2_TEMPERATURE, NODE_2_HUMIDITY))
+                write_line(master_fd, telemetry_line(2, leds[2], *NODE_2_READINGS[node_2_step]))
+                node_2_step = (node_2_step + 1) % len(NODE_2_READINGS)
     except KeyboardInterrupt:
         pass
     finally:

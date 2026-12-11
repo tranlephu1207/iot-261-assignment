@@ -1,0 +1,6 @@
+2026-12-10 16:01:58.801|iot/fan-01/rpc/request|{"request_id":"c010652a363c40f8ae9ab6cd74b12c10","method":"setFan","params":{"on":true},"expires_at":1796893328800}
+2026-12-10 16:01:59.826|iot/fan-01/telemetry|{"fan_on":true}
+2026-12-10 16:01:59.828|iot/fan-01/rpc/response|{"request_id":"c010652a363c40f8ae9ab6cd74b12c10","data":{"success":true,"fan_on":true}}
+2026-12-10 16:02:00.430|iot/fan-01/rpc/request|{"request_id":"780b0eacdf264d1d931441f251c1c544","method":"setFan","params":{"on":false},"expires_at":1796893330429}
+2026-12-10 16:02:01.243|iot/fan-01/telemetry|{"fan_on":false}
+2026-12-10 16:02:01.244|iot/fan-01/rpc/response|{"request_id":"780b0eacdf264d1d931441f251c1c544","data":{"success":true,"fan_on":false}}

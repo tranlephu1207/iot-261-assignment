@@ -29,6 +29,10 @@ struct NodeState
     uint8_t neoRed;
     uint8_t neoGreen;
     uint8_t neoBlue;
+    bool hasTelemetry;
+    float temperature;
+    float humidity;
+    uint32_t lastSeenMs;
 } __attribute__((packed));
 
 extern NodeState nodeState[3];

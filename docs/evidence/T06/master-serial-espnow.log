@@ -1,0 +1,72 @@
+20:33:36.486 TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 28.0 °C, humidity: 53.2 %
+20:33:37.040 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 27.0 °C, humidity: 98.8 %
+20:33:38.499 TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 28.0 °C, humidity: 53.2 %
+20:33:39.509 >>> PING
+20:33:39.510 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 27.1 °C, humidity: 63.8 %
+20:33:39.511 ACK QUEUE_OK CMD = PING, NODE = 1, SEQUENCE = 5
+20:33:39.511 ACK QUEUE_OK CMD = PING, NODE = 2, SEQUENCE = 6
+20:33:39.512 SEND_STATUS SUCCESS, MAC = 28:84:85:82:F4:F4
+20:33:39.512 SEND_STATUS SUCCESS, MAC = 80:B5:4E:DF:FD:8C
+20:33:39.513 PONG NODE = 1, SEQUENCE = 5
+20:33:39.514 PONG NODE = 2, SEQUENCE = 6
+20:33:41.033 TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 28.0 °C, humidity: 53.2 %
+20:33:41.034 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 27.2 °C, humidity: 63.7 %
+20:33:43.032 TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 28.0 °C, humidity: 53.2 %
+20:33:43.033 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 27.1 °C, humidity: 63.8 %
+20:33:44.486 TELEMETRY node: 1, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 28.0 °C, humidity: 53.2 %
+20:33:44.486 >>> NODE1 LED_ON
+20:33:44.491 ACK QUEUE_OK CMD = LED, NODE = 1, ACTION = LED_ON, SEQUENCE = 7
+20:33:44.492 SEND_STATUS SUCCESS, MAC = 28:84:85:82:F4:F4
+20:33:46.486 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 27.0 °C, humidity: 64.0 %
+20:33:46.487 TELEMETRY node: 1, Single LED: 1, Neo LED: 0, rgb: (0,0,255), temperature: 28.0 °C, humidity: 53.2 %
+20:33:47.032 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 5.2 °C, humidity: 12.4 %
+20:33:48.486 TELEMETRY node: 1, Single LED: 1, Neo LED: 0, rgb: (0,0,255), temperature: 28.0 °C, humidity: 53.2 %
+20:33:49.033 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (0,0,255), temperature: 26.5 °C, humidity: 65.1 %
+20:33:49.537 >>> NODE2 NEO_ON
+20:33:49.540 ACK QUEUE_OK CMD = LED, NODE = 2, ACTION = NEO_ON, SEQUENCE = 8
+20:33:50.041 SEND_STATUS SUCCESS, MAC = 80:
+20:33:50.486 TELEMETRY node: 1, Single LED: 1, Neo LED: 0, rgb: (0,0,255), temperature: 28.0 °C, humidity: 53.2 %
+20:33:51.033 TELEMETRY node: 2, Single LED: 0, Neo LED: 1, rgb: (0,0,255), temperature: 26.6 °C, humidity: 64.9 %
+20:33:52.489 TELEMETRY node: 1, Single LED: 1, Neo LED: 0, rgb: (0,0,255), temperature: 28.0 °C, humidity: 53.2 %
+20:33:53.033 TELEMETRY node: 2, Single LED: 0, Neo LED: 1, rgb: (0,0,255), temperature: 26.8 °C, humidity: 64.8 %
+20:33:54.486 TELEMETRY node: 1, Single LED: 1, Neo LED: 0, rgb: (0,0,255), temperature: 28.0 °C, humidity: 53.1 %
+20:33:54.486 >>> ALL RGB 255 0 0
+20:33:54.490 ACK QUEUE_OK CMD = RGB, NODE = 1, RGB = (255,0,0), SEQUENCE = 9
+20:33:54.490 ACK QUEUE_OK CMD = RGB, NODE = 2, RGB = (255,0,0), SEQUENCE = 10
+20:33:54.491 SEND_STATUS SUCCESS, MAC = 28:84:85:82:F4:F4
+20:33:54.492 SEND_STATUS SUCCESS, MAC = 80:B5:4E:DF:FD:8C
+20:33:56.486 TELEMETRY node: 2, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 26.8 °C, humidity: 64.6 %
+20:33:56.487 TELEMETRY node: 1, Single LED: 1, Neo LED: 1, rgb: (255,0,0), temperature: 28.0 °C, humidity: 53.2 %
+20:33:58.486 TELEMETRY node: 2, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 48.5 °C, humidity: 22.1 %
+20:33:58.487 TELEMETRY node: 1, Single LED: 1, Neo LED: 1, rgb: (255,0,0), temperature: 28.0 °C, humidity: 53.1 %
+20:33:59.033 TELEMETRY node: 2, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 26.9 °C, humidity: 64.5 %
+20:33:59.533 >>> NODE1 LED_OFF
+20:33:59.541 ACK QUEUE_OK CMD = LED, NODE = 1, ACTION = LED_OFF, SEQUENCE = 11
+20:33:59.541 SEND_STATUS SUCCESS, MAC = 28:84:85:82:F4:F4
+20:34:01.033 TELEMETRY node: 1, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 28.0 °C, humidity: 53.1 %
+20:34:01.033 TELEMETRY node: 2, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 26.9 °C, humidity: 64.3 %
+20:34:02.486 TELEMETRY node: 1, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 28.0 °C, humidity: 53.1 %
+20:34:03.033 TELEMETRY node: 2, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 27.0 °C, humidity: 64.1 %
+20:34:04.486 TELEMETRY node: 1, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 28.0 °C, humidity: 53.1 %
+20:34:04.486 >>> NODE2 NEO_OFF
+20:34:04.490 ACK QUEUE_OK CMD = LED, NODE = 2, ACTION = NEO_OFF, SEQUENCE = 12
+20:34:04.491 SEND_STATUS SUCCESS, MAC = 80:B5:4E:DF:FD:8C
+20:34:05.033 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (255,0,0), temperature: 27.1 °C, humidity: 63.9 %
+20:34:07.032 TELEMETRY node: 1, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 28.0 °C, humidity: 53.1 %
+20:34:07.033 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (255,0,0), temperature: 27.0 °C, humidity: 98.8 %
+20:34:08.486 TELEMETRY node: 1, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 28.0 °C, humidity: 53.1 %
+20:34:09.033 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (255,0,0), temperature: 27.1 °C, humidity: 63.8 %
+20:34:09.537 >>> PING
+20:34:09.540 ACK QUEUE_OK CMD = PING, NODE = 1, SEQUENCE = 13
+20:34:09.541 ACK QUEUE_OK CMD = PING, NODE = 2, SEQUENCE = 14
+20:34:09.541 SEND_STATUS SUCCESS, MAC = 28:84:85:82:F4:F4
+20:34:09.542 SEND_STATUS SUCCESS, MAC = 80:B5:4E:DF:FD:8C
+20:34:09.544 PONG NODE = 1, SEQUENCE = 13
+20:34:09.544 PONG NODE = 2, SEQUENCE = 14
+20:34:10.486 TELEMETRY node: 1, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 28.0 °C, humidity: 53.1 %
+20:34:11.037 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (255,0,0), temperature: 27.2 °C, humidity: 63.7 %
+20:34:12.487 TELEMETRY node: 1, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 28.0 °C, humidity: 53.1 %
+20:34:14.486 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (255,0,0), temperature: 27.1 °C, humidity: 63.8 %
+20:34:14.487 TELEMETRY node: 1, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 28.0 °C, humidity: 53.1 %
+20:34:15.033 TELEMETRY node: 2, Single LED: 0, Neo LED: 0, rgb: (255,0,0), temperature: 27.0 °C, humidity: 64.0 %
+20:34:16.486 TELEMETRY node: 1, Single LED: 0, Neo LED: 1, rgb: (255,0,0), temperature: 28.0 °C, humidity: 53.1 %

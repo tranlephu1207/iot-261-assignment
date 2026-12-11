@@ -119,8 +119,7 @@
         "configuration": {
           "originatorSource": "ENTITY",
           "entityType": "DEVICE",
-          "entityNamePattern": "Room-Fan",
-          "preserveOriginatorIfCustomer": false
+          "entityNamePattern": "Room-Fan"
         },
         "additionalInfo": {
           "layoutX": 1310,

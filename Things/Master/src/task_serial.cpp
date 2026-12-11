@@ -13,7 +13,7 @@ void sendPing(uint32_t deviceID)
     Serial.printf("%s CMD = PING, NODE = %u, SEQUENCE = %lu\n", queued ? "ACK QUEUE_OK" : "ACK QUEUE_FAILED", deviceID, static_cast<unsigned long>(msg.sequence));
 }
 
-void sendLedCommand(uint32_t deviceID, const String &action)
+bool sendLedCommand(uint32_t deviceID, const String &action)
 {
     NodeState &state = nodeState[deviceID];
 
@@ -44,9 +44,11 @@ void sendLedCommand(uint32_t deviceID, const String &action)
     msg.neoGreen = state.neoGreen;
     msg.neoBlue = state.neoBlue;
 
+    const bool queued = sendMessage(getDeviceMAC(deviceID), msg);
     Serial.printf("%s CMD = LED, NODE = %u, ACTION = %s, SEQUENCE = %lu\n",
-                  sendMessage(getDeviceMAC(deviceID), msg) ? "ACK QUEUE_OK" : "ACK QUEUE_FAILED",
+                  queued ? "ACK QUEUE_OK" : "ACK QUEUE_FAILED",
                   deviceID, action.c_str(), static_cast<unsigned long>(msg.sequence));
+    return queued;
 }
 
 void sendNeoRgb(uint32_t deviceID, uint8_t red, uint8_t green, uint8_t blue)

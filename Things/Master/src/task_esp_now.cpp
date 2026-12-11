@@ -1,5 +1,6 @@
 #include "task_esp_now.h"
 #include "global.h"
+#include "espnow_keys.h"
 #include <WiFi.h>
 #include <esp_now.h>
 
@@ -16,7 +17,6 @@ void onDataSent(const uint8_t *macAddr, esp_now_send_status_t status)
 
 void onDataReceived(const uint8_t *macAddr, const uint8_t *incomingData, int length)
 {
-    (void)macAddr;
     if (length != sizeof(EspNowMessage))
     {
         Serial.printf("onDataReceived: wrong data length %d\n", length);
@@ -31,6 +31,11 @@ void onDataReceived(const uint8_t *macAddr, const uint8_t *incomingData, int len
         return;
     }
 
+    if (memcmp(macAddr, getDeviceMAC(msg.deviceID), 6) != 0)
+    {
+        return;
+    }
+
     if (msg.messageType == MSG_TELEMETRY)
     {
         NodeState &state = nodeState[msg.deviceID];
@@ -39,9 +44,14 @@ void onDataReceived(const uint8_t *macAddr, const uint8_t *incomingData, int len
         state.neoRed = msg.neoRed;
         state.neoGreen = msg.neoGreen;
         state.neoBlue = msg.neoBlue;
+        state.temperature = msg.temperature;
+        state.humidity = msg.humidity;
+        state.lastSeenMs = millis();
+        state.hasTelemetry = true;
 
-        Serial.printf("TELEMETRY node: %u, Single LED: %u, Neo LED: %u, rgb: (%u,%u,%u), temperature: %.1f °C, humidity: %.1f %%\n",
-            msg.deviceID, msg.singleLedOn, msg.neoLedOn, msg.neoRed, msg.neoGreen, msg.neoBlue, msg.temperature, msg.humidity);
+        Serial.printf("TELEMETRY node: %u, Single LED: %u, Neo LED: %u, rgb: (%u,%u,%u), temperature: %.1f °C, humidity: %.1f %%, tinyml: %u, score: %.3f\n",
+            msg.deviceID, msg.singleLedOn, msg.neoLedOn, msg.neoRed, msg.neoGreen, msg.neoBlue, msg.temperature, msg.humidity,
+            msg.inferenceState, msg.inferenceScore);
     }
     else if (msg.messageType == MSG_PONG)
     {
@@ -58,17 +68,24 @@ bool addPeer(const uint8_t *macAddress)
     esp_now_peer_info_t peer = {};
     memcpy(peer.peer_addr, macAddress, 6);
     peer.channel = 0;
-    peer.encrypt = false;
+    peer.encrypt = true;
+    memcpy(peer.lmk, ESPNOW_LMK, ESP_NOW_KEY_LEN);
     
     return (esp_now_add_peer(&peer) == ESP_OK);
 }
 
 bool initESPNow()
 {
-    WiFi.mode(WIFI_STA);
+    // The web access point lives on the AP interface; WIFI_STA here would shut it down.
+    WiFi.mode(WIFI_AP_STA);
 
     esp_now_deinit();
     if (esp_now_init() != ESP_OK)
+    {
+        return false;
+    }
+
+    if (esp_now_set_pmk(ESPNOW_PMK) != ESP_OK)
     {
         return false;
     }

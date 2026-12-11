@@ -119,8 +119,7 @@
         "configuration": {
           "originatorSource": "ENTITY",
           "entityType": "DEVICE",
-          "entityNamePattern": "Room-Fan",
-          "preserveOriginatorIfCustomer": false
+          "entityNamePattern": "Room-Fan"
         },
         "additionalInfo": {
           "layoutX": 1310,
@@ -160,6 +159,50 @@
           "layoutX": 480,
           "layoutY": 105
         }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Raise ROOM_OVERHEAT",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "alarmDetailsBuildJs": "return {temperature: msg.temperature, threshold: 30};\n",
+          "alarmDetailsBuildTbel": "return {temperature: msg.temperature, threshold: 30};\n",
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": true,
+          "alarmType": "ROOM_OVERHEAT",
+          "severity": "CRITICAL",
+          "dynamicSeverity": false,
+          "propagate": false,
+          "propagateToOwner": false,
+          "propagateToTenant": false,
+          "relationTypes": []
+        },
+        "additionalInfo": {
+          "layoutX": 920,
+          "layoutY": 20
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Clear ROOM_OVERHEAT",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "alarmDetailsBuildJs": "return {temperature: msg.temperature, clearBelow: 29};\n",
+          "alarmDetailsBuildTbel": "return {temperature: msg.temperature, clearBelow: 29};\n",
+          "alarmType": "ROOM_OVERHEAT"
+        },
+        "additionalInfo": {
+          "layoutX": 1120,
+          "layoutY": 490
+        }
       }
     ],
     "connections": [
@@ -174,9 +217,9 @@
         "type": "True"
       },
       {
-        "fromIndex": 2,
+        "fromIndex": 9,
         "toIndex": 4,
-        "type": "True"
+        "type": "Created"
       },
       {
         "fromIndex": 2,
@@ -184,9 +227,9 @@
         "type": "False"
       },
       {
-        "fromIndex": 3,
+        "fromIndex": 10,
         "toIndex": 5,
-        "type": "True"
+        "type": "Cleared"
       },
       {
         "fromIndex": 4,
@@ -206,6 +249,16 @@
       {
         "fromIndex": 0,
         "toIndex": 8,
+        "type": "True"
+      },
+      {
+        "fromIndex": 2,
+        "toIndex": 9,
+        "type": "True"
+      },
+      {
+        "fromIndex": 3,
+        "toIndex": 10,
         "type": "True"
       }
     ],

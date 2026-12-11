@@ -8,7 +8,12 @@ TELEMETRY_PATTERN = re.compile(
     r"TELEMETRY node: (\d+), Single LED: ([01]), Neo LED: ([01]), "
     r"rgb: \((\d+),(\d+),(\d+)\), "
     r"temperature: (-?\d+(?:\.\d+)?)[^,]*, humidity: (-?\d+(?:\.\d+)?)"
+    r"(?:[^,]*, tinyml: ([012]), score: (-?\d+(?:\.\d+)?))?"
 )
+
+# Verdict of the model that runs on the node itself; 0 means it has none yet.
+INFERENCE_NORMAL = 1
+INFERENCE_ANOMALY = 2
 
 SIMPLE_COMMANDS = frozenset({"PING", "LED_ON", "LED_OFF", "NEO_ON", "NEO_OFF"})
 
@@ -27,6 +32,8 @@ class Reading:
     rgb: tuple[int, int, int]
     temperature: float
     humidity: float
+    inference: int = 0
+    inference_score: float = 0.0
 
     @property
     def has_measurement(self) -> bool:
@@ -34,7 +41,14 @@ class Reading:
         return not (self.temperature == 0.0 and self.humidity == 0.0)
 
     def telemetry(self) -> dict:
-        return {"temperature": self.temperature, "humidity": self.humidity}
+        measurement = {"temperature": self.temperature, "humidity": self.humidity}
+        if self.inference not in (INFERENCE_NORMAL, INFERENCE_ANOMALY):
+            return measurement
+        return {
+            **measurement,
+            "tinyml_anomaly": int(self.inference == INFERENCE_ANOMALY),
+            "tinyml_score": self.inference_score,
+        }
 
     def state(self) -> dict:
         return {"led_on": self.led_on, "neo_on": self.neo_on, "rgb": list(self.rgb)}
@@ -44,8 +58,10 @@ def parse_telemetry(line: str) -> Reading | None:
     match = TELEMETRY_PATTERN.search(line)
     if match is None:
         return None
-    node, led, neo, red, green, blue, temperature, humidity = match.groups()
+    node, led, neo, red, green, blue, temperature, humidity, inference, score = match.groups()
     return Reading(
+        inference=int(inference) if inference is not None else 0,
+        inference_score=float(score) if score is not None else 0.0,
         node=int(node),
         led_on=led == "1",
         neo_on=neo == "1",

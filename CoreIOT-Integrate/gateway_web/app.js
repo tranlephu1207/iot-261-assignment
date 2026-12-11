@@ -6,7 +6,7 @@ let snapshot;
 let signature;
 let busy = false;
 let requestVersion = 0;
-const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+const number = new Intl.NumberFormat("en-US",{ maximumFractionDigits: 2 });
 
 function notify(message) {
   byId("notice").textContent = message;
@@ -21,7 +21,7 @@ function eventRow(event, openIds) {
   const title = document.createElement("summary");
   for (const [tag, name, text] of [
     ["time", "", event.time],
-    ["span", "tag", {tx: "↗ Gửi", rx: "↙ Nhận", error: "Lỗi", system: "Hệ thống"}[event.direction]],
+    ["span", "tag", {tx: "↗ Sent", rx: "↙ Received", error: "Error", system: "System"}[event.direction]],
     ["span", "topic", event.label],
   ]) {
     const element = document.createElement(tag);
@@ -34,7 +34,7 @@ function eventRow(event, openIds) {
   if (event.mode === "preview") {
     const badge = document.createElement("span");
     badge.className = "mode-tag";
-    badge.textContent = "Mô phỏng";
+    badge.textContent = "Simulated";
     details.append(badge);
   }
   if (event.payload !== null) {
@@ -59,8 +59,8 @@ function render() {
   const {mode, status, fan_on: fanOn, last_sample: lastSample, events} = snapshot;
   const connected = status === "connected";
   const label = {
-    offline: "Chưa kết nối", connecting: "Đang kết nối", error: "Kết nối bị từ chối",
-    connected: mode === "preview" ? "Mô phỏng tại máy" : "Đã kết nối MQTT",
+    offline: "Not connected", connecting: "Connecting", error: "Connection refused",
+    connected: mode === "preview" ? "Local simulation" : "MQTT connected",
   }[status];
   byId("connection-status").textContent = label;
   byId("connection-status").dataset.active = connected;
@@ -68,21 +68,21 @@ function render() {
   byId("connection-status").dataset.mode = mode;
   byId("send").disabled = !connected || busy;
   byId("disconnect").hidden = mode === "idle";
-  byId("fan").textContent = fanOn === null ? "—" : fanOn ? "BẬT" : "TẮT";
+  byId("fan").textContent = fanOn === null ? "—" : fanOn ? "ON" : "OFF";
   byId("fan").dataset.on = fanOn === true;
   for (const key of ["temperature", "humidity", "pm25"]) {
     byId("latest-" + key).textContent = lastSample ? number.format(lastSample[key]) : "—";
   }
   byId("journal-mode").textContent = {
-    idle: "Chọn chế độ mô phỏng hoặc kết nối CoreIOT.",
-    preview: "Bản tin mô phỏng tại máy. Bấm vào từng dòng để xem JSON.",
-    live: "Gửi là bản tin đã xếp vào MQTT. Bấm vào từng dòng để xem JSON.",
+    idle: "Start the simulation or connect to CoreIOT.",
+    preview: "Messages simulated on this machine. Click a row to see its JSON.",
+    live: "Sent means the message was queued to MQTT. Click a row to see its JSON.",
   }[mode];
   const packets = events.filter(event => event.direction === "tx" || event.direction === "rx");
   for (const direction of ["tx", "rx"]) {
     byId(direction + "-count").textContent = packets.filter(event => event.direction === direction && event.mode === mode).length;
   }
-  byId("count").textContent = packets.length + " bản tin";
+  byId("count").textContent = packets.length + (packets.length === 1 ? " message" : " messages");
   const nextSignature = selected + ":" + events.at(-1)?.id;
   if (signature === nextSignature) return;
   signature = nextSignature;
@@ -97,7 +97,7 @@ function render() {
     symbol.setAttribute("aria-hidden", "true");
     symbol.textContent = "›_";
     const label = document.createElement("strong");
-    label.textContent = selected === "all" ? "Chưa có bản tin" : "Không có bản tin theo bộ lọc này";
+    label.textContent = selected === "all" ? "No messages yet" : "No messages match this filter";
     empty.append(symbol, label);
     entries.replaceChildren(empty);
   } else {
@@ -116,7 +116,7 @@ async function refresh() {
     snapshot = next;
     render();
   } catch {
-    if (version === requestVersion) notify("Mất kết nối với server Python. Kiểm tra Terminal.");
+    if (version === requestVersion) notify("Lost the connection to the Python server. Check the Terminal.");
   }
 }
 
@@ -133,7 +133,7 @@ async function post(path, body) {
     if (!response.ok) throw new Error(result.error);
     if (path === "connect" && body.mode === "live") byId("token").value = "";
   } catch (error) {
-    notify(error.message || "Không gọi được server Python.");
+    notify(error.message || "Could not reach the Python server.");
   } finally {
     busy = false;
     await refresh();
