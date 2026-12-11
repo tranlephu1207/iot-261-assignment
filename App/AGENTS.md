@@ -25,9 +25,8 @@ Run lint and typecheck before declaring any task done.
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- This app does not use Expo Router. `App.tsx` shows `SignInScreen` or `DashboardScreen`, and the three tabs are switched by `src/hooks/useDashboardView.ts`.
+- If more screens are added, move to **Expo Router** (routes in `src/app/`) instead of growing the manual switch. Docs: https://docs.expo.dev/router/introduction.md
 
 ## Building with EAS
 
