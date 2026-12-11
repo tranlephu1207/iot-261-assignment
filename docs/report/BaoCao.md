@@ -23,7 +23,9 @@ Chưa có trong báo cáo, cần thông tin từ nhóm:
 
 Chưa đo: G3 (độ trễ node → gateway), mất số đo theo khoảng cách và qua tường (Bảng 4.1 dòng 11), chạy qua đêm, K6, K7; G5 mới có 2 lần đo.
 
-Video demo dài 4 phút 28 giây, chưa có đoạn T04 và T05.
+Video demo dài 4 phút 28 giây, chưa có đoạn T04 và T05. Đoạn N05 (`docs/evidence/N05/video-app-demo.mp4`, 1 phút 58 giây) còn là file riêng, chưa nối vào video chính.
+
+N05 (thêm ngày 11/12/2026): minh chứng quay với ThingsBoard local, chưa có bản đăng nhập `app.coreiot.io`; nhóm cần xác nhận người phụ trách trong bảng phân công.
 
 Ảnh yếu: Hình 3.6 chỉ 526×369; Hình 3.11 cắt mất hai node cuối; Hình 3.10a dùng số đo cũ 17 giờ.
 
@@ -65,7 +67,7 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | STT | Họ và tên | MSSV | Công việc phụ trách | Đóng góp |
 |---|---|---|---|---|
 | 1 | Đàm Quang Phục | 2570483 | Firmware hai node và Master, giao tiếp ESP-NOW (T06), công cụ Serial `Things/Gateway` | `[ĐIỀN]` % |
-| 2 | Trần Hữu Lý | 2370502 | `cloud_connector` nối bus nội bộ với CoreIOT (T08), RuleChain (T12) | `[ĐIỀN]` % |
+| 2 | Trần Hữu Lý | 2370502 | `cloud_connector` nối bus nội bộ với CoreIOT (T08), RuleChain (T12), ứng dụng di động `App/` (N05) | `[ĐIỀN]` % |
 | 3 | Trần Lê Phú | 2470307 | Gateway: `serial_bridge`, `xiaomi_fan`, `web_ui` (T08, T10); AI (T09); webserver trên Master (T07); dashboard (T11); cảnh báo (T13); TinyML trên Node 1 và công cụ huấn luyện (T04, T05); ThingsBoard local (N07) | `[ĐIỀN]` % |
 
 ## Bảng tự đánh giá các yếu tố công nghệ
@@ -98,11 +100,11 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | N02 | Giọng nói – Âm thanh | 1.0 | Không | — | — |
 | N03 | Màn hình LVGL | 1.0 | Không | — | — |
 | N04 | AI chạy bằng GPU của thiết bị | 1.0 | Không | — | — |
-| N05 | Ứng dụng mobile riêng | 1.0 | Không | — | — |
-| N06 | Dashboard thiết kế riêng, phát hiện và ghi nhận sự kiện | 1.0 | Không | 3.7.2 | — |
+| N05 | Ứng dụng mobile riêng | 1.0 | Có | 3.7.2 | Hình 3.17, 3.18; `docs/evidence/N05/video-app-demo.mp4`, `video-app-quat-that.mp4`; mã nguồn `App/` |
+| N06 | Dashboard thiết kế riêng, phát hiện và ghi nhận sự kiện | 1.0 | Không | 3.7.3 | — |
 | N07 | Tự triển khai ThingsBoard local | 1.0 | Có | 3.7 | Hình 3.14–3.16; video demo 03:55; `docs/evidence/N07/deploy.log`, `connector.log`, `fan-rpc-bus.log`; `thingsboard/docker-compose.yml`, `thingsboard/provision.py` |
 
-**Tổng điểm tự đánh giá:** Công nghệ: 8/8 (tổng các mã đã hiện thực là 10,0, tính tối đa 8,0: T04 1,0 + T05 1,0 + T06 1,5 + T07 1,0 + T08 1,0 + T09 1,0 + T10 1,0 + T11 1,0 + T12 1,0 + T13 0,5) – Nâng cao: 1/1 (N07 1,0)
+**Tổng điểm tự đánh giá:** Công nghệ: 8/8 (tổng các mã đã hiện thực là 10,0, tính tối đa 8,0: T04 1,0 + T05 1,0 + T06 1,5 + T07 1,0 + T08 1,0 + T09 1,0 + T10 1,0 + T11 1,0 + T12 1,0 + T13 0,5) – Nâng cao: 1/1 (tổng các mã đã hiện thực là 2,0, tính tối đa 1,0: N05 1,0 + N07 1,0)
 
 ## Danh mục từ viết tắt
 
@@ -928,7 +930,32 @@ Video demo có đoạn N07 từ 03:55: log triển khai, danh sách thiết bị
 
 **Giới hạn.** Khi nhiệt độ thật vượt ngưỡng, cả CoreIOT lẫn ThingsBoard local đều gửi lệnh quạt, nên quạt nhận hai lệnh giống nhau; lệnh thứ hai không đổi trạng thái. Notification rule `Room overheat` chưa được dựng trên bản local. Log của tiến trình thứ hai vẫn ghi chữ "CoreIOT" vì dùng chung mã.
 
-### 3.7.2. Các tính năng nâng cao khác
+### 3.7.2. Ứng dụng di động (N05)
+
+Thư mục `App/` chứa ứng dụng AirRoom viết bằng Expo SDK 58 và React Native 0.88 (TypeScript). Ứng dụng không nói chuyện trực tiếp với gateway: nó gọi REST API của CoreIOT, tức cùng đường với dashboard web, nên dùng được ở bất kỳ đâu có Internet.
+
+| Màn hình | Nội dung | API ThingsBoard |
+|---|---|---|
+| Sign in | Đăng nhập bằng tài khoản CoreIOT; token chỉ giữ trong bộ nhớ và tự làm mới khi hết hạn | `POST /api/auth/login`, `POST /api/auth/token` |
+| Overview | Nhiệt độ, độ ẩm của node đang chọn (Node 1 hoặc Node 2), kết quả phát hiện bất thường của gateway (T09) và của TinyML trên Node 1 (T04), cảnh báo đang mở, nút bật/tắt quạt | `GET /api/plugins/telemetry/DEVICE/{id}/values/timeseries`, `GET /api/alarm/DEVICE/{id}` |
+| Charts | Lịch sử 1 giờ, 24 giờ, 7 ngày của từng node, lấy trung bình theo 60 khoảng | cùng endpoint, thêm `startTs`, `endTs`, `interval`, `agg=AVG` |
+| Devices | Bảng điều khiển quạt, trạng thái ba thiết bị, tài khoản đang đăng nhập | `POST /api/rpc/twoway/{id}` với `setFan` |
+
+Lệnh quạt đi theo đúng đường của dashboard: ứng dụng gửi RPC hai chiều `setFan` tới `Room-Fan`, `cloud_connector` chuyển vào bus, `xiaomi_fan` điều khiển quạt rồi trả lời. Ứng dụng chỉ báo thành công khi câu trả lời có `success: true` và `fan_on` đúng với lệnh. Mẫu có `simulated: true` (từ các script demo) được đánh dấu và không hiển thị như số đo thật; số đo cũ hơn 60 giây được đánh dấu là cũ. Phần gọi API (`App/coreiot.ts`) có 15 kiểm thử chạy bằng `npm test`.
+
+![Hình 3.17](../evidence/N05/app-bon-man-hinh.jpg)
+
+**Hình 3.17. Ứng dụng AirRoom trên máy ảo iPhone 17 Pro** (11/12/2026), từ trái sang: Overview của Node 1 với hai bộ phát hiện bất thường; Charts với lịch sử độ ẩm 24 giờ của Node 2; Devices ngay sau khi gateway xác nhận quạt đã bật; danh sách thiết bị và tài khoản. Số đo đến từ hai node thật.
+
+![Hình 3.18](../evidence/N05/app-quat-that.jpg)
+
+**Hình 3.18. Bật quạt Xiaomi thật từ ứng dụng** (cắt từ `docs/evidence/N05/video-app-quat-that.mp4`): ứng dụng trên máy ảo báo On, cạnh ba mạch và quạt.
+
+Video `docs/evidence/N05/video-app-demo.mp4` (1 phút 58 giây) quay toàn bộ luồng: đăng nhập, hai node, biểu đồ, bật và tắt quạt có xác nhận của gateway, rồi đoạn quay bằng điện thoại cho thấy quạt thật bật, tắt, bật lại theo nút bấm trên ứng dụng.
+
+**Giới hạn.** Phần minh chứng trên được quay khi ứng dụng trỏ vào máy chủ ThingsBoard local của mục 3.7.1 (đặt `EXPO_PUBLIC_COREIOT_URL=http://127.0.0.1:8090/api`), với mạch và quạt thật; nhóm chưa có bản quay ứng dụng đăng nhập vào `app.coreiot.io`. Hai máy chủ dùng cùng REST API, nhưng việc đọc cảnh báo trên CoreIOT chưa được kiểm chứng từ ứng dụng. Ứng dụng mới chạy trên máy ảo iOS qua Expo Go, chưa đóng gói thành bản cài và chưa thử trên Android. Tắt ứng dụng là phải đăng nhập lại.
+
+### 3.7.3. Các tính năng nâng cao khác
 
 Không thực hiện. Trang `web_ui` của gateway là giao diện tự viết, có hiển thị kết quả phát hiện bất thường và nhật ký sự kiện, nhưng đã được khai cho T10 nên nhóm không khai N06.
 
@@ -1119,6 +1146,7 @@ iot-261-assignment/
 │   ├── rulechain/              # script của các node RuleChain
 │   └── README.md, RULECHAIN.md, OTA.md
 ├── thingsboard/                # ThingsBoard local: docker-compose.yml, provision.py (N07)
+├── App/                        # ứng dụng di động Expo / React Native (N05)
 ├── docs/                       # báo cáo và minh chứng
 └── PROJECT.md                  # tài liệu thiết kế
 ```
