@@ -8,7 +8,7 @@ Nhóm cần điền, tìm `[ĐIỀN]` trong file:
 
 - Trang bìa: lớp, nhóm.
 - Thông tin nộp bài: link video nếu tải lên YouTube hoặc Drive, link dashboard public, ngày nộp.
-- Bảng phân công: tỉ lệ đóng góp của ba người, tổng 100 %. Phần việc trong bảng suy ra từ tác giả commit, nhóm cần xác nhận.
+- Bảng phân công: đã chia đều ba người ngày 13/12/2026 (33,3 / 33,3 / 33,4 %) theo yêu cầu của Phú; T07 và T04 ghi cho Phục, T11, T13 và N07 ghi cho Lý. Cách chia này không trùng với tác giả commit, nên từng người phải đọc và giải thích được phần ghi tên mình.
 - Mục 4.1: kích thước phòng thử, router Wi-Fi và nhà mạng.
 - Phụ lục A: dòng của phần firmware, `cloud_connector` và RuleChain; các dòng đã điền (13/12/2026) là bản nháp, nhóm cần xác nhận trước khi nộp.
 
@@ -68,9 +68,9 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 
 | STT | Họ và tên | MSSV | Công việc phụ trách | Đóng góp |
 |---|---|---|---|---|
-| 1 | Đàm Quang Phục | 2570483 | Firmware hai node và Master, giao tiếp ESP-NOW (T06), công cụ Serial `Things/Gateway` | `[ĐIỀN]` % |
-| 2 | Trần Hữu Lý | 2370502 | `cloud_connector` nối bus nội bộ với CoreIOT (T08), RuleChain (T12), ứng dụng di động `App/` (N05) | `[ĐIỀN]` % |
-| 3 | Trần Lê Phú | 2470307 | Gateway: `serial_bridge`, `xiaomi_fan`, `web_ui` (T08, T10); AI (T09); webserver trên Master (T07); dashboard (T11); cảnh báo (T13); TinyML trên Node 1 và công cụ huấn luyện (T04, T05); ThingsBoard local (N07) | `[ĐIỀN]` % |
+| 1 | Đàm Quang Phục | 2570483 | Firmware hai node và Master, giao tiếp ESP-NOW (T06); webserver trên Master (T07); chạy mô hình TinyML trên Node 1 (T04); công cụ Serial `Things/Gateway` | 33,3 % |
+| 2 | Trần Hữu Lý | 2370502 | `cloud_connector` nối bus nội bộ với CoreIOT (T08); dashboard (T11); RuleChain (T12); cảnh báo (T13); ứng dụng di động `App/` (N05); ThingsBoard local (N07) | 33,3 % |
+| 3 | Trần Lê Phú | 2470307 | Gateway: `serial_bridge`, `xiaomi_fan`, `web_ui`, `logger` (T08, T10); AI trên gateway (T09); công cụ huấn luyện và xuất mô hình TinyML (T05); đo đạc, báo cáo và video demo | 33,4 % |
 
 ## Bảng tự đánh giá các yếu tố công nghệ
 
@@ -1353,9 +1353,10 @@ Tài liệu của CoreIOT đã dùng khi cấu hình, có thể thêm vào danh 
 | Phần việc | Công cụ AI | AI đã làm gì | Thành viên kiểm tra và chịu trách nhiệm |
 |---|---|---|---|
 | Gateway (`gateway/`): các module, trang giám sát, bộ kiểm thử | Claude Code (Anthropic) | Viết và sửa mã, viết test theo yêu cầu của thành viên; chạy test và đọc log khi gỡ lỗi | Trần Lê Phú |
-| Mô hình phát hiện bất thường (T09) và TinyML (T04, T05) | Claude Code | Viết mã huấn luyện và suy luận, mã TFLite Micro trên Node 1; chạy lệnh huấn luyện và tổng hợp số liệu từ `bus.sqlite3` | Trần Lê Phú |
-| Ứng dụng di động (`App/`): hiển thị hai node, kết quả bất thường và cảnh báo | Claude Code | Sửa và bổ sung mã, định dạng mã, viết README | Trần Lê Phú |
-| ThingsBoard local (`thingsboard/`) | Claude Code | Viết `docker-compose.yml` và `provision.py`, chạy thử | Trần Lê Phú |
+| Mô hình phát hiện bất thường (T09) và công cụ TinyML (T05) | Claude Code | Viết mã huấn luyện và suy luận; chạy lệnh huấn luyện và tổng hợp số liệu từ `bus.sqlite3` | Trần Lê Phú |
+| Mô hình TinyML trên Node 1 (T04) | Claude Code | Viết mã TFLite Micro trong firmware Node 1 | Đàm Quang Phục |
+| Ứng dụng di động (`App/`): hiển thị hai node, kết quả bất thường và cảnh báo | Claude Code | Sửa và bổ sung mã, định dạng mã, viết README | Trần Hữu Lý |
+| ThingsBoard local (`thingsboard/`) | Claude Code | Viết `docker-compose.yml` và `provision.py`, chạy thử | Trần Hữu Lý |
 | Báo cáo, hình minh chứng và video demo | Claude Code | Soạn bản nháp từ mã nguồn và log, đối chiếu số liệu, vẽ biểu đồ, cắt ghép video | Trần Lê Phú |
 | Firmware ba mạch, `cloud_connector`, RuleChain | `[ĐIỀN]` | `[ĐIỀN]` | `[ĐIỀN]` |
 
