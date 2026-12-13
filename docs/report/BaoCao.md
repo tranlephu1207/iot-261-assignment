@@ -2,15 +2,17 @@
 
 File này là nguồn của `BaoCao_BaiTapLon_IoT.docx`. Sau khi sửa, chạy `python3 docs/report/build_docx.py <đường dẫn BaoCaoMau_BaiTapLon_IoT.docx>` để tạo lại file Word. Phần đứng trước dấu `---` đầu tiên không vào file Word.
 
-## Việc còn mở (10/12/2026)
+## Việc còn mở (13/12/2026)
 
 Nhóm cần điền, tìm `[ĐIỀN]` trong file:
 
 - Trang bìa: lớp, nhóm.
 - Thông tin nộp bài: link video nếu tải lên YouTube hoặc Drive, link dashboard public, ngày nộp.
 - Bảng phân công: tỉ lệ đóng góp của ba người, tổng 100 %. Phần việc trong bảng suy ra từ tác giả commit, nhóm cần xác nhận.
-- Mục 4.1: mô tả phòng thử, khoảng cách từ node đến Master, router.
-- Phụ lục A: phạm vi dùng công cụ AI.
+- Mục 4.1: kích thước phòng thử, router Wi-Fi và nhà mạng.
+- Phụ lục A: dòng của phần firmware, `cloud_connector` và RuleChain; các dòng đã điền (13/12/2026) là bản nháp, nhóm cần xác nhận trước khi nộp.
+
+Sửa ngày 13/12/2026, nhóm cần biết: con số "Node 1 báo sai 7,2 % lúc phòng yên" đã được tách lại. 39 trong 43 lần báo nằm trong hai phút 22:01–22:03, khi nhiệt độ tăng từ 28,3 lên 28,9 °C; 18 phút đứng yên trước đó chỉ có 4 trên 539 (0,7 %). Mục 3.5.2, Bảng 4.1 dòng 10, G7 ở mục 4.3, F08 ở mục 5.1 và mục 5.2 đã sửa theo. Không có ghi chép về nguyên nhân nhiệt độ tăng lúc 22:01.
 
 Đã chốt ngày 11/12/2026: T15 và N06 khai "Không".
 
@@ -23,7 +25,7 @@ Chưa có trong báo cáo, cần thông tin từ nhóm:
 
 Chưa đo: G3 (độ trễ node → gateway), mất số đo theo khoảng cách và qua tường (Bảng 4.1 dòng 11), chạy qua đêm, K6, K7; G5 mới có 2 lần đo.
 
-Video demo dài 4 phút 28 giây, chưa có đoạn T04 và T05. Đoạn N05 (`docs/evidence/N05/video-app-demo.mp4`, 1 phút 58 giây) còn là file riêng, chưa nối vào video chính.
+Video demo dài 6 phút 26 giây, chưa có đoạn T04 và T05. Đoạn N05 đã nối vào cuối video ngày 11/12/2026 (từ 04:28).
 
 N05 (thêm ngày 11/12/2026): minh chứng quay với ThingsBoard local, chưa có bản đăng nhập `app.coreiot.io`; nhóm cần xác nhận người phụ trách trong bảng phân công.
 
@@ -58,7 +60,7 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | Hạng mục | Đường dẫn / Thông tin |
 |---|---|
 | Kho mã nguồn GitHub | https://github.com/tranlephu1207/iot-261-assignment |
-| Video demo | `docs/evidence/video-demo.mp4` trong repo (4 phút 28 giây); `[ĐIỀN]` link nếu tải lên YouTube hoặc Drive |
+| Video demo | `docs/evidence/video-demo.mp4` trong repo (6 phút 26 giây); `[ĐIỀN]` link nếu tải lên YouTube hoặc Drive |
 | Dashboard CoreIOT (public link, nếu có) | `[ĐIỀN]` (dashboard `BTL Room Monitor`; phải bật chia sẻ công khai trên CoreIOT mới có link) |
 | Ngày nộp | `[ĐIỀN]` |
 
@@ -100,7 +102,7 @@ TP. Hồ Chí Minh, tháng 12 năm 2026
 | N02 | Giọng nói – Âm thanh | 1.0 | Không | — | — |
 | N03 | Màn hình LVGL | 1.0 | Không | — | — |
 | N04 | AI chạy bằng GPU của thiết bị | 1.0 | Không | — | — |
-| N05 | Ứng dụng mobile riêng | 1.0 | Có | 3.7.2 | Hình 3.17, 3.18; `docs/evidence/N05/video-app-demo.mp4`, `video-app-quat-that.mp4`; mã nguồn `App/` |
+| N05 | Ứng dụng mobile riêng | 1.0 | Có | 3.7.2 | Hình 3.17, 3.18; video demo 04:28; `docs/evidence/N05/video-app-demo.mp4`, `video-app-quat-that.mp4`; mã nguồn `App/` |
 | N06 | Dashboard thiết kế riêng, phát hiện và ghi nhận sự kiện | 1.0 | Không | 3.7.3 | — |
 | N07 | Tự triển khai ThingsBoard local | 1.0 | Có | 3.7 | Hình 3.14–3.16; video demo 03:55; `docs/evidence/N07/deploy.log`, `connector.log`, `fan-rpc-bus.log`; `thingsboard/docker-compose.yml`, `thingsboard/provision.py` |
 
@@ -688,11 +690,12 @@ Với `env-01`, mô hình không báo sai số đo nào trong 133 số đo kiể
 
 | Giai đoạn của Node 1 | Số đo | Bị báo bất thường |
 |---|---|---|
-| Phòng yên, 21:43–22:03 (28,3–28,9 °C, độ ẩm giảm dần từ 49,2 xuống 44,6 %) | 599 | 43 (7,2 %) |
+| Phòng yên, 21:43–22:01 (28,3–28,4 °C, độ ẩm giảm dần từ 49,2 xuống 45,0 %) | 539 | 4 (0,7 %) |
+| Nhiệt độ tăng từ 28,3 lên 28,9 °C, 22:01–22:03 | 60 | 39 (65 %) |
 | Làm nóng DHT20 bằng tay, 22:09–22:21 | 360 | 249 (69 %) |
 | Sau khi nguội, từ 22:23 | 177 | 4 (2,3 %) |
 
-Mô hình bắt được đợt nhiệt độ nhảy do làm nóng cảm biến, nhưng báo sai 7,2 % lúc phòng yên, cao hơn mục tiêu 5 %. Nguyên nhân là dữ liệu huấn luyện quá ngắn và quá phẳng, nên thay đổi 0,1 °C cũng lệch khỏi vùng đã học. Cần thu số đo bình thường dài hơn (ít nhất vài giờ, tốt nhất qua đêm) rồi huấn luyện lại.
+Mô hình bắt được đợt nhiệt độ nhảy do làm nóng cảm biến. Trong 18 phút phòng yên, tỉ lệ báo sai là 0,7 %, dưới mục tiêu 5 %. Hai phút 22:01–22:03 được tách riêng: nhiệt độ tăng 0,6 °C và mô hình báo 39 trên 60 số đo; nhóm không ghi lại nguyên nhân của lần tăng này, nên không xếp được 39 lần báo đó là đúng hay sai. Nếu tính gộp cả hai phút này vào giai đoạn phòng yên thì tỉ lệ là 43 trên 599 (7,2 %). Dữ liệu huấn luyện ngắn và phẳng (nhiệt độ chỉ trải 0,3 °C), nên một thay đổi 0,6 °C trong hai phút đã nằm ngoài vùng đã học. Cần thu số đo bình thường dài hơn (ít nhất vài giờ, tốt nhất qua đêm) rồi huấn luyện lại; Node 1 cũng chưa có số đo recall, vì không có bất thường được gán nhãn.
 
 ### 3.5.3. Triển khai mô hình
 
@@ -735,9 +738,9 @@ Ngoài mô hình trên gateway, Node 1 tự chạy một mô hình nhỏ bằng 
 - Đầu vào của mô hình là một cửa sổ 10 số đo liên tiếp (khoảng 20 giây). Mỗi số đo được đổi thành độ lệch so với trung vị của cửa sổ, nhiệt độ tính theo đơn vị 0,5 °C và độ ẩm theo đơn vị 2 %RH, cho ra 20 số.
 - Mô hình là một autoencoder 20 → 8 → 4 → 8 → 20 (hàm kích hoạt tanh), huấn luyện bằng Keras để tái tạo lại các cửa sổ của phòng yên tĩnh. Cửa sổ nào mô hình tái tạo kém thì bị coi là bất thường.
 - Điểm bất thường là sai số bình phương trung bình giữa đầu vào và đầu ra, chia cho ngưỡng; lớn hơn 1 là bất thường.
-- `--disturbed` khai báo khoảng thời gian cảm biến bị tác động có chủ ý (22:01–22:23 ngày 03/12/2026, lúc làm nóng và hà hơi vào cảm biến). Các số đo này không vào tập huấn luyện.
+- `--disturbed` khai báo khoảng thời gian cảm biến bị tác động có chủ ý (22:01–22:23 ngày 03/12/2026: nhiệt độ bắt đầu tăng từ 22:01, cảm biến bị làm nóng và hà hơi từ 22:09). Các số đo này không vào tập huấn luyện.
 - Trong mỗi đoạn yên tĩnh, 60 % số đo đầu dùng để huấn luyện, 20 % kế tiếp dùng để đặt ngưỡng (1,5 lần sai số lớn nhất), 20 % cuối dùng để kiểm tra.
-- Tập huấn luyện được thêm nhiễu Gauss nhỏ (0,05 °C và 0,2 %RH) để mô hình không coi dao động 0,1 °C của cảm biến là điều lạ. Đây là cách xử lý lỗi báo sai của mô hình trên gateway nêu ở mục 3.5.2.
+- Tập huấn luyện được thêm nhiễu Gauss nhỏ (0,05 °C và 0,2 %RH) để mô hình không coi dao động 0,1 °C của cảm biến là điều lạ. Mô hình trên gateway (mục 3.5.2) không có bước này.
 
 **Bảng 3.5. Kết quả huấn luyện mô hình TinyML cho Node 1** (03/12/2026, 23:13; `docs/evidence/T05/train-report.log`)
 
@@ -770,6 +773,8 @@ TINYML model: 4392 bytes, arena used: 1264 of 8192 bytes
 TINYML SELF-TEST expected: 0.400176, got: 0.400176, inference: 248 us, PASS
 deviceID: 1, sequence: 12, singleLed: 0, neoLed: 0, temperature: 28.6 °C, humidity: 43.0 %, tinyml: 1, score: 0.013
 ```
+
+Trong dòng Serial, `tinyml` là giá trị của `inferenceState`: 0 là chưa đủ 10 số đo, 1 là bình thường, 2 là bất thường. `serial_bridge` đổi giá trị này thành `tinyml_anomaly` (0 hoặc 1) trên bus.
 
 | Chỉ số trên Node 1 (ESP32-S3) | Giá trị |
 |---|---|
@@ -951,7 +956,7 @@ Lệnh quạt đi theo đúng đường của dashboard: ứng dụng gửi RPC 
 
 **Hình 3.18. Bật quạt Xiaomi thật từ ứng dụng** (cắt từ `docs/evidence/N05/video-app-quat-that.mp4`): ứng dụng trên máy ảo báo On, cạnh ba mạch và quạt.
 
-Video `docs/evidence/N05/video-app-demo.mp4` (1 phút 58 giây) quay toàn bộ luồng: đăng nhập, hai node, biểu đồ, bật và tắt quạt có xác nhận của gateway, rồi đoạn quay bằng điện thoại cho thấy quạt thật bật, tắt, bật lại theo nút bấm trên ứng dụng.
+Video demo có đoạn N05 từ 04:28 (cũng là file riêng `docs/evidence/N05/video-app-demo.mp4`, 1 phút 58 giây); đoạn quay bằng điện thoại bắt đầu ở 06:04. Đoạn này quay toàn bộ luồng: đăng nhập, hai node, biểu đồ, bật và tắt quạt có xác nhận của gateway, rồi đoạn quay bằng điện thoại cho thấy quạt thật bật, tắt, bật lại theo nút bấm trên ứng dụng.
 
 **Giới hạn.** Phần minh chứng trên được quay khi ứng dụng trỏ vào máy chủ ThingsBoard local của mục 3.7.1 (đặt `EXPO_PUBLIC_COREIOT_URL=http://127.0.0.1:8090/api`), với mạch và quạt thật; nhóm chưa có bản quay ứng dụng đăng nhập vào `app.coreiot.io`. Hai máy chủ dùng cùng REST API, nhưng việc đọc cảnh báo trên CoreIOT chưa được kiểm chứng từ ứng dụng. Ứng dụng mới chạy trên máy ảo iOS qua Expo Go, chưa đóng gói thành bản cài và chưa thử trên Android. Tắt ứng dụng là phải đăng nhập lại.
 
@@ -967,21 +972,21 @@ Số đo trong chương này lấy từ ba mạch thật và quạt Xiaomi thậ
 
 ## 4.1. Môi trường và kịch bản thử nghiệm
 
-Môi trường: `[ĐIỀN]` phòng thử (kích thước), khoảng cách từ mỗi node đến Master, có vật cản hay không, router Wi-Fi và nhà mạng, ngày giờ thử.
+Môi trường: một phòng trong nhà, `[ĐIỀN]` kích thước phòng. Hai node và Master đặt cách nhau dưới 1 m, không qua tường. Master cắm USB vào máy Mac chạy gateway; máy Mac và quạt nối cùng một mạng Wi-Fi, `[ĐIỀN]` router và nhà mạng. Thời gian thử: tối 03/12/2026, từ 20:34 đến khoảng 23:45.
 
 Thiết bị: 2 node, 1 Master cắm USB vào máy Mac, 1 quạt Xiaomi cùng mạng LAN. Các module `serial_bridge`, `xiaomi_fan`, `cloud_connector`, `web_ui`, `logger`, `ai_engine` cùng chạy. `logger` ghi toàn bộ bus vào `data/bus.sqlite3`, là nguồn số liệu chính.
 
-| Mã | Kịch bản | Cách thực hiện | Mục tiêu kiểm chứng |
-|---|---|---|---|
-| K1 | Vận hành liên tục | Để hệ thống chạy liên tục và đếm số đo trong `logger`; đã chạy 42,6 phút (03/12/2026, 21:43–22:25), chưa chạy qua đêm | G1, G2, G4 |
-| K2 | Vượt ngưỡng nhiệt | Làm nóng DHT20 (máy sấy tóc ở xa, hoặc áp tay) cho vượt 30 °C, rồi để nguội dưới 29 °C; lặp 5–10 lần | G5 |
-| K3 | Điều khiển tay | Bấm nút trên trang gateway 10–20 lần, ghi thời gian đến khi có `rpc/response` | G6 |
-| K4 | Điều khiển từ dashboard | Bấm nút Power trên CoreIOT 10–20 lần | G6 |
-| K5 | Mất Internet | Ngắt mạng của máy Mac 5 phút rồi nối lại | G8 |
-| K6 | Mất quạt | Rút điện quạt rồi gửi lệnh | Lệnh trả `fan_unreachable`, không báo thành công giả |
-| K7 | Rút cáp Master | Rút USB 30 giây rồi cắm lại | `serial_bridge` tự nối lại |
-| K8 | Bất thường | Node 2 chạy vòng lặp; với Node 1 tự tạo bất thường | G7 |
-| K9 | Tầm xa ESP-NOW | Đặt Node 1 ở 1 m, 5 m, 10 m, qua một bức tường; mỗi vị trí 5 phút | G4 |
+| Mã | Kịch bản | Cách thực hiện | Mục tiêu kiểm chứng | Đã thực hiện (03/12/2026) |
+|---|---|---|---|---|
+| K1 | Vận hành liên tục | Để hệ thống chạy liên tục và đếm số đo trong `logger` | G1, G2, G4 | 42,6 phút (21:43–22:25); chưa chạy qua đêm |
+| K2 | Vượt ngưỡng nhiệt | Làm nóng DHT20 (máy sấy tóc ở xa, hoặc áp tay) cho vượt 30 °C, rồi để nguội dưới 29 °C; dự kiến lặp 5–10 lần | G5 | 2 đợt (22:09 và 22:18); Bảng 4.1 dòng 3 |
+| K3 | Điều khiển tay | Bấm nút trên trang gateway, ghi thời gian đến khi có `rpc/response`; dự kiến 10–20 lần | G6 | 10 lần; Bảng 4.1 dòng 4 |
+| K4 | Điều khiển từ dashboard | Bấm nút Power trên CoreIOT; dự kiến 10–20 lần | G6 | 10 lần, chỉ đo được chặng gateway → quạt; Bảng 4.1 dòng 5 |
+| K5 | Mất Internet | Ngắt mạng của máy Mac 5 phút rồi nối lại | G8 | Không chủ động ngắt; dùng một lần mất mạng ngoài ý muốn dài 16 phút 22 giây (21:17–21:33); Bảng 4.1 dòng 7 |
+| K6 | Mất quạt | Rút điện quạt rồi gửi lệnh | Lệnh trả `fan_unreachable`, không báo thành công giả | Chưa thực hiện |
+| K7 | Rút cáp Master | Rút USB 30 giây rồi cắm lại | `serial_bridge` tự nối lại | Chưa thực hiện |
+| K8 | Bất thường | Node 2 chạy vòng lặp; với Node 1 tự tạo bất thường | G7 | Node 2 chạy vòng lặp; Node 1 được làm nóng bằng tay (22:09–22:21) và tác động thêm hai lần để thử mô hình trên node (23:32 và 23:39); Bảng 4.1 dòng 9, 10 và mục 3.5.4 |
+| K9 | Tầm xa ESP-NOW | Đặt Node 1 ở 1 m, 5 m, 10 m, qua một bức tường; mỗi vị trí 5 phút | G4 | Chưa thực hiện |
 
 ## 4.2. Kết quả đo đạc
 
@@ -1013,7 +1018,7 @@ sqlite3 gateway/data/bus.sqlite3 \
 | 7 | Số mẫu mất sau khi ngắt Internet (lần ngắt ngoài ý muốn dài 16 phút 22 giây, 21:17:34–21:33:56 ngày 03/12/2026) | 492 số đo nhiệt độ của Node 1 có trên CoreIOT trong khoảng mất mạng, so với 491 kỳ vọng | 0 | khoảng trống lớn nhất 2,5 s | G8: 0 |
 | 8 | AI, dữ liệu mô phỏng Node 2: recall / tỉ lệ báo sai | 1 lần huấn luyện, 170 mẫu kiểm tra | 100 % / 0 % | — | G7 |
 | 9 | AI, Node 2 thật: recall / tỉ lệ báo sai | 1 lần huấn luyện, 196 mẫu kiểm tra (03/12/2026) | 100 % / 0 % | — | G7 |
-| 10 | AI, Node 1 thật: tỉ lệ báo trong lúc làm nóng / tỉ lệ báo sai lúc phòng yên | 360 và 599 số đo (03/12/2026, sau huấn luyện) | 69 % / 7,2 % | — | G7 |
+| 10 | AI, Node 1 thật: tỉ lệ báo trong lúc làm nóng / tỉ lệ báo sai lúc phòng yên | 360 và 539 số đo (03/12/2026, sau huấn luyện) | 69 % / 0,7 % | 7,2 % nếu tính cả 60 số đo lúc nhiệt độ tăng 0,6 °C (22:01–22:03, mục 3.5.2) | G7 |
 | 11 | Tỉ lệ mất số đo theo khoảng cách (1 m / 5 m / 10 m / qua tường) | Chưa đo | — | — | G4 |
 
 Mẫu yêu cầu chỉ số "Thời gian cập nhật OTA"; nhóm không làm OTA nên bỏ dòng này.
@@ -1040,13 +1045,13 @@ Cách tính dòng 1–3 của Bảng 4.1: bản tin `TELEMETRY` không có số 
 | G4 | Node 1 mất 0 %, Node 2 khoảng 0,2 % trong 42,6 phút | Đạt so với ngưỡng 5 %, mới đo ở khoảng cách gần |
 | G5 | 1,18 và 1,31 s | Đạt so với ngưỡng 10 s, mới có 2 lần đo |
 | G6 | Trung bình 0,68 s (trang gateway) và 0,61 s (chặng gateway của lệnh từ dashboard) | Đạt |
-| G7 | Node 2: recall 100 %, báo sai 0 %. Node 1: báo sai 7,2 % lúc phòng yên | Node 2 đạt; Node 1 chưa đạt mức báo sai 5 % |
+| G7 | Node 2: recall 100 %, báo sai 0 %. Node 1: báo sai 0,7 % trong 18 phút phòng yên, chưa có số đo recall | Node 2 đạt; Node 1 đạt mức báo sai trên một đoạn ngắn, recall chưa kiểm chứng |
 | G8 | Không mất số đo nào sau 16 phút mất mạng | Đạt, nhưng xem ghi chú dưới |
 
 Ba điểm cần đọc cùng bảng trên:
 
 - G8 chỉ đạt sau khi sửa `cloud_connector`. Bản đầu gửi từng số đo một nên không gửi bù kịp: sau lần mất mạng, CoreIOT trễ 25 phút cho tới khi connector được sửa để gửi gộp 50 số đo mỗi bản tin (hàng đợi 3.181 số đo vơi trong khoảng 30 giây).
-- Kết quả AI của Node 2 là bài toán dễ vì bất thường cài sẵn lệch rất xa. Kết quả của Node 1 cho thấy mô hình huấn luyện trên 15 phút dữ liệu phẳng chưa dùng được cho cảm biến thật.
+- Kết quả AI của Node 2 là bài toán dễ vì bất thường cài sẵn lệch rất xa. Với Node 1, mô hình chỉ được huấn luyện trên 15 phút dữ liệu phẳng và kiểm tra trên 18 phút phòng yên: nó báo 39 trên 60 số đo khi nhiệt độ tăng 0,6 °C trong hai phút (mục 3.5.2), nên chưa đủ căn cứ để nói nó dùng được cho cảm biến thật qua nhiều giờ.
 - Chưa đo: vận hành qua đêm, tỉ lệ mất số đo theo khoảng cách và qua tường (dòng 11), độ trễ node → gateway (G3).
 
 Ghi chú về thiết kế và các lỗi đã gặp:
@@ -1064,7 +1069,7 @@ Ghi chú về thiết kế và các lỗi đã gặp:
 
 ## 5.1. Kết quả đạt được
 
-Trạng thái ngày 10/12/2026. "Hoàn thành" ở đây nghĩa là có mã và đã chạy; cột cuối ghi minh chứng với thiết bị thật.
+Trạng thái ngày 13/12/2026. Hai dòng cuối là tính năng nâng cao, không nằm trong Bảng 1.1. "Hoàn thành" ở đây nghĩa là có mã và đã chạy; cột cuối ghi minh chứng với thiết bị thật.
 
 | Tính năng | Trạng thái | Đã kiểm chứng với thiết bị thật |
 |---|---|---|
@@ -1075,12 +1080,14 @@ Trạng thái ngày 10/12/2026. "Hoàn thành" ở đây nghĩa là có mã và 
 | F05 Tổng hợp và gửi lên CoreIOT | Hoàn thành | Số đo node thật trên CoreIOT (Hình 3.6); gửi bù đủ sau 16 phút mất mạng (Bảng 4.1 dòng 7) |
 | F06 Điều khiển quạt từ CoreIOT | Hoàn thành | Quạt Xiaomi thật (Hình 3.10a, Hình 4.2) |
 | F07 Trang gateway | Hoàn thành | Hai node thật và quạt thật (Hình 3.7) |
-| F08 Phát hiện bất thường | Hoàn thành, Node 1 chưa đạt mục tiêu | Hai node thật, kết quả lên CoreIOT (Hình 3.9, 3.9b, 3.9c); Node 1 báo sai 7,2 % lúc phòng yên |
+| F08 Phát hiện bất thường | Hoàn thành, Node 1 chưa kiểm chứng recall | Hai node thật, kết quả lên CoreIOT (Hình 3.9, 3.9b, 3.9c); Node 1 báo sai 0,7 % trong 18 phút phòng yên |
 | F09 Dashboard | Hoàn thành | Số đo node thật, có biểu đồ AI (Hình 3.10, 3.9c) |
 | F10 Tự bật/tắt quạt | Hoàn thành | Hai đợt làm nóng DHT20 thật, quạt thật (Hình 4.1) |
 | F11 Cảnh báo quá nóng | Hoàn thành | Hai alarm từ nhiệt độ thật (Hình 3.12, 3.13) |
 | F12 OTA | Chưa thực hiện | — |
 | F13 Phát hiện bất thường trên node | Hoàn thành | Node 1 thật, hai lần thử (Hình 3.9d) |
+| N07 ThingsBoard local | Hoàn thành | Mạch và quạt thật nối vào máy chủ local (Hình 3.14–3.16); chưa có notification rule trên bản local |
+| N05 Ứng dụng di động | Hoàn thành | Máy ảo iOS, mạch và quạt thật qua ThingsBoard local (Hình 3.17, 3.18); chưa thử với `app.coreiot.io` |
 
 ## 5.2. Hạn chế
 
@@ -1091,7 +1098,8 @@ Trạng thái ngày 10/12/2026. "Hoàn thành" ở đây nghĩa là có mã và 
 - Không có chế độ Auto/Manual: lệnh tay chỉ giữ được tới lần nhiệt độ vượt ngưỡng kế tiếp.
 - Luật chỉ chạy trên CoreIOT: mất Internet thì quạt không tự bật/tắt, dù giám sát và điều khiển tay tại chỗ vẫn chạy.
 - Alarm xét từng mẫu, chưa có điều kiện "quá ngưỡng liên tục N giây"; mất dữ liệu không sinh cảnh báo.
-- Hai mô hình AI chỉ bắt bước nhảy đột ngột. Mô hình trên gateway báo sai 7,2 % với Node 1 lúc phòng yên; bất thường của Node 2 là dữ liệu cài sẵn, lệch rất xa nên dễ bắt. Dữ liệu huấn luyện của cả hai mô hình chỉ gồm một buổi tối.
+- Hai mô hình AI chỉ bắt bước nhảy đột ngột. Với Node 1, mô hình trên gateway chỉ được kiểm tra trên 18 phút phòng yên (báo sai 0,7 %) và chưa có số đo recall; nó báo 39 trên 60 số đo khi nhiệt độ tăng 0,6 °C trong hai phút. Bất thường của Node 2 là dữ liệu cài sẵn, lệch rất xa nên dễ bắt. Dữ liệu huấn luyện của cả hai mô hình chỉ gồm một buổi tối.
+- Ứng dụng di động mới chạy trên máy ảo iOS qua Expo Go và mới được thử với ThingsBoard local; chưa thử với `app.coreiot.io`, chưa thử trên Android, chưa đóng gói thành bản cài.
 - Bảo mật: trang web trên Master chỉ được bảo vệ bằng mật khẩu Wi-Fi và dùng HTTP thường; trang gateway không có đăng nhập; ba mạch dùng chung một khóa ESP-NOW nằm trong firmware, nên lộ một mạch là lộ khóa của cả ba.
 - Quy mô thử nghiệm: một phòng, các mạch đặt cách nhau dưới 1 m, số đo lấy trong một buổi tối; chưa thử qua đêm, ở khoảng cách xa hay qua tường.
 
@@ -1106,6 +1114,8 @@ Trạng thái ngày 10/12/2026. "Hoàn thành" ở đây nghĩa là có mã và 
 - Điều khiển mức gió của quạt; thêm adapter cho máy lọc không khí và máy lạnh.
 - Cảnh báo mất cảm biến khi không có số đo quá 2 phút.
 - Dùng khóa ESP-NOW riêng cho từng node và thêm số thứ tự gói để chống phát lại ở tầng ứng dụng.
+- Thu số đo bình thường qua nhiều giờ, gồm cả ban đêm và lúc bật tắt quạt, rồi huấn luyện lại cả hai mô hình AI; tạo bất thường có ghi giờ trên Node 1 để đo recall.
+- Thử ứng dụng di động với `app.coreiot.io` và trên Android, rồi đóng gói thành bản cài.
 
 ---
 
@@ -1169,6 +1179,8 @@ Phần mềm:
 | `python-dotenv` | ≥ 1, < 2 |
 | `scikit-learn` | ≥ 1.5, < 2 |
 | `pytest` (chỉ để chạy test) | ≥ 8, < 9 |
+| Node.js (chỉ cho ứng dụng di động `App/`) | 22.18 trở lên |
+| Expo SDK, chạy bằng Expo Go trên máy ảo iOS hoặc điện thoại | 58 |
 
 Tài khoản CoreIOT tại https://app.coreiot.io.
 
@@ -1272,6 +1284,16 @@ set -a; . ../gateway/.env; . ../thingsboard/.env; set +a
 ../gateway/.venv/bin/python cloud_connector.py --config config.thingsboard-local.json
 ```
 
+Ứng dụng di động (N05); chi tiết ở `App/README.md`:
+
+```sh
+cd App
+npm ci
+npx expo start --go
+```
+
+Đăng nhập bằng email và mật khẩu CoreIOT. Để trỏ ứng dụng vào ThingsBoard local, chạy `EXPO_PUBLIC_COREIOT_URL=http://127.0.0.1:8090/api npx expo start --go`.
+
 Kiểm tra hệ thống chạy đúng:
 1. Trên CoreIOT, `Room-Environment → Latest telemetry` có `temperature`, `humidity` mới; `Room-Fan` có `fan_on`.
 2. Bấm nút trên dashboard: quạt đổi trạng thái và `fan_on` đổi theo.
@@ -1330,7 +1352,14 @@ Tài liệu của CoreIOT đã dùng khi cấu hình, có thể thêm vào danh 
 
 | Phần việc | Công cụ AI | AI đã làm gì | Thành viên kiểm tra và chịu trách nhiệm |
 |---|---|---|---|
-| `[ĐIỀN]` | `[ĐIỀN]` | `[ĐIỀN]` | `[ĐIỀN]` |
+| Gateway (`gateway/`): các module, trang giám sát, bộ kiểm thử | Claude Code (Anthropic) | Viết và sửa mã, viết test theo yêu cầu của thành viên; chạy test và đọc log khi gỡ lỗi | Trần Lê Phú |
+| Mô hình phát hiện bất thường (T09) và TinyML (T04, T05) | Claude Code | Viết mã huấn luyện và suy luận, mã TFLite Micro trên Node 1; chạy lệnh huấn luyện và tổng hợp số liệu từ `bus.sqlite3` | Trần Lê Phú |
+| Ứng dụng di động (`App/`): hiển thị hai node, kết quả bất thường và cảnh báo | Claude Code | Sửa và bổ sung mã, định dạng mã, viết README | Trần Lê Phú |
+| ThingsBoard local (`thingsboard/`) | Claude Code | Viết `docker-compose.yml` và `provision.py`, chạy thử | Trần Lê Phú |
+| Báo cáo, hình minh chứng và video demo | Claude Code | Soạn bản nháp từ mã nguồn và log, đối chiếu số liệu, vẽ biểu đồ, cắt ghép video | Trần Lê Phú |
+| Firmware ba mạch, `cloud_connector`, RuleChain | `[ĐIỀN]` | `[ĐIỀN]` | `[ĐIỀN]` |
+
+Các số đo trong báo cáo lấy từ thiết bị thật và từ log của hệ thống; AI không tạo ra số liệu.
 
 ## B. Các tệp cấu hình xuất từ CoreIOT
 
